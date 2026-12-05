@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Boutique — Produits Capillaires &amp; Bien-Être | Physio Balance Haïti</title>
+
+  <!-- SEO Essentials -->
+  <meta name="description" content="Boutique Physio Balance : produits capillaires, huiles essentielles et soins de détente bien-être sélectionnés par nos maîtres praticiens. Delmas 65, Port-au-Prince, Haïti." />
+  <meta name="keywords" content="boutique spa Haiti, produits capillaires Port-au-Prince, huile cheveux Haiti, produits bien-être Physio Balance, shop physiothérapie Haiti" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://physiobalance.ht/pages/shop.html" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Physio Balance" />
+  <meta property="og:title" content="Boutique Physio Balance — Produits Capillaires &amp; Bien-Être" />
+  <meta property="og:description" content="Découvrez notre sélection de soins capillaires botaniques et moments de détente bien-être. Commandez en ligne chez Physio Balance Haïti." />
+  <meta property="og:url" content="https://physiobalance.ht/pages/shop.html" />
+  <meta property="og:image" content="https://physiobalance.ht/assets/images/logo-physiobalance.png" />
+
+  <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png">
+  <meta name="theme-color" content="#1A6FB5" />
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/style.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/responsive.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script type="module" src="../js/main.js?v=5.2.0"></script>
+  <script type="module" src="../js/shop.js?v=5.0.0"></script>
+  <script type="module" src="../js/chat-widget.js?v=6.0.0" defer></script>
+  <script type="module">
+    import { initChatWidget } from '../js/chat-widget.js?v=6.0.0';
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+      initChatWidget();
+    });
+  </script>
+</head>
+<body data-page="shop">
+  <!-- Subtle Background Monogram Pattern & Glow -->
+  <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+  <main class="page-shell fade-in">
+    <div class="shop-hero">
+      <p class="kicker">Soins de Détente &amp; Botaniques</p>
+      <h1>Boutique Physio Balance</h1>
+      <p>L'excellence des soins capillaires et bien-être, sélectionnés avec rigueur pour vous.</p>
+    </div>
+
+    <div class="shop-search-section">
+      <div class="search-wrapper">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="search-input" class="search-input" placeholder="Rechercher un soin, une huile, un shampoing...">
+      </div>
+    </div>
+
+    <div class="shop-container" style="max-width: 1400px; margin: 0 auto; padding: 0 1rem;">
+      <!-- Sidebar Filters Drawer -->
+      <aside class="shop-sidebar" id="shop-sidebar">
+        <div class="sidebar-content">
+          <div class="sidebar-header">
+            <h3>Filtres de Sélection</h3>
+            <button class="sidebar-close" onclick="document.getElementById('shop-sidebar').classList.remove('open')">&times;</button>
+          </div>
+          
+          <div class="filter-section">
+            <h3>Catégories de Soins</h3>
+            <div id="category-filters">
+              <p style="color: var(--spa-text-muted); font-size: 0.9rem;">Chargement des catégories...</p>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <h3>Trier par Prix</h3>
+            <select id="price-sort">
+              <option value="">Tous les prix</option>
+              <option value="asc">Prix croissant</option>
+              <option value="desc">Prix décroissant</option>
+            </select>
+          </div>
+
+          <div class="filter-section">
+            <label class="category-checkbox" style="margin-bottom: 0.6rem;">
+              <input type="checkbox" id="featured-only">
+              <span>Produits vedettes</span>
+            </label>
+            <label class="category-checkbox">
+              <input type="checkbox" id="in-stock-only">
+              <span>En stock uniquement</span>
+            </label>
+          </div>
+
+          <div style="padding: 0 1.5rem 1.5rem;">
+            <button class="btn-reset" onclick="resetFilters()">
+              Réinitialiser les filtres
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Products Grid & Mobile Toggle -->
+      <div>
+        <div style="display:flex; justify-content:center; margin-bottom: 1.5rem;">
+          <button class="mobile-filter-toggle" onclick="document.querySelector('.shop-sidebar').classList.toggle('open')" style="display:none;">
+            <i data-lucide="sliders-horizontal" style="width:16px;height:16px;"></i>
+            <span>Filtres &amp; Catégories</span>
+          </button>
+        </div>
+
+        <div id="products-grid" class="product-grid">
+          <div class="empty-state" style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--spa-text-muted);">
+            <div class="spinner" style="margin: 0 auto 1rem; width: 36px; height: 36px; border: 3px solid rgba(194,164,144,0.3); border-top-color: var(--spa-taupe-rose); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+            <p>Chargement de notre sélection exclusive...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+       ========================================================================== -->
+      <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+  <nav class="mobile-nav" aria-label="Navigation mobile"></nav>
+
+  <!-- Chat Widget -->
+  <div class="chat-widget" id="chat-widget">
+    <button class="chat-bubble" id="chat-bubble" aria-label="Discuter avec l'assistant">
+      <i data-lucide="message-circle"></i>
+    </button>
+    <div class="chat-window" id="chat-window" style="display:none;">
+      <div class="chat-header">
+        <h4>Assistant Physio Balance</h4>
+        <span class="chat-status">En ligne</span>
+        <button class="chat-close" id="chat-close" aria-label="Fermer le chat">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Écrivez votre message...">
+        <button id="chat-send" aria-label="Envoyer">
+          <i data-lucide="send"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Update cart badge count
+    function updateCartBadge() {
+      const cart = JSON.parse(localStorage.getItem('physiobalance_cart') || '[]');
+      const badges = document.querySelectorAll('.cart-badge');
+      if (badges) {
+        const count = cart.length;
+        badges.forEach(badge => {
+          badge.textContent = count;
+          badge.style.display = count > 0 ? 'flex' : 'none';
+        });
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+      updateCartBadge();
+    });
+    window.addEventListener('storage', updateCartBadge);
+  </script>
+
+  <!-- Floating Cart Button for Mobile -->
+  <a href="./cart.html" class="floating-cart-btn" style="position:fixed;bottom:85px;right:20px;width:54px;height:54px;background:var(--spa-taupe-rose);color:var(--spa-dark-olive-deep);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 25px rgba(0,0,0,.4);text-decoration:none;z-index:999;transition:all .3s ease;border:1px solid #FFFFFF;">
+    <i data-lucide="shopping-bag" style="width:22px;height:22px;"></i>
+    <span class="cart-badge">0</span>
+  </a>
+
+  <style>
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 768px) {
+      .mobile-filter-toggle {
+        display: inline-flex !important;
+      }
+    }
+  </style>
+</body>
+</html>

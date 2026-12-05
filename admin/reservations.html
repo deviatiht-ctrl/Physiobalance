@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réservations - Physio Balance Admin</title>
+  
+  <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <style>
+    /* Print styles */
+    @media print {
+      body > * { display: none !important; }
+      #print-area { display: block !important; position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+      #print-area > * { display: block !important; }
+    }
+    #print-area { display: none; }
+    .balance-pm-btn.active { background: var(--admin-accent); color: #fff; border-color: var(--admin-accent); }
+        @media (max-width: 768px) {
+      #create-reservation-form .form-row { grid-template-columns: 1fr !important; }
+      .filter-btn {
+        padding: 0.45rem 0.85rem !important;
+        font-size: 0.78rem !important;
+      }
+      .d-flex.gap-1 {
+        flex-wrap: wrap !important;
+        width: 100% !important;
+      }
+      .d-flex.gap-1 > * {
+        flex: 1 1 auto !important;
+      }
+      #date-filter {
+        width: 100% !important;
+      }
+    }
+  
+    /* Cart & Quick Chips Modern Styling */
+    .lucide { display: inline-block; vertical-align: middle; stroke-width: 2; }
+    .cart-quick-chip {
+      background: rgba(26, 111, 181, 0.08);
+      border: 1px solid rgba(26, 111, 181, 0.25);
+      color: var(--admin-text);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cart-quick-chip:hover {
+      background: var(--admin-accent);
+      color: #fff;
+      border-color: var(--admin-accent);
+      transform: translateY(-1px);
+    }
+    .cart-item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--admin-card-bg, #ffffff);
+      border: 1px solid var(--admin-border, #e2e8f0);
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      transition: border-color 0.15s ease;
+    }
+    .cart-item-card:hover {
+      border-color: rgba(26, 111, 181, 0.4);
+    }
+    .cart-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #f1f5f9;
+      padding: 2px 4px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .cart-stepper-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .cart-stepper-btn:hover {
+      background: var(--admin-accent);
+      color: #ffffff;
+    }
+    .cart-delete-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #fee2e2;
+      color: #ef4444;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .cart-delete-btn:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="sidebar-logo">
+        <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          Physio Balance
+          <span>Administration</span>
+        </div>
+      </a>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          Dashboard
+        </a>
+        <a href="reservations.html" class="nav-item active">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          Réservations
+          <span class="badge" id="pending-count">0</span>
+          <span class="badge" id="awaiting-payment-count" style="display:none;background:#9333ea;color:#fff;">0</span>
+        </a>
+        <a href="client-tracking.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>Suivi clients</a>
+        <a href="loyalty-cards.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>Cartes de Fidélité</a>
+        <a href="pos.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Caisse / POS
+        </a>
+        <a href="contenu-video.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Contenu Vidéo
+        </a>
+        <a href="employees.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Employés &amp; Présence</a>
+        <a href="retraits.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Retraits & Revenus</a>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Contenu</div>
+        <a href="posts.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          Posts & Vidéos
+        </a>
+        <a href="formations.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Formations</a>
+        <a href="services.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          Services
+        </a>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Utilisateurs</div>
+        <a href="clients.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          Clients
+        </a>
+        <a href="emails.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          Templates Email
+        </a>
+                <a href="whatsapp.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          WhatsApp Gateway
+        </a>
+<a href="messages.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+          Messages
+        </a>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title" style="color:#4f46e5;display:flex;align-items:center;gap:.35rem;"><svg width="13" height="13" fill="none" stroke="#4f46e5" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>PHYSIO BALANCE ACADÉMIE</div>
+        <a href="school-courses.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>Cours</a>
+        <a href="school-students.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>Étudiants</a>
+        <a href="school-professors.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>Professeurs</a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Système</div>
+        <a href="settings.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          Paramètres
+        </a>
+        <a href="../index.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+          Voir le site
+        </a>
+      </div>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="user-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name">Admin</div>
+          <div class="sidebar-user-role">Administrateur</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <h1 class="page-title">Réservations</h1>
+      </div>
+      <div class="header-right">
+        <div class="header-search">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text" placeholder="Rechercher..." id="search-input">
+        </div>
+        <button class="header-btn" id="logout-btn" title="Déconnexion">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <!-- Filters -->
+      <div class="glass-card mb-3">
+        <div class="d-flex align-center justify-between" style="flex-wrap: wrap; gap: 1rem;">
+          <div class="d-flex gap-2" style="flex-wrap: wrap;">
+            <button class="btn btn-secondary filter-btn active" data-status="all">Toutes</button>
+            <button class="btn btn-secondary filter-btn" data-status="PENDING">En attente</button>
+            <button class="btn btn-secondary filter-btn" data-status="AWAITING_PAYMENT">Paiement en attente</button>
+            <button class="btn btn-secondary filter-btn" data-status="CONFIRMED">Confirmées</button>
+            <button class="btn btn-secondary filter-btn" data-status="COMPLETED">Terminées</button>
+            <button class="btn btn-secondary filter-btn" data-status="CANCELLED">Annulées</button>
+          </div>
+          <div class="d-flex gap-1">
+            <input type="date" class="form-input" id="date-filter" style="width: auto;">
+            <button class="btn btn-secondary" onclick="printReservationsList()" title="Imprimer la liste">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+              </svg>
+              Imprimer
+            </button>
+            <button class="btn btn-primary" id="export-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Exporter
+            </button>
+            <button class="btn btn-primary" id="create-reservation-btn" onclick="openCreateReservationModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              Créer réservation
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="glass-card mb-3">
+        <div class="tab-nav">
+          <button class="tab-btn active" data-tab="reservations">Réservations</button>
+          <button class="tab-btn" data-tab="availability">Gestion des disponibilités</button>
+        </div>
+      </div>
+
+      <!-- Reservations Tab -->
+      <div id="tab-reservations" class="tab-content active">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Liste des réservations</h3>
+              <p class="card-subtitle" id="reservations-count">0 réservations</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Date & Heure</th>
+                  <th>Lieu</th>
+                  <th>Paiement</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reservations-table">
+                <tr>
+                  <td colspan="6" class="text-center text-muted" style="padding: 2rem;">
+                    <div class="loading-spinner"></div>
+                    Chargement...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Availability Management Tab -->
+      <div id="tab-availability" class="tab-content" style="display: none;">
+        <!-- Month Navigation -->
+        <div class="glass-card mb-3">
+          <div class="d-flex align-center justify-between" style="flex-wrap: wrap; gap: 1rem;">
+            <h3 class="card-title">Calendrier des disponibilités</h3>
+            <div class="d-flex gap-2 align-center" style="flex-wrap: wrap;">
+              <div>
+                <label style="font-size: 0.8rem; color: var(--admin-text-muted);">Catégorie de service:</label>
+                <select id="availability-category-filter" class="form-input" style="min-width: 150px;">
+                  <option value="all">Chargement...</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-secondary" id="prev-month">  Mois précédent</button>
+                <span id="current-month-display" class="text-lg font-semibold" style="min-width: 150px; text-align: center;"></span>
+                <button class="btn btn-secondary" id="next-month">Mois suivant  </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="glass-card mb-3">
+          <div class="d-flex gap-3 align-center" style="flex-wrap: wrap;">
+            <div class="d-flex align-center gap-1">
+              <span style="width: 20px; height: 20px; background: #10b981; border-radius: 4px;"></span>
+              <small>Disponible</small>
+            </div>
+            <div class="d-flex align-center gap-1">
+              <span style="width: 20px; height: 20px; background: #f59e0b; border-radius: 4px;"></span>
+              <small>Presque plein</small>
+            </div>
+            <div class="d-flex align-center gap-1">
+              <span style="width: 20px; height: 20px; background: #ef4444; border-radius: 4px;"></span>
+              <small>Complet</small>
+            </div>
+            <div class="d-flex align-center gap-1">
+              <span style="width: 20px; height: 20px; background: #6b7280; border-radius: 4px;"></span>
+              <small>Bloqué</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability Calendar -->
+        <div class="glass-card">
+          <div class="table-responsive">
+            <table class="admin-table" id="availability-calendar">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>08:00</th>
+                  <th>09:00</th>
+                  <th>10:00</th>
+                  <th>11:00</th>
+                  <th>12:00</th>
+                  <th>13:00</th>
+                  <th>14:00</th>
+                  <th>15:00</th>
+                  <th>16:00</th>
+                  <th>17:00</th>
+                </tr>
+              </thead>
+              <tbody id="availability-body">
+                <!-- Loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="glass-card mt-3">
+          <h4 class="mb-2">Actions rapides</h4>
+          <div class="d-flex gap-2" style="flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="openBlockDateModal()">
+              Bloquer une date
+            </button>
+            <button class="btn btn-secondary" onclick="openSetCapacityModal()">
+              Modifier capacité par défaut
+            </button>
+            <button class="btn btn-secondary" onclick="loadAvailability()">
+              Rafraîchir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Block Date Modal -->
+  <div class="modal-overlay" id="block-date-modal" style="display: none;">
+    <div class="modal" style="max-width: 740px; width: 95%; max-height: 90vh;">
+      <div class="modal-header">
+        <h3 class="modal-title">Bloquer une date</h3>
+        <button class="modal-close" onclick="closeBlockDateModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Date Selection -->
+        <div class="form-group">
+          <label>Date à bloquer</label>
+          <input type="date" id="block-date-input" class="form-input" onchange="onBlockDateChange(this.value)">
+        </div>
+
+        <!-- Existing Reservations Section -->
+        <div id="existing-reservations-section" style="margin-top: 1.5rem; display: none;">
+          <h4 style="font-size: 1rem; margin-bottom: 0.75rem; color: var(--admin-text-muted);">
+            x& Réservations existantes pour cette date
+          </h4>
+          <div id="existing-reservations-list" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--admin-border); border-radius: 8px; padding: 0.5rem;">
+            <!-- Reservations loaded here -->
+          </div>
+          <p style="font-size: 0.8rem; color: var(--admin-text-muted); margin-top: 0.5rem;">
+            x Cliquez sur une réservation pour bloquer cette heure spécifique
+          </p>
+        </div>
+
+        <div id="no-reservations-msg" style="margin-top: 1rem; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; display: none;">
+          <p style="color: #10b981; margin: 0;">S& Aucune réservation pour cette date</p>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--admin-border); margin: 1.5rem 0;">
+
+        <!-- Time Range Selection -->
+        <div class="form-group">
+          <label>Sélectionnez la plage horaire à bloquer:</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.5rem;">
+            <div>
+              <label style="font-size: 0.8rem; color: var(--admin-text-muted);">De:</label>
+              <select id="block-time-from" class="form-input" onchange="onTimeFromChange()">
+                <option value="">-- Heure début --</option>
+                <option value="08:00">08:00</option>
+                <option value="09:00">09:00</option>
+                <option value="10:00">10:00</option>
+                <option value="11:00">11:00</option>
+                <option value="12:00">12:00</option>
+                <option value="13:00">13:00</option>
+                <option value="14:00">14:00</option>
+                <option value="15:00">15:00</option>
+                <option value="16:00">16:00</option>
+                <option value="17:00">17:00</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--admin-text-muted);">ì:</label>
+              <select id="block-time-to" class="form-input">
+                <option value="">-- Heure fin --</option>
+                <option value="08:00">08:00</option>
+                <option value="09:00">09:00</option>
+                <option value="10:00">10:00</option>
+                <option value="11:00">11:00</option>
+                <option value="12:00">12:00</option>
+                <option value="13:00">13:00</option>
+                <option value="14:00">14:00</option>
+                <option value="15:00">15:00</option>
+                <option value="16:00">16:00</option>
+                <option value="17:00">17:00</option>
+              </select>
+            </div>
+          </div>
+          <p style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.5rem;">
+            x Laissez vide pour bloquer toute la journée. Sélectionnez "De" et "ì" pour bloquer une plage (ex: 08:00 à 12:00)
+          </p>
+        </div>
+
+        <!-- Quick Selection Buttons -->
+        <div class="form-group">
+          <label>Sélection rapide:</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setTimeRange('08:00', '12:00')">Matin (8h-12h)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setTimeRange('12:00', '14:00')">Midi (12h-14h)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setTimeRange('14:00', '18:00')">Après-midi (14h-18h)</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="setTimeRange('08:00', '18:00')">Toute la journée</button>
+          </div>
+        </div>
+
+        <!-- Selected Hours Preview -->
+        <div id="selected-hours-preview" style="margin-top: 1rem; padding: 0.75rem; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3); display: none;">
+          <label style="font-size: 0.8rem; color: #ef4444; margin-bottom: 0.5rem; display: block;">
+            a? Heures qui seront bloquées:
+          </label>
+          <div id="hours-to-block-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <label style="font-weight: 600; margin: 0;">Services concernés (Sélection multiple)</label>
+            <div style="display: flex; gap: 0.35rem;">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="toggleAllBlockServices(true)" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;">Tout cocher</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="toggleAllBlockServices(false)" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;">Tout décocher</button>
+            </div>
+          </div>
+
+          <!-- Option Global: Tous les services -->
+          <div style="padding: 0.6rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 8px; margin-bottom: 0.6rem;">
+            <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 600; color: #ef4444; font-size: 0.85rem; margin: 0;">
+              <input type="checkbox" id="block-service-all" onchange="onBlockAllServicesChange(this.checked)" checked style="width: 18px; height: 18px; accent-color: #ef4444; cursor: pointer;">
+              <span><i data-lucide="globe" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"></i> TOUS LES SERVICES (Bloquer la salle complète / Global)</span>
+            </label>
+          </div>
+
+          <!-- Dynamic Checkboxes per Service Category -->
+          <div id="block-service-checkboxes" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem; padding: 0.6rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 8px; max-height: 160px; overflow-y: auto;">
+            <!-- Rempli dynamiquement par JS -->
+          </div>
+          <p style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.35rem;">
+            <i data-lucide="info" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"></i> Cochez "Tous les services" pour bloquer tout d'un coup, ou cochez un ou plusieurs services spécifiques pour bloquer uniquement ceux-là.
+          </p>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.75rem;">
+          <label>Raison (optionnel)</label>
+          <input type="text" id="block-reason-input" class="form-input" placeholder="Ex: Fête, Congé, Client spécial, Formation...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeBlockDateModal()">Annuler</button>
+        <button class="btn btn-danger" onclick="confirmBlockDate()" style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="ban" style="width:14px;height:14px;"></i> Bloquer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Set Capacity Modal -->
+  <div class="modal-overlay" id="capacity-modal" style="display: none;">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="capacity-modal-title">Configurer créneau</h3>
+        <button class="modal-close" onclick="closeCapacityModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Créneau horaire</label>
+          <input type="text" id="capacity-time-display" class="form-input" readonly>
+        </div>
+        <div class="form-group" id="capacity-input-group">
+          <label>Capacité maximum (nombre de réservations)</label>
+          <input type="number" id="capacity-input" class="form-input" min="1" max="20" value="1">
+        </div>
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <label style="font-weight: 600; margin: 0;">Type de service concerné</label>
+            <div style="display: flex; gap: 0.3rem;">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="toggleAllCapacityServices(true)" style="padding: 0.15rem 0.4rem; font-size: 0.7rem;">Tout cocher</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="toggleAllCapacityServices(false)" style="padding: 0.15rem 0.4rem; font-size: 0.7rem;">Tout décocher</button>
+            </div>
+          </div>
+          <div style="padding: 0.5rem; background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 8px; margin-bottom: 0.5rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; font-size: 0.82rem; margin: 0;">
+              <input type="checkbox" id="capacity-service-all" onchange="onCapacityAllServicesChange(this.checked)" checked style="width: 16px; height: 16px; accent-color: #6366f1; cursor: pointer;">
+              <span><i data-lucide="globe" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"></i> Tous les services (Global)</span>
+            </label>
+          </div>
+          <div id="capacity-service-checkboxes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; padding: 0.5rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 8px; max-height: 130px; overflow-y: auto;">
+            <!-- Rempli dynamiquement -->
+          </div>
+          <p style="font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 0.25rem;">
+            <i data-lucide="info" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Sélectionnez un ou plusieurs services. Un réglage par type laisse les autres services indépendants.
+          </p>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+            <input type="checkbox" id="capacity-available"> Marquer comme disponible
+          </label>
+        </div>
+        
+        <div id="capacity-breakdown" style="display:none;margin-top:1rem;padding:0.75rem;background:#f3f4f6;border-radius:6px;font-size:0.85rem;">
+          <h4 style="margin:0 0 0.5rem 0;font-size:0.85rem;">Détails des capacités pour ce créneau :</h4>
+          <ul id="capacity-breakdown-list" style="margin:0;padding-left:1rem;color:var(--admin-text);"></ul>
+        </div>
+        
+        <!-- Alèt kreno bloke -->
+        <div id="slot-blocked-info" style="display:none;background:#ECF4FB;border:1px solid #f59e0b;border-radius:8px;padding:.75rem 1rem;font-size:.85rem;color:#92400e;">
+          x Ce créneau est actuellement <strong>bloqué</strong>. Cliquez sur <em>Débloquer</em> pour le supprimer.
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+        <button id="btn-deblock-slot" class="btn" onclick="deleteSlot()"
+          style="display:none;background:#ef4444;color:white;border:none;padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-weight:600;">
+          x Débloquer / Supprimer
+        </button>
+        <div style="display:flex;gap:.5rem;margin-left:auto;">
+          <button class="btn btn-secondary" onclick="closeCapacityModal()">Annuler</button>
+          <button class="btn btn-primary" onclick="saveCapacity()">Sauvegarder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Reservation Modal -->
+  <div class="modal-overlay" id="create-reservation-modal" style="display: none;">
+    <div class="modal" style="max-width: 600px; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 class="modal-title">Créer une réservation</h3>
+        <button class="modal-close" onclick="closeCreateReservationModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="create-reservation-body" style="overflow-y: auto; flex: 1;">
+        <form id="create-reservation-form">
+          <!-- Client Information -->
+          <div class="form-group" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
+            <div style="font-weight: 600; font-size: 0.9rem; color: var(--admin-accent); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+              <span style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="user" style="width:15px;height:15px;vertical-align:-2px;"></i> Informations du Client</span>
+              <span id="client-account-status-badge" style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--admin-text-muted);">Nouveau ou existant</span>
+            </div>
+
+            <!-- Email & Search -->
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+              <label style="font-size: 0.8rem;">Email du client *</label>
+              <div class="d-flex gap-1" style="flex-wrap: wrap;">
+                <input type="email" id="create-email" class="form-input" placeholder="client@email.com" required style="flex: 1;" onblur="autoCheckClientEmail()">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="searchClientByEmail()">Vérifier</button>
+              </div>
+              <div id="create-client-info" style="margin-top: .4rem; font-size: .85rem; color: #16a34a; font-weight: 600;"></div>
+              <div id="create-client-error" style="margin-top: .4rem; font-size: .85rem; color: #f59e0b; display: none;"></div>
+            </div>
+
+            <!-- Client Name & Phone -->
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-size: 0.8rem;">Nom complet du client *</label>
+                <input type="text" id="create-client-name" class="form-input" placeholder="Ex: Jeanette Demas" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-size: 0.8rem;">Numéro WhatsApp *</label>
+                <input type="tel" id="create-client-phone" class="form-input" placeholder="Ex: +509 4106-0874" required>
+              </div>
+            </div>
+
+            <!-- Password for New Client Account -->
+            <div id="create-password-group" class="form-group" style="margin-bottom: 0; background: rgba(26,111,181,0.06); border: 1px dashed rgba(26,111,181,0.3); border-radius: 8px; padding: 0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                <label style="font-size: 0.78rem; font-weight: 600; color: var(--admin-accent); margin: 0;">
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="key-round" style="width:14px;height:14px;"></i> Mot de passe de connexion pour le client :</span>
+                </label>
+                <button type="button" onclick="generateRandomClientPassword()" class="btn btn-secondary btn-sm" style="font-size:0.7rem; padding:0.15rem 0.45rem;">
+                  <i data-lucide="sparkles" style="width:12px;height:12px;"></i> Générer auto
+                </button>
+              </div>
+              <input type="text" id="create-client-password" class="form-input" placeholder="Ex: PhysioBalance2026!" style="font-size: 0.85rem; font-family: monospace;">
+              <span style="font-size: 0.73rem; color: var(--admin-text-muted); display: block; margin-top: 0.35rem;">
+                Ce mot de passe sera automatiquement envoyé au client sur WhatsApp et par email pour qu'il puisse se connecter à son espace (il pourra le modifier à tout moment dans son profil).
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group" style="background: rgba(255,255,255,0.02); border: 1px solid var(--admin-border); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <label style="margin: 0; font-weight: 600; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px; color: var(--admin-text);">
+                <i data-lucide="shopping-bag" style="width: 17px; height: 17px; color: var(--admin-accent);"></i>
+                <span>Panier des services</span>
+                <span style="color: var(--admin-accent); font-weight: bold;">*</span>
+              </label>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span id="create-cart-badge" style="font-size: 0.75rem; background: rgba(26,111,181,0.15); color: var(--admin-accent); padding: 3px 10px; border-radius: 12px; font-weight: 600; border: 1px solid rgba(26,111,181,0.25);">
+                  0 service
+                </span>
+                <button type="button" id="create-cart-clear-btn" onclick="clearCreateCart()" style="display: none; background: none; border: none; color: #ef4444; font-size: 0.75rem; cursor: pointer; align-items: center; gap: 3px; padding: 2px 6px;">
+                  <i data-lucide="trash" style="width: 12px; height: 12px;"></i> Vider
+                </button>
+              </div>
+            </div>
+
+            <!-- Barre de sélection et ajout -->
+            <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
+              <div style="position: relative; flex: 1;">
+                <select id="create-service-picker" class="form-input" style="width: 100%; font-size: 0.88rem; padding-left: 2.25rem;">
+                  <option value="">-- Choisir un service dans la liste --</option>
+                </select>
+                <i data-lucide="sparkles" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--admin-accent); pointer-events: none;"></i>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="addPickerServiceToCart()" style="white-space: nowrap; padding: 0.55rem 1.1rem; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600;">
+                <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                <span>Ajouter</span>
+              </button>
+            </div>
+
+            <!-- Raccourcis Rapides (Quick Add Chips) -->
+            <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px dashed var(--admin-border);">
+              <span style="font-size: 0.72rem; color: var(--admin-text-muted); font-weight: 600; display: inline-flex; align-items: center; gap: 3px; margin-right: 2px;">
+                <i data-lucide="zap" style="width: 12px; height: 12px; color: var(--admin-accent);"></i> Rapide :
+              </span>
+              <button type="button" class="cart-quick-chip" onclick="quickAddServiceByName('Physiothérapie Adultes')">
+                <i data-lucide="plus" style="width: 11px; height: 11px;"></i> Physiothérapie Adultes
+              </button>
+              <button type="button" class="cart-quick-chip" onclick="quickAddServiceByName('Combo 1')">
+                <i data-lucide="plus" style="width: 11px; height: 11px;"></i> Combo 1
+              </button>
+              <button type="button" class="cart-quick-chip" onclick="quickAddServiceByName('Combo 2')">
+                <i data-lucide="plus" style="width: 11px; height: 11px;"></i> Combo 2
+              </button>
+              <button type="button" class="cart-quick-chip" onclick="quickAddServiceByName('Combo 3')">
+                <i data-lucide="plus" style="width: 11px; height: 11px;"></i> Combo 3
+              </button>
+              <button type="button" class="cart-quick-chip" onclick="quickAddServiceByName('Massage relaxant')">
+                <i data-lucide="plus" style="width: 11px; height: 11px;"></i> Massage
+              </button>
+              <button type="button" class="cart-quick-chip" onclick="quickAddServiceByName('Facial')">
+                <i data-lucide="plus" style="width: 11px; height: 11px;"></i> Facial
+              </button>
+              <button type="button" class="cart-quick-chip" onclick="quickAddServiceByName('Wood Thérapie')">
+                <i data-lucide="plus" style="width: 11px; height: 11px;"></i> Wood Thérapie
+              </button>
+            </div>
+
+            <!-- Panier list container -->
+            <div id="create-cart-container" style="border: 1px solid var(--admin-border); border-radius: 10px; overflow: hidden; background: var(--admin-bg, #f8fafc);">
+              <div id="create-cart-empty" style="text-align: center; padding: 1.8rem 1rem; color: var(--admin-text-muted); font-size: 0.85rem;">
+                <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(0,0,0,0.03); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                  <i data-lucide="shopping-cart" style="width: 24px; height: 24px; color: #94a3b8;"></i>
+                </div>
+                <div style="font-weight: 500; color: var(--admin-text); margin-bottom: 0.2rem;">Votre panier est vide</div>
+                <span style="font-size: 0.78rem; color: #94a3b8;">Sélectionnez un service ci-dessus ou utilisez les raccourcis rapides.</span>
+              </div>
+              <div id="create-cart-items-list" style="display: none; flex-direction: column; gap: 0.5rem; padding: 0.65rem; max-height: 260px; overflow-y: auto;"></div>
+              
+              <!-- Mini footer sous-total panier -->
+              <div id="create-cart-footer" style="display: none; justify-content: space-between; align-items: center; padding: 0.55rem 0.85rem; background: rgba(0,0,0,0.03); border-top: 1px solid var(--admin-border); font-size: 0.82rem;">
+                <span style="color: var(--admin-text-muted);"><span id="create-cart-footer-count">0</span> prestation(s) au total</span>
+                <span>Sous-total panier : <strong style="color: var(--admin-accent); font-size: 0.9rem;" id="create-cart-footer-total">0 HTG</strong></span>
+              </div>
+            </div>
+
+            <!-- Sèvis EXTRA (kache sou sit la) -->
+            <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleExtraServiceForm()" style="font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                <i data-lucide="plus-circle" style="width: 13px; height: 13px;"></i>
+                <span>Créer un service extra / personnalisé</span>
+              </button>
+            </div>
+            <div id="extra-service-form" style="display:none;margin-top:.5rem;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:.75rem;">
+              <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:.5rem;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label style="font-size:.78rem;">Nom du service *</label>
+                  <input type="text" id="extra-svc-name" class="form-input" placeholder="Ex: Extensions, Soin personnalisé...">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label style="font-size:.78rem;">Prix (HTG) *</label>
+                  <input type="number" id="extra-svc-price" class="form-input" min="0" step="50" placeholder="1500">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label style="font-size:.78rem;">Durée</label>
+                  <input type="text" id="extra-svc-duration" class="form-input" placeholder="45 min">
+                </div>
+              </div>
+              <label style="display:flex;gap:.4rem;align-items:center;margin-top:.5rem;font-size:.82rem;cursor:pointer;">
+                <input type="checkbox" id="extra-svc-save" checked>
+                Enregistrer pour réutilisation (restera invisible sur le site public)
+              </label>
+              <button type="button" class="btn btn-primary btn-sm" style="margin-top:.5rem; display:inline-flex; align-items:center; gap:4px;" onclick="addExtraService()">
+                <i data-lucide="plus" style="width:13px;height:13px;"></i> Ajouter au panier
+              </button>
+            </div>
+          </div>
+
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>Date *</label>
+              <input type="date" id="create-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label>Heure *</label>
+              <input type="time" id="create-time" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>Lieu</label>
+              <select id="create-location" class="form-input">
+                <option value="Spa">Spa</option>
+                <option value="Home">Domicile</option>
+                <option value="Physio Balance  Delmas 65">Physio Balance  Delmas 65</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Statut</label>
+              <select id="create-status" class="form-input">
+                <option value="CONFIRMED" selected>Confirmée</option>
+                <option value="PENDING">En attente</option>
+                <option value="AWAITING_PAYMENT">Paiement en attente</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>Méthode de paiement</label>
+              <select id="create-payment-method" class="form-input">
+                <option value="cash">Cash</option>
+                <option value="moncash">MonCash</option>
+                <option value="natcash">NatCash</option>
+                <option value="bank">Virement bancaire</option>
+                <option value="card">Carte crédit</option>
+                <option value="admin_created">Créée par admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Statut paiement</label>
+              <select id="create-payment-status" class="form-input">
+                <option value="pending" selected>Non payé</option>
+                <option value="fully_paid">Payé complet</option>
+                <option value="deposit_paid">Acompte payé</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="create-include-moncash-fee" checked onchange="updateCreateReservationTotal()">
+              Inclure frais MonCash (3%)
+            </label>
+            <div id="create-moncash-fee-display" style="font-size: .85rem; color: #64748b; margin-top: .25rem;"></div>
+          </div>
+
+          <div class="form-group" style="background: rgba(26, 111, 181, 0.08); border: 1px solid rgba(26, 111, 181, 0.25); border-radius: 8px; padding: .75rem;">
+            <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin-bottom: 0;">
+              <span style="display: flex; align-items: center; gap: .5rem; font-weight: 500;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18" style="color: var(--admin-accent);">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                Option Vidéo Souvenir (<span id="create-video-price-badge">+1 000 HTG</span>)
+              </span>
+              <input type="checkbox" id="create-video-toggle" onchange="toggleCreateVideoOption(this.checked)" style="width: 18px; height: 18px; cursor: pointer;">
+            </label>
+            <div id="create-video-consent-block" style="display: none; margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed rgba(26, 111, 181, 0.3);">
+              <label style="font-size: .8rem; color: var(--admin-text-muted); margin-bottom: .3rem; display: block;">Choix de consentement vidéo :</label>
+              <div style="display: flex; gap: 1rem; font-size: .85rem; flex-wrap: wrap;">
+                <label style="display: flex; align-items: center; gap: .35rem; cursor: pointer;">
+                  <input type="radio" name="create_video_consent" value="public" checked onchange="updateCreateReservationTotal()"> Autorisé Réseaux (Public <span id="create-video-public-price-text">+1 000 HTG</span>)
+                </label>
+                <label style="display: flex; align-items: center; gap: .35rem; cursor: pointer;">
+                  <input type="radio" name="create_video_consent" value="private" onchange="updateCreateReservationTotal()"> Usage Privé Seul (<span id="create-video-private-price-text">+2 000 HTG</span>)
+                </label>
+              </div>
+            </div>
+          </div>
+
+                    <!-- Réduction, Remise & Code Promo -->
+          <div class="form-group" style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 10px; padding: 0.85rem; margin-bottom: 1rem;">
+            <div style="font-weight: 600; font-size: 0.88rem; color: #10b981; margin-bottom: 0.65rem; display: flex; align-items: center; justify-content: space-between;">
+              <span style="display: flex; align-items: center; gap: 0.4rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                </svg>
+                Réduction / Remise &amp; Code Promo
+              </span>
+              <span id="create-discount-badge" style="display:none; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 700;"></span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.5rem;">
+              <!-- Remise manuelle -->
+              <div>
+                <label style="font-size: 0.78rem; display: block; margin-bottom: 0.25rem;">Remise directe / Discount :</label>
+                <div style="display: flex; gap: 0.35rem;">
+                  <input type="number" id="create-discount-input" class="form-input" placeholder="0" min="0" step="any" style="flex: 1; font-size: 0.85rem;" oninput="updateCreateReservationTotal()">
+                  <select id="create-discount-type" class="form-input" style="width: 75px; font-size: 0.82rem; padding: 0 0.3rem;" onchange="updateCreateReservationTotal()">
+                    <option value="fixed">HTG</option>
+                    <option value="percent">%</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Code Promo -->
+              <div>
+                <label style="font-size: 0.78rem; display: block; margin-bottom: 0.25rem;">Code Promo (optionnel) :</label>
+                <div style="display: flex; gap: 0.35rem;">
+                  <input type="text" id="create-promo-code" class="form-input" placeholder="Ex: PROMO10" style="flex: 1; font-size: 0.85rem; text-transform: uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCreatePromoCode();}">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="applyCreatePromoCode()" style="font-size: 0.75rem; white-space: nowrap; padding: 0 0.6rem;">Appliquer</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feedback / message code promo -->
+            <div id="create-promo-feedback" style="display: none; font-size: 0.78rem; margin-top: 0.35rem; line-height: 1.4;"></div>
+          </div>
+
+<div class="form-group">
+            <label>Notes</label>
+            <textarea id="create-notes" class="form-input" rows="3" placeholder="Notes internes..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="create-send-email" checked>
+              Envoyer un email de confirmation au client
+            </label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap; gap: .5rem;">
+        <div id="create-reservation-total" style="font-weight: 600; color: var(--admin-accent);"></div>
+        <div style="display: flex; gap: .5rem;">
+          <button class="btn btn-secondary" onclick="closeCreateReservationModal()">Annuler</button>
+          <button class="btn btn-primary" onclick="submitCreateReservation()">Créer la réservation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal" style="max-width: 780px; width: 95%; max-height: 90vh;">
+      <div class="modal-header">
+        <h3 class="modal-title">Détails de la réservation</h3>
+        <button class="modal-close" onclick="closeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-content">
+        <!-- Content loaded dynamically -->
+      </div>
+      <div class="modal-footer" id="modal-footer">
+        <!-- Actions loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <!-- Hidden print area for receipts and lists -->
+  <div id="print-area" style="display:none;"></div>
+
+  <!-- Balance Payment Modal -->
+  <div class="modal-overlay" id="balance-modal" style="display: none;">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Paiement du solde</h3>
+        <button class="modal-close" onclick="closeBalanceModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="balance-info" style="margin-bottom:1.25rem;">
+          <!-- Populated by JS -->
+        </div>
+        <div class="form-group">
+          <label>Montant à payer maintenant</label>
+          <input type="number" id="balance-amount" class="form-input" min="1" step="1" placeholder="ex: 2500">
+          <small id="balance-amount-hint" style="color:var(--admin-text-muted);">Laissez vide pour payer le solde complet.</small>
+        </div>
+        <div class="form-group">
+          <label>Méthode de paiement</label>
+          <div class="d-flex gap-2" style="flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary balance-pm-btn active" data-pm="cash" onclick="selectBalancePM('cash')">Cash</button>
+            <button type="button" class="btn btn-secondary balance-pm-btn" data-pm="moncash" onclick="selectBalancePM('moncash')">MonCash</button>
+            <button type="button" class="btn btn-secondary balance-pm-btn" data-pm="natcash" onclick="selectBalancePM('natcash')">NatCash</button>
+            <button type="button" class="btn btn-secondary balance-pm-btn" data-pm="card" onclick="selectBalancePM('card')">Carte crédit</button>
+            <button type="button" class="btn btn-secondary balance-pm-btn" data-pm="bank" onclick="selectBalancePM('bank')">Virement</button>
+            <button type="button" class="btn btn-secondary balance-pm-btn" data-pm="check" onclick="selectBalancePM('check')">Chèque</button>
+            <button type="button" class="btn btn-secondary balance-pm-btn" data-pm="other" onclick="selectBalancePM('other')">Autre</button>
+          </div>
+        </div>
+        <div class="form-group" id="balance-other-wrap" style="display:none;">
+          <label>Précisez le moyen</label>
+          <input type="text" id="balance-other-text" class="form-input" placeholder="Ex: Zelle, Western Union...">
+        </div>
+        <div class="form-group">
+          <label>Référence / Numéro de transaction (optionnel)</label>
+          <input type="text" id="balance-reference" class="form-input" placeholder="Ex: DL12345678-SOLDE">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeBalanceModal()">Annuler</button>
+        <button class="btn btn-primary" onclick="processBalancePayment()">Valider le paiement</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Consent Form Modal -->
+  <div class="modal-overlay" id="consent-modal" style="display: none;">
+    <div class="modal" style="max-width: 640px; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="consent-modal-title">Formulaire de consentement</h3>
+        <button class="modal-close" onclick="closeConsentModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="consent-modal-body" style="overflow-y:auto; flex:1;">
+        <!-- Populated by JS -->
+      </div>
+      <div class="modal-footer" id="consent-modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:.5rem;">
+        <button class="btn btn-secondary" onclick="closeConsentModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin-core.js?v=202607081600"></script>
+  <script>
+    // Ensure Supabase is available globally before reservations.js runs
+    (function() {
+      const SUPABASE_URL = 'https://rbwoiejztrkghfkpxquo.supabase.co';
+      const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJid29pZWp6dHJrZ2hma3B4cXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDI1OTcsImV4cCI6MjA5MTc3ODU5N30.4NnApWYerIEcS8IBixBdsVHSgTUDO4OTTi6fSxdxu_U';
+
+      // Create client if not already available
+      if (!window.physioBalanceAdminSupabase && !window.supabaseClient && typeof supabase !== 'undefined') {
+        function wrapWithPhysioBalancePrefix(c) {
+          if (!c || c._physioBalanceWrapped) return c;
+          const orig = c.from.bind(c);
+          c.from = (t) => orig(t);
+          c._physioBalanceWrapped = true;
+          return c;
+        }
+      window.supabaseClient = wrapWithPhysioBalancePrefix(supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
+        window.physioBalanceAdminSupabase = window.supabaseClient;
+        console.log('S& Supabase initialized from reservations.html');
+      }
+
+      // Ensure adminCore exists
+      if (!window.adminCore) {
+        window.adminCore = {
+          supabase: window.physioBalanceAdminSupabase || window.supabaseClient,
+          showToast: function(msg, type) {
+            if (window.showToast) window.showToast(msg, type);
+            else console.log(`[${type}] ${msg}`);
+          }
+        };
+        console.log('S& adminCore created from reservations.html');
+      }
+    })();
+  </script>
+  <script src="js/reservations.js?v=202607121700"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.lucide)lucide.createIcons();});</script>
+</body>
+</html>
+

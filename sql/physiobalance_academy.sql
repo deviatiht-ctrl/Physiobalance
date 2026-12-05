@@ -1,0 +1,2 @@
+-- Ce fichier a ete deplace vers : sql/physiobalance-school/physiobalanceschool.sql
+-- Utilisez ce fichier a la place.

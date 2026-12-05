@@ -1,0 +1,2582 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contenu Vidéo & Production CVISUAL — Physio Balance Admin</title>
+  <link rel="icon" href="../assets/images/logo-physiobalance-white.svg" type="image/png">
+  
+  <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=202611190200">
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  
+  <style>
+    :root {
+      --cv-gold: #1A6FB5;
+      --cv-gold-light: #F3E5AB;
+      --cv-emerald-dark: #0f1d15;
+      --cv-emerald-card: rgba(18, 29, 22, 0.92);
+      --cv-border-gold: rgba(26, 111, 181, 0.3);
+    }
+
+    /* 6-Card KPI Grid (Executive 3x2 Luxury Grid) */
+    .video-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      margin-bottom: 1.75rem;
+    }
+    .video-kpi-grid .stat-card {
+      padding: 1.25rem 1.4rem;
+      gap: 1.15rem;
+      border-radius: 16px;
+      background: rgba(18, 29, 22, 0.88);
+      border: 1px solid rgba(26, 111, 181, 0.22);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .video-kpi-grid .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(26, 111, 181, 0.5);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    }
+    .video-kpi-grid .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .video-kpi-grid .stat-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .video-kpi-grid .stat-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #F6FAFD;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .video-kpi-grid .stat-label {
+      font-size: 0.82rem;
+      color: var(--admin-text-muted);
+      margin-top: 0.2rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .video-kpi-grid .stat-change {
+      font-size: 0.74rem;
+      margin-top: 0.35rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 600;
+    }
+    @media (max-width: 1024px) {
+      .video-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+    }
+    @media (max-width: 640px) {
+      .video-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+      }
+    }
+
+    /* Video Dedicated Table Styles (Compact, Luxury, 100% Legible) */
+    .video-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .video-table th {
+      padding: 0.85rem 0.75rem;
+      text-align: left;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--cv-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(26, 111, 181, 0.25);
+      background: rgba(15, 23, 17, 0.95);
+      white-space: nowrap;
+    }
+    .video-table td {
+      padding: 0.8rem 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+      font-size: 0.84rem;
+      color: #F6FAFD;
+      transition: background 0.15s ease;
+    }
+    .video-table tbody tr:hover td {
+      background: rgba(26, 111, 181, 0.05);
+    }
+    .video-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Configuration 3-Card Grid & Compact Form Inputs */
+    .cvisual-config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1100px) {
+      .cvisual-config-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+    }
+    .cfg-split-input::-webkit-outer-spin-button,
+    .cfg-split-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .cfg-split-input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    @media (max-width: 680px) {
+      .add-cadreur-form-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .badge-consent-public {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .badge-consent-private {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .status-select {
+      background: rgba(10, 16, 12, 0.9);
+      color: #F6FAFD;
+      border: 1px solid rgba(194, 164, 144, 0.3);
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.78rem;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .status-select:focus {
+      border-color: var(--cv-gold);
+      box-shadow: 0 0 0 2px rgba(26, 111, 181, 0.2);
+    }
+
+    .cadreur-select {
+      background: rgba(15, 23, 17, 0.95);
+      color: #F6FAFD;
+      border: 1px solid rgba(26, 111, 181, 0.4);
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.78rem;
+      outline: none;
+      cursor: pointer;
+      font-weight: 500;
+      width: 100%;
+      min-width: 140px;
+    }
+    .cadreur-select:focus {
+      border-color: #4ade80;
+    }
+
+    .pay-badge-paid {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .pay-badge-paid:hover {
+      background: rgba(34, 197, 94, 0.3);
+    }
+
+    .pay-badge-pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .pay-badge-pending:hover {
+      background: rgba(245, 158, 11, 0.3);
+    }
+
+    /* Structured Kalkil Financial Breakdown Card */
+    .kalkil-card {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(26, 111, 181, 0.22);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.74rem;
+      min-width: 155px;
+    }
+    .kalkil-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.18rem;
+      line-height: 1.25;
+      gap: 0.4rem;
+    }
+    .kalkil-line.border-top {
+      margin-top: 0.25rem;
+      padding-top: 0.25rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+    .k-tag {
+      font-weight: 600;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+    .k-tag.cvisual { color: #60a5fa; }
+    .k-tag.physiobalance { color: #4ade80; }
+    .k-tag.cadreur { color: #1A6FB5; }
+    .k-num {
+      font-family: monospace;
+      font-weight: 700;
+      color: #F6FAFD;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+    .k-num.gold { color: #F3E5AB; }
+    .kalkil-badge-wrap {
+      margin-top: 0.35rem;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .btn-action-icon {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #F6FAFD;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-action-icon:hover {
+      transform: translateY(-2px);
+      border-color: var(--cv-gold);
+      color: var(--cv-gold);
+    }
+
+    .team-chip {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(26, 111, 181, 0.25);
+      border-radius: 12px;
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .team-chip:hover {
+      border-color: rgba(26, 111, 181, 0.55);
+      background: rgba(26, 111, 181, 0.04);
+      transform: translateY(-1px);
+    }
+    .cadreur-avatar-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(26, 111, 181, 0.15);
+      border: 1.5px solid rgba(26, 111, 181, 0.4);
+      color: #F6FAFD;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .date-filter-pill {
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--admin-text-muted);
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .date-filter-pill:hover {
+      color: #F6FAFD;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .date-filter-pill.active {
+      background: rgba(26, 111, 181, 0.18);
+      border-color: rgba(26, 111, 181, 0.4);
+      color: #F6FAFD;
+      font-weight: 700;
+    }
+    .cvisual-pill {
+      background: linear-gradient(135deg, rgba(26,111,181,0.25), rgba(153,101,21,0.25));
+      border: 1px solid rgba(26,111,181,0.5);
+      color: #F3E5AB;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <!-- Standard Sidebar Navigation -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="sidebar-logo">
+        <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          Physio Balance
+          <span>Administration</span>
+        </div>
+      </a>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a href="reservations.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Réservations
+        </a>
+        <a href="pos.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Caisse / POS
+        </a>
+        <a href="contenu-video.html" class="nav-item active">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Contenu Vidéo
+          <span style="margin-left:auto; background:rgba(26,111,181,0.25); color:#1A6FB5; font-size:0.65rem; padding:0.12rem 0.45rem; border-radius:9999px; font-weight:700; border:1px solid rgba(26,111,181,0.4);">CVISUAL</span>
+        </a>
+        <a href="employees.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Employés &amp; Présence
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Communication</div>
+        <a href="whatsapp.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          WhatsApp Gateway
+        </a>
+        <a href="emails.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          Templates Email
+        </a>
+        <a href="messages.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          Messages
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Contenu &amp; Catalogue</div>
+        <a href="posts.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+          Posts &amp; Vidéos
+        </a>
+        <a href="formations.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+          Formations
+        </a>
+        <a href="services.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Services
+        </a>
+        <a href="products.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Produits
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Utilisateurs &amp; Fidélité</div>
+        <a href="clients.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Clients
+        </a>
+        <a href="loyalty-cards.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          Cartes Fidélité
+        </a>
+        <a href="promo-codes.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          Codes Promo
+        </a>
+        <a href="influencers.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+          Influenceurs
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Système</div>
+        <a href="settings.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Paramètres
+        </a>
+        <a href="../index.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          Voir le site
+        </a>
+      </div>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="user-avatar">C</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name">PDG CVISUAL</div>
+          <div class="sidebar-user-role">Super Admin &amp; Production</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div>
+          <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+            <h1 class="page-title" style="margin:0;">Contenu Vidéo &amp; Production</h1>
+            <span class="cvisual-pill">CVISUAL Studio</span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--admin-text-muted);margin:0.2rem 0 0 0;">
+            Pilotage des tournages, alertes WhatsApp automatiques, assignation cadreurs &amp; calcul des gains
+          </p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="cvisual-auto-status" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.35rem 0.75rem;border-radius:20px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#4ade80;font-size:0.75rem;font-weight:600;">
+          <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;"></span>
+          Auto-Assignation IA : <span id="cvisual-online-count">0</span> cadreur(s) En Ligne
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="scrollToConfig()" style="display:inline-flex;align-items:center;gap:.4rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          Équipe &amp; Alertes
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="loadVideoData()" style="display:inline-flex;align-items:center;gap:.4rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Actualiser
+        </button>
+        <button class="header-btn" id="logout-btn" title="Déconnexion">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <!-- KALKIL KÒB LA & KPI STATS (6 CARDS DE LUXE) -->
+      <div class="video-kpi-grid mb-4">
+        <!-- 1. Total Tournages -->
+        <div class="stat-card">
+          <div class="stat-icon gold">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-videos">0</div>
+            <div class="stat-label">Total Tournages Vidéo</div>
+            <div class="stat-change" style="color:var(--admin-text-muted);" id="stat-sub-videos">0 public · 0 privé</div>
+          </div>
+        </div>
+
+        <!-- 2. Chiffre d'Affaires Brut -->
+        <div class="stat-card">
+          <div class="stat-icon gold" style="background: rgba(26, 111, 181, 0.16); color: #1A6FB5;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-revenue-videos" style="color: #F6FAFD;">0 HTG</div>
+            <div class="stat-label">Recettes Vidéo (Brut)</div>
+            <div class="stat-change positive">Revenu brut collecté</div>
+          </div>
+        </div>
+
+        <!-- 3. Part CVISUAL -->
+        <div class="stat-card">
+          <div class="stat-icon blue" style="background: rgba(59, 130, 246, 0.16); color: #60a5fa;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-cvisual-net" style="color: #60a5fa;">0 HTG</div>
+            <div class="stat-label">Part CVISUAL (Production)</div>
+            <div class="stat-change" id="stat-cvisual-pct-label" style="color: #93c5fd;">50% du chiffre d'affaires</div>
+          </div>
+        </div>
+
+        <!-- 4. Part Physio Balance Salon -->
+        <div class="stat-card">
+          <div class="stat-icon green" style="background: rgba(34, 197, 94, 0.16); color: #4ade80;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-physiobalance-net" style="color: #4ade80;">0 HTG</div>
+            <div class="stat-label">Part Physio Balance (Salon)</div>
+            <div class="stat-change positive" id="stat-physiobalance-pct-label">50% du chiffre d'affaires</div>
+          </div>
+        </div>
+
+        <!-- 5. Kòb Moun k'ap Filme yo (Part Cadreurs) -->
+        <div class="stat-card">
+          <div class="stat-icon gold" style="background: rgba(26, 111, 181, 0.16); color: #1A6FB5;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-cadreurs-total" style="color: #1A6FB5;">0 HTG</div>
+            <div class="stat-label">Kòb Moun k'ap Filme yo</div>
+            <div class="stat-change" style="color: #F3E5AB;">Part due aux cadreurs</div>
+          </div>
+        </div>
+
+        <!-- 6. Reste à Payer aux Cadreurs -->
+        <div class="stat-card">
+          <div class="stat-icon orange" style="background: rgba(245, 158, 11, 0.16); color: #fbbf24;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-cadreur-pending-pay" style="color: #fbbf24;">0 HTG</div>
+            <div class="stat-label">Reste à Verser aux Cadreurs</div>
+            <div class="stat-change" id="stat-cadreur-pending-count" style="color: #fbbf24;">0 séance à solder</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION CONFIGURATION: RESPONSABLE CVISUAL, ÉQUIPE & ALERTES AUTOMATIQUES -->
+      <div class="glass-card mb-4" id="config-section" style="padding: 1.5rem; border: 1px solid var(--cv-border-gold); background: var(--cv-emerald-card);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h2 style="font-size: 1.2rem; font-weight: 700; color: #F6FAFD; margin: 0 0 0.3rem 0; display: flex; align-items: center; gap: 0.6rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Équipe Vidéo CVISUAL &amp; Alertes Automatiques WhatsApp
+            </h2>
+            <p style="font-size: 0.82rem; color: var(--admin-text-muted); margin: 0;">
+              En tant que <strong>PDG de CVISUAL</strong>, définissez qui reçoit les notifications de réservation en direct et gérez la liste de vos cadreurs.
+            </p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span class="status-badge confirmed" id="cvisual-alert-status-badge" style="display:inline-flex;align-items:center;gap:0.35rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Alertes WhatsApp Actives
+            </span>
+          </div>
+        </div>
+
+        <div class="cvisual-config-grid">
+          <!-- 1. Numéro du Responsable CVISUAL -->
+          <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; min-width: 0;">
+            <label style="font-weight: 700; color: #F6FAFD; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Numéro WhatsApp Responsable / PDG CVISUAL :
+            </label>
+            <p style="font-size: 0.78rem; color: var(--admin-text-muted); margin: 0 0 0.85rem 0;">
+              Reçoit automatiquement les infos de chaque client qui coche l'option vidéo (Nom, date, heure, soin, usage unique ou réseaux publics).
+            </p>
+            <div style="display:flex; gap:0.5rem; align-items:stretch; width:100%;">
+              <input type="text" id="cfg-manager-phone" class="form-input" placeholder="+509 4747-7221" value="+509 4747-7221" style="flex:1; min-width:0; width:100%; font-weight:700; color:#F6FAFD; font-size:0.92rem; padding:0.5rem 0.75rem;">
+              <button class="btn btn-secondary btn-sm" onclick="sendTestAlert()" title="Envoyer un test WhatsApp direct" style="white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:0.35rem; padding:0.5rem 0.85rem; font-weight:600;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Tester
+              </button>
+            </div>
+            <div style="margin-top: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+              <input type="checkbox" id="cfg-auto-alerts" checked style="accent-color: #1A6FB5; cursor:pointer;">
+              <label for="cfg-auto-alerts" style="font-size: 0.8rem; color: #F6FAFD; cursor:pointer;">
+                Déclencher l'alerte WhatsApp immédiatement lors de chaque réservation
+              </label>
+            </div>
+          </div>
+
+          <!-- 2. Partage des Gains (CVISUAL vs Physio Balance) -->
+          <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; min-width: 0;">
+            <label style="font-weight: 700; color: #F6FAFD; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Partage des Gains : CVISUAL &amp; Physio Balance
+            </label>
+            <p style="font-size: 0.78rem; color: var(--admin-text-muted); margin: 0 0 0.85rem 0;">
+              Configurez le pourcentage que CVISUAL reçoit, ce que Physio Balance reçoit, et la part du cadreur.
+            </p>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.5rem; width:100%;">
+              <div style="min-width:0;">
+                <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">CVISUAL (%)</label>
+                <input type="number" id="cfg-cvisual-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview('cvisual')" style="width:100%; min-width:0; font-weight:700; color:#60a5fa; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
+              </div>
+              <div style="min-width:0;">
+                <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Physio Balance (%)</label>
+                <input type="number" id="cfg-physiobalance-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview('physiobalance')" style="width:100%; min-width:0; font-weight:700; color:#4ade80; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
+              </div>
+              <div style="min-width:0;">
+                <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cadreur (%)</label>
+                <input type="number" id="cfg-cadreur-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview()" style="width:100%; min-width:0; font-weight:700; color:#1A6FB5; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
+              </div>
+            </div>
+            <div id="cfg-split-preview-text" style="margin-top:0.6rem; font-size:0.75rem; color:#F3E5AB; line-height:1.4;">
+              Sur 1,000 HTG (Privé) : CVISUAL 500 HTG (Cadreur: 250 HTG) | Physio Balance Salon 500 HTG
+            </div>
+          </div>
+
+          <!-- 3. Tarification Option Vidéo Client -->
+          <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; min-width: 0;">
+            <label style="font-weight: 700; color: #F6FAFD; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r=".5" fill="currentColor"/></svg>
+              Tarification Client (Réservation Physio Balance) :
+            </label>
+            <p style="font-size: 0.78rem; color: var(--admin-text-muted); margin: 0 0 0.85rem 0;">
+              Montants facturés au client selon son accord de diffusion d'image.
+            </p>
+            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:0.65rem; width:100%;">
+              <div style="min-width:0;">
+                <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Réseaux Publics (HTG)</label>
+                <input type="number" id="cfg-price-public" class="form-input cfg-split-input" min="0" step="50" value="500" style="width:100%; min-width:0; font-weight:700; color:#4ade80; padding:0.45rem 0.5rem; font-size:0.9rem; text-align:center;">
+              </div>
+              <div style="min-width:0;">
+                <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Usage Privé (HTG)</label>
+                <input type="number" id="cfg-price-private" class="form-input cfg-split-input" min="0" step="50" value="1000" style="width:100%; min-width:0; font-weight:700; color:#1A6FB5; padding:0.45rem 0.5rem; font-size:0.9rem; text-align:center;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GESTION DE L'ÉQUIPE DES CADREURS CVISUAL -->
+        <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(26, 111, 181, 0.2); border-radius: 12px; padding: 1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <strong style="color:#F6FAFD; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1A6FB5" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                Cadreurs de l'Équipe CVISUAL (Disponibles pour assignation) :
+              </strong>
+              <span style="font-size:0.76rem; color:var(--admin-text-muted);">
+                Vous pouvez assigner ces cadreurs à chaque tournage et leur envoyer des alertes WhatsApp directes.
+              </span>
+            </div>
+          </div>
+
+          <!-- Liste des Cadreurs -->
+          <div id="cvisual-team-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Formulaire Ajout Rapide d'un Membre -->
+          <div class="add-cadreur-form-grid" style="display:grid; grid-template-columns: 1fr 1fr auto; gap:0.65rem; align-items:end; background:rgba(255,255,255,0.03); border:1px dashed rgba(26,111,181,0.3); border-radius:10px; padding:0.85rem; width:100%; box-sizing:border-box;">
+            <div style="min-width:0;">
+              <label style="font-size:0.75rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem;">Nom du Cadreur :</label>
+              <input type="text" id="new-cadreur-name" class="form-input" placeholder="ex: Marc (Cadreur CVISUAL)" style="width:100%; box-sizing:border-box;">
+            </div>
+            <div style="min-width:0;">
+              <label style="font-size:0.75rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem;">Téléphone WhatsApp :</label>
+              <input type="text" id="new-cadreur-phone" class="form-input" placeholder="+509 3100-0000" style="width:100%; box-sizing:border-box;">
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="addCadreurToTeam()" style="height:38px; display:inline-flex; align-items:center; gap:0.35rem; font-weight:600; color:#F6FAFD; white-space:nowrap; flex-shrink:0;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Ajouter Cadreur
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem;">
+          <button class="btn btn-primary" onclick="saveCVISUALConfig()" id="btn-save-cfg" style="display:inline-flex; align-items:center; gap:0.5rem; font-weight:700; padding:0.6rem 1.4rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            Enregistrer toute la Configuration CVISUAL
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLE DES TOURNAGES VIDÉO & ASSIGNATIONS -->
+      <div class="glass-card" style="padding: 1.5rem; border: 1px solid rgba(255,255,255,0.08);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <h2 style="font-size: 1.15rem; font-weight: 700; color: #F6FAFD; margin: 0;">
+                Tableau de Bord des Tournages Vidéo
+              </h2>
+              <button class="btn btn-secondary btn-sm" onclick="openAddVideoReservationModal()" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.35rem 0.75rem; font-size:0.78rem; font-weight:600; border-color:rgba(26,111,181,0.4); color:#F6FAFD;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                + Ajouter une Réservation au Tournage
+              </button>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--admin-text-muted); margin: 0.25rem 0 0 0;">
+              Assignez votre équipe, contrôlez les consentements de diffusion et suivez la paie de chaque tournage
+            </p>
+          </div>
+
+          <!-- Filtres de Date & Statuts -->
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items:center; justify-content:space-between; width:100%; padding-top:0.75rem; border-top:1px solid rgba(255,255,255,0.06);">
+            <!-- Left: Quick Date Filter Pills + Date Picker -->
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <div style="display:inline-flex; background:rgba(0,0,0,0.4); padding:3px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); gap:2px;">
+                <button type="button" class="date-filter-pill active" id="pill-filter-today" onclick="setDateFilterMode('today')">
+                  Aujourd'hui
+                </button>
+                <button type="button" class="date-filter-pill" id="pill-filter-upcoming" onclick="setDateFilterMode('upcoming')">
+                  À venir
+                </button>
+                <button type="button" class="date-filter-pill" id="pill-filter-week" onclick="setDateFilterMode('week')">
+                  Cette Semaine
+                </button>
+                <button type="button" class="date-filter-pill" id="pill-filter-all" onclick="setDateFilterMode('all')">
+                  Toutes les dates
+                </button>
+              </div>
+
+              <!-- Date Picker -->
+              <div style="display:inline-flex; align-items:center; gap:0.35rem; background:rgba(0,0,0,0.3); border:1px solid rgba(26,111,181,0.3); border-radius:8px; padding:0.3rem 0.55rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <input type="date" id="filter-date" class="form-input" style="padding: 0; font-size: 0.78rem; background:transparent; border:none; color:#F6FAFD;" onchange="onDateInputChange()">
+              </div>
+            </div>
+
+            <!-- Right: Search + Dropdown Filters -->
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="filter-search" class="form-input" placeholder="Rechercher client, soin..." style="padding: 0.45rem 0.75rem; font-size: 0.82rem; width: 170px;" oninput="applyFilters()">
+
+              <select id="filter-consent" class="form-select" style="padding: 0.45rem 0.75rem; font-size: 0.82rem; min-width: 130px;" onchange="applyFilters()">
+                <option value="all">Tous consentements</option>
+                <option value="public">Réseaux Publics</option>
+                <option value="private">Usage Privé Unique</option>
+              </select>
+
+              <select id="filter-cadreur" class="form-select" style="padding: 0.45rem 0.75rem; font-size: 0.82rem; min-width: 130px;" onchange="applyFilters()">
+                <option value="all">Tous les cadreurs</option>
+                <option value="unassigned">Non assignés</option>
+              </select>
+
+              <select id="filter-status" class="form-select" style="padding: 0.45rem 0.75rem; font-size: 0.82rem; min-width: 120px;" onchange="applyFilters()">
+                <option value="all">Tous les statuts</option>
+                <option value="pending">À filmer</option>
+                <option value="filmed">Filmée</option>
+                <option value="editing">En montage</option>
+                <option value="delivered">Livrée 4K</option>
+                <option value="published">Publiée</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container" style="overflow-x: auto;">
+          <table class="video-table" style="width: 100%;">
+            <thead>
+              <tr>
+                <th style="min-width: 95px;">Date &amp; Heure</th>
+                <th style="min-width: 140px;">Client</th>
+                <th style="min-width: 140px;">Soin</th>
+                <th style="min-width: 110px;">Droit à l'Image</th>
+                <th style="min-width: 75px;">Tarif</th>
+                <th style="min-width: 140px;">Cadreur CVISUAL</th>
+                <th style="min-width: 145px;">Kalkil Kòb la</th>
+                <th style="min-width: 105px;">Statut</th>
+                <th style="text-align: right; min-width: 135px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="video-reservations-tbody">
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--admin-text-muted);">
+                  Chargement des tournages vidéo...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: AJOUTER UNE RÉSERVATION AU TOURNAGE VIDÉO 4K -->
+    <div class="modal-overlay" id="add-video-res-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(8,12,8,0.88); backdrop-filter:blur(16px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+      <div class="modal" style="max-width: 680px; width:100%; max-height:85vh; display:flex; flex-direction:column; background: rgba(18, 27, 18, 0.98); border: 1px solid var(--cv-border-gold); border-radius: 20px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.75rem;">
+          <h3 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.15rem; color:var(--cv-gold); display:flex; align-items:center; gap:0.5rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Ajouter une Réservation Salon au Tournage Vidéo 4K
+          </h3>
+          <button class="modal-close" onclick="closeAddVideoReservationModal()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem;">&times;</button>
+        </div>
+        <p style="font-size:0.8rem; color:var(--admin-text-muted); margin:0 0 0.85rem 0;">
+          Sélectionnez n'importe quelle réservation client du salon pour lui activer l'option vidéo souvenir 4K CVISUAL instantanément.
+        </p>
+        <div style="margin-bottom:0.85rem;">
+          <input type="text" id="add-video-search-input" class="form-input" placeholder="Rechercher par nom client, téléphone, prestation..." oninput="filterAddReservationModalList()" style="font-size:0.85rem; padding:0.55rem 0.85rem;">
+        </div>
+        <div id="add-video-res-list" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:0.6rem; padding-right:0.25rem; min-height:220px;">
+          <div style="text-align:center; padding:2rem; color:var(--admin-text-muted); font-size:0.85rem;">Chargement des réservations du salon...</div>
+        </div>
+        <div class="modal-footer" style="display:flex; justify-content:flex-end; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.75rem; margin-top:1rem;">
+          <button class="btn btn-secondary btn-sm" onclick="closeAddVideoReservationModal()">Fermer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: UPLOAD VIDÉO 4K & ENVOI AU CLIENT -->
+    <div class="modal-overlay" id="upload-video-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(8,12,8,0.88); backdrop-filter:blur(16px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+      <div class="modal" style="max-width: 540px; width:100%; background: rgba(18, 27, 18, 0.98); border: 1px solid var(--cv-border-gold); border-radius: 20px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.75rem;">
+          <h3 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.25rem; color:var(--cv-gold); display:flex; align-items:center; gap:0.5rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Livraison Vidéo Souvenir 4K
+          </h3>
+          <button class="modal-close" onclick="closeUploadVideoModal()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem;">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="upload-res-id">
+          <input type="hidden" id="upload-res-phone">
+          <input type="hidden" id="upload-res-name">
+          
+          <div id="upload-client-info" style="background:rgba(255,255,255,0.03); border:1px solid rgba(26,111,181,0.2); border-radius:10px; padding:0.85rem; margin-bottom:1rem; font-size:0.85rem;"></div>
+
+          <!-- Drop zone -->
+          <div id="drop-video-zone" style="border:2px dashed rgba(26,111,181,0.4); border-radius:12px; padding:1.5rem; text-align:center; background:rgba(0,0,0,0.25); cursor:pointer; margin-bottom:1rem; transition:all 0.2s;" onclick="document.getElementById('video-file-input').click()">
+            <input type="file" id="video-file-input" accept="video/mp4,video/quicktime,video/x-matroska,video/*" style="display:none;" onchange="handleVideoFileSelected(this)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.4rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div style="font-weight:600; color:#F6FAFD; font-size:0.95rem;">Cliquez pour sélectionner la vidéo (4K / HD)</div>
+            <div style="font-size:0.75rem; color:var(--admin-text-muted); margin-top:0.25rem;">Téléversement direct ultra-rapide sur le Cloud</div>
+            <div id="selected-video-filename" style="margin-top:0.5rem; font-size:0.82rem; color:#4ade80; font-weight:600; display:none;"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label style="font-size:0.78rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem;">Ou lien vidéo direct externe (Google Drive, Cloudinary, etc.) :</label>
+            <input type="url" id="video-direct-url" class="form-input" placeholder="https://..." style="font-size:0.85rem;" oninput="updateWhatsAppPreview()">
+          </div>
+
+          <div id="upload-progress-wrapper" style="display:none; margin-bottom:1rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.3rem;">
+              <span id="upload-progress-label" style="color:var(--cv-gold);">Téléversement en cours...</span>
+              <span id="upload-progress-pct" style="font-weight:700; color:#F6FAFD;">0%</span>
+            </div>
+            <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;">
+              <div id="upload-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #1A6FB5, #4ade80); transition:width 0.2s;"></div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label style="font-size:0.78rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem;">Message WhatsApp pour le client :</label>
+            <textarea id="video-whatsapp-msg" class="form-textarea" rows="3" style="font-size:0.82rem;"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:0.5rem; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.75rem; margin-top:1rem;">
+          <button class="btn btn-secondary btn-sm" onclick="closeUploadVideoModal()">Annuler</button>
+          <button class="btn btn-primary btn-sm" id="btn-start-upload" onclick="startVideoUploadAndDispatch()" style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:600; background:linear-gradient(135deg,#1A6FB5,#0A2540); border:none; color:#fff;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Uploader &amp; Livrer sur WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ALERT RAPIDE CADREUR (WHATSAPP) -->
+    <div class="modal-overlay" id="cadreur-alert-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(8,12,8,0.88); backdrop-filter:blur(16px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+      <div class="modal" style="max-width: 500px; width:100%; background: rgba(18, 27, 18, 0.98); border: 1px solid var(--cv-border-gold); border-radius: 18px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.75rem;">
+          <h3 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.15rem; color:var(--cv-gold); display:flex; align-items:center; gap:0.5rem;" id="cadreur-modal-title">
+            Alerter le Cadreur (WhatsApp)
+          </h3>
+          <button class="modal-close" onclick="closeCadreurAlertModal()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem;">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="alert-target-phone">
+          <div id="alert-cadreur-recipient-info" style="font-size:0.85rem; color:#F6FAFD; margin-bottom:0.75rem; background:rgba(255,255,255,0.04); padding:0.6rem 0.8rem; border-radius:8px;"></div>
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label style="font-size:0.78rem; color:var(--admin-text-muted); display:block; margin-bottom:0.35rem;">Message qui sera transmis au cadreur :</label>
+            <textarea id="alert-cadreur-text" class="form-textarea" rows="6" style="font-size:0.82rem; font-family:monospace; line-height:1.4;"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:0.5rem; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.75rem; margin-top:1rem;">
+          <button class="btn btn-secondary btn-sm" onclick="closeCadreurAlertModal()">Fermer</button>
+          <a id="btn-wa-native" href="#" target="_blank" class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:0.35rem; color:#4ade80;">
+            Ouvrir WhatsApp Web
+          </a>
+          <button class="btn btn-primary btn-sm" id="btn-send-gateway-alert" onclick="dispatchCadreurAlertViaGateway()" style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:600; background:linear-gradient(135deg,#1A6FB5,#0A2540); border:none; color:#fff;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Envoyer via Gateway
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/admin-core.js?v=202611190200"></script>
+  <script>
+    const CVISUAL_GATEWAY = {
+      baseUrl: 'https://cvisual-whatsapp-gateway-e79p.onrender.com',
+      apiKey: 'cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
+      accountIndex: 3
+    };
+
+    let allVideoReservations = [];
+    let currentSelectedVideoFile = null;
+    let allSalonReservationsCache = [];
+    let currentDateFilterMode = 'today';
+    let pickedCustomDate = '';
+
+    // Default Configuration Object
+    let cvisualConfig = {
+      manager_phone: '+509 4747-7221',
+      auto_alerts_enabled: true,
+      cvisual_split_pct: 50,
+      physiobalance_split_pct: 50,
+      default_cadreur_split_pct: 50,
+      price_public_htg: 500,
+      price_private_htg: 1000,
+      team_members: [
+        { id: 'cadreur_clarens', name: 'Clarens (PDG CVISUAL)', phone: '+509 4747-7221', rate_pct: 50 },
+        { id: 'cadreur_physiobalance1', name: 'Cadreur 1 (Équipe CVISUAL)', phone: '+509 3161-5567', rate_pct: 50 }
+      ]
+    };
+
+    function fmtDate(d) {
+      if (!d) return '—';
+      try {
+        const parts = String(d).split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      } catch(e){}
+      return d;
+    }
+
+    function fmtTime(t) {
+      if (!t) return '—';
+      return String(t).slice(0, 5);
+    }
+
+    // Helper: Supabase client
+    async function getClient() {
+      if (window.adminCore?.supabase) return window.adminCore.supabase;
+      if (window.physioBalanceAdminSupabase) return window.physioBalanceAdminSupabase;
+      if (window.supabaseClient) return window.supabaseClient;
+      if (typeof supabase !== 'undefined' && supabase.createClient) {
+        return supabase.createClient(
+          'https://rbwoiejztrkghfkpxquo.supabase.co',
+          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJid29pZWp6dHJrZ2hma3B4cXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDI1OTcsImV4cCI6MjA5MTc3ODU5N30.4NnApWYerIEcS8IBixBdsVHSgTUDO4OTTi6fSxdxu_U'
+        );
+      }
+      return null;
+    }
+
+    // Helper: Video URL extraction from notes
+    function extractVideoUrl(r) {
+      if (r.video_url) return r.video_url;
+      const combined = (r.notes || '') + ' ' + (r.therapist_notes || '');
+      const match = combined.match(/\[VIDEO_URL:\s*([^\]]+)\]/i);
+      return match ? match[1].trim() : null;
+    }
+
+    // Helper: Parse or compute video metadata & financial splits
+    function getReservationVideoMeta(r) {
+      const notes = (r.notes || '') + ' ' + (r.therapist_notes || '');
+      const match = notes.match(/\[VIDEO_META:\s*({[^\]]+})\]/i);
+      let meta = {};
+      if (match) {
+        try { meta = JSON.parse(match[1]); } catch(e){}
+      }
+
+      const isPublic = (r.video_consent || 'public').toLowerCase() === 'public';
+      const totalPrice = Number(r.video_price) || (isPublic ? (cvisualConfig.price_public_htg || 500) : (cvisualConfig.price_private_htg || 1000));
+
+      const cvisualSplitPct = Number(cvisualConfig.cvisual_split_pct !== undefined ? cvisualConfig.cvisual_split_pct : 50);
+      const physiobalanceSplitPct = Number(cvisualConfig.physiobalance_split_pct !== undefined ? cvisualConfig.physiobalance_split_pct : (100 - cvisualSplitPct));
+
+      const cvisualGross = Math.round((totalPrice * cvisualSplitPct) / 100);
+      const physiobalanceShare = totalPrice - cvisualGross;
+
+      const cadreurId = r.video_cadreur_id || meta.cadreur_id || '';
+      let cadreurName = r.video_cadreur_name || meta.cadreur_name || '';
+      let cadreurPhone = r.video_cadreur_phone || meta.cadreur_phone || '';
+
+      if (cadreurId && !cadreurPhone) {
+        const found = cvisualConfig.team_members.find(m => m.id === cadreurId);
+        if (found) {
+          cadreurPhone = found.phone;
+          if (!cadreurName) cadreurName = found.name;
+        }
+      }
+
+      const isPaid = (r.video_cadreur_paid !== undefined)
+        ? Boolean(r.video_cadreur_paid)
+        : Boolean(meta.cadreur_paid);
+
+      const splitPct = Number(meta.cadreur_rate_pct !== undefined ? meta.cadreur_rate_pct : (cvisualConfig.default_cadreur_split_pct || 50));
+      const cadreurPay = meta.cadreur_pay !== undefined
+        ? Number(meta.cadreur_pay)
+        : Math.round((cvisualGross * splitPct) / 100);
+
+      const cvisualNet = cvisualGross - cadreurPay;
+
+      return {
+        cadreur_id: cadreurId,
+        cadreur_name: cadreurName || 'Non assigné',
+        cadreur_phone: cadreurPhone,
+        cadreur_paid: isPaid,
+        cadreur_pay: cadreurPay,
+        cadreur_rate_pct: splitPct,
+        cvisual_split_pct: cvisualSplitPct,
+        physiobalance_split_pct: physiobalanceSplitPct,
+        cvisual_gross: cvisualGross,
+        cvisual_share: cvisualNet,
+        physiobalance_share: physiobalanceShare,
+        total_price: totalPrice
+      };
+    }
+
+    // Initialize Page
+    document.addEventListener('DOMContentLoaded', async () => {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('sidebar');
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+        });
+      }
+
+      await loadCVISUALConfig();
+      await loadVideoData();
+      await runAutoVideoAssignment();
+      setInterval(runAutoVideoAssignment, 20000);
+    });
+
+    function scrollToConfig() {
+      const el = document.getElementById('config-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateSplitPreview(changedSource) {
+      let cvPct = Number(document.getElementById('cfg-cvisual-pct').value) || 0;
+      let dlPct = Number(document.getElementById('cfg-physiobalance-pct').value) || 0;
+      let cadPct = Number(document.getElementById('cfg-cadreur-pct').value) || 0;
+
+      if (changedSource === 'cvisual') {
+        cvPct = Math.max(0, Math.min(100, cvPct));
+        dlPct = 100 - cvPct;
+        document.getElementById('cfg-physiobalance-pct').value = dlPct;
+      } else if (changedSource === 'physiobalance') {
+        dlPct = Math.max(0, Math.min(100, dlPct));
+        cvPct = 100 - dlPct;
+        document.getElementById('cfg-cvisual-pct').value = cvPct;
+      }
+      cadPct = Math.max(0, Math.min(100, cadPct));
+
+      cvisualConfig.cvisual_split_pct = cvPct;
+      cvisualConfig.physiobalance_split_pct = dlPct;
+      cvisualConfig.default_cadreur_split_pct = cadPct;
+
+      const privTotal = Number(document.getElementById('cfg-price-private').value) || 1000;
+      const cvGross = Math.round((privTotal * cvPct) / 100);
+      const dlShare = privTotal - cvGross;
+      const cadPay = Math.round((cvGross * cadPct) / 100);
+      const cvNet = cvGross - cadPay;
+
+      document.getElementById('cfg-split-preview-text').innerHTML = 
+        `<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; align-items:center;">` +
+          `<span>Exemple sur <strong>${privTotal.toLocaleString()} HTG</strong> (Privé) :</span>` +
+          `<span style="color:#60a5fa; font-weight:700;">CVISUAL: ${cvGross.toLocaleString()} HTG</span>` +
+          `<span style="color:#1A6FB5; font-weight:700;">Cadreur: ${cadPay.toLocaleString()} HTG</span>` +
+          `<span style="color:#93c5fd; font-weight:600;">Net CVISUAL: ${cvNet.toLocaleString()} HTG</span>` +
+          `<span style="color:#4ade80; font-weight:700;">Physio Balance: ${dlShare.toLocaleString()} HTG</span>` +
+        `</div>`;
+
+      const cvLabel = document.getElementById('stat-cvisual-pct-label');
+      if (cvLabel) cvLabel.textContent = `${cvPct}% du chiffre d'affaires`;
+      const dlLabel = document.getElementById('stat-physiobalance-pct-label');
+      if (dlLabel) dlLabel.textContent = `${dlPct}% du chiffre d'affaires`;
+    }
+
+    // Load CVISUAL Video Configuration
+    async function loadCVISUALConfig() {
+      try {
+        const cached = localStorage.getItem('physiobalance_cvisual_video_config');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          cvisualConfig = { ...cvisualConfig, ...parsed };
+        }
+      } catch(e){}
+
+      try {
+        const sb = await getClient();
+        if (sb) {
+          const { data } = await sb
+            .from('physiobalance_settings')
+            .select('*')
+            .eq('key', 'cvisual_video_config')
+            .maybeSingle();
+
+          if (data && data.value) {
+            let val = data.value;
+            if (typeof val === 'string') {
+              try { val = JSON.parse(val); } catch(e){}
+            }
+            cvisualConfig = { ...cvisualConfig, ...val };
+            localStorage.setItem('physiobalance_cvisual_video_config', JSON.stringify(cvisualConfig));
+          }
+        }
+      } catch(e) {
+        console.warn('Could not fetch cvisual_video_config from Supabase:', e);
+      }
+
+      // Synchroniser automatiquement tous les Community Managers, Cadreurs et Staff Média depuis presence_employees
+      try {
+        const sb = await getClient();
+        if (sb) {
+          const { data: dbEmps } = await sb
+            .from('physiobalance_presence_employees')
+            .select('id, full_name, phone, position, roles, access_code, is_active')
+            .eq('is_active', true);
+
+          if (dbEmps && Array.isArray(dbEmps)) {
+            if (!Array.isArray(cvisualConfig.team_members)) cvisualConfig.team_members = [];
+
+            dbEmps.forEach(emp => {
+              const pos = (emp.position || '').toLowerCase();
+              const roles = Array.isArray(emp.roles) ? emp.roles : [];
+              const isMediaStaff = roles.includes('cadreur_video') || 
+                                  roles.includes('cadreur_cvisual') || 
+                                  roles.includes('community_manager') ||
+                                  pos.includes('cadreur') || 
+                                  pos.includes('vidéo') || 
+                                  pos.includes('video') || 
+                                  pos.includes('community') || 
+                                  pos.includes('manager') ||
+                                  pos.includes('production');
+
+              if (isMediaStaff) {
+                const existing = cvisualConfig.team_members.find(m => 
+                  (m.id && m.id === emp.id) || 
+                  (m.name && m.name.toLowerCase() === emp.full_name.toLowerCase()) ||
+                  (m.phone && emp.phone && m.phone.replace(/\D/g, '') === emp.phone.replace(/\D/g, ''))
+                );
+
+                if (existing) {
+                  existing.id = emp.id;
+                  existing.name = emp.full_name;
+                  if (emp.phone) existing.phone = emp.phone;
+                  if (emp.access_code) existing.access_code = emp.access_code;
+                } else {
+                  cvisualConfig.team_members.push({
+                    id: emp.id,
+                    name: emp.full_name,
+                    phone: emp.phone || '',
+                    access_code: emp.access_code || '',
+                    rate_pct: cvisualConfig.default_cadreur_split_pct || 50
+                  });
+                }
+              }
+            });
+          }
+        }
+      } catch (empErr) {
+        console.warn('Error loading media staff into CVISUAL team:', empErr);
+      }
+
+      // Populate UI
+      document.getElementById('cfg-manager-phone').value = cvisualConfig.manager_phone || '+509 4747-7221';
+      document.getElementById('cfg-auto-alerts').checked = cvisualConfig.auto_alerts_enabled !== false;
+      document.getElementById('cfg-cvisual-pct').value = cvisualConfig.cvisual_split_pct !== undefined ? cvisualConfig.cvisual_split_pct : 50;
+      document.getElementById('cfg-physiobalance-pct').value = cvisualConfig.physiobalance_split_pct !== undefined ? cvisualConfig.physiobalance_split_pct : 50;
+      document.getElementById('cfg-cadreur-pct').value = cvisualConfig.default_cadreur_split_pct || 50;
+      document.getElementById('cfg-price-public').value = cvisualConfig.price_public_htg || 500;
+      document.getElementById('cfg-price-private').value = cvisualConfig.price_private_htg || 1000;
+
+      updateSplitPreview();
+      renderTeamList();
+      updateCadreurFilterDropdown();
+    }
+
+    function renderTeamList() {
+      const container = document.getElementById('cvisual-team-list');
+      if (!cvisualConfig.team_members || !cvisualConfig.team_members.length) {
+        container.innerHTML = `<div style="grid-column:1/-1; color:var(--admin-text-muted); font-size:0.8rem; padding:1.2rem; text-align:center;">Aucun cadreur configuré. Ajoutez votre premier membre ci-dessous.</div>`;
+        return;
+      }
+
+      container.innerHTML = cvisualConfig.team_members.map((m, idx) => {
+        const initials = (m.name || 'C').split(' ').filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase();
+        const cleanPhone = String(m.phone || '').replace(/\D/g, '');
+        const waLink = cleanPhone ? `https://wa.me/${cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone}` : null;
+
+        return `
+          <div class="team-chip">
+            <div style="display:flex; align-items:center; gap:0.65rem; min-width:0;">
+              <div class="cadreur-avatar-badge">${initials}</div>
+              <div style="min-width:0;">
+                <div style="font-weight:700; color:#F6FAFD; font-size:0.86rem; display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                  <span>${escapeHtml(m.name)}</span>
+                  ${m.access_code ? `<span style="background:rgba(26,111,181,0.18); color:#1A6FB5; border:1px solid rgba(26,111,181,0.35); padding:0.1rem 0.35rem; border-radius:4px; font-size:0.65rem; font-family:monospace; letter-spacing:1px; font-weight:800;">PIN: ${escapeHtml(m.access_code)}</span>` : ''}
+                </div>
+                <div style="font-size:0.75rem; color:#60a5fa; font-family:monospace; margin-top:0.15rem; display:flex; align-items:center; gap:0.25rem;">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  ${escapeHtml(m.phone || 'Pas de numéro')}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.35rem; flex-shrink:0;">
+              ${m.access_code ? `
+                <button class="btn-action-icon" onclick="navigator.clipboard.writeText('https://physiobalance.ht/staff.html?code=' + encodeURIComponent('${m.access_code}')).then(() => { if (window.adminCore?.showToast) window.adminCore.showToast('Lien portail copié !', 'success'); else alert('Lien direct copié'); })" title="Copier lien direct staff.html">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </button>
+              ` : ''}
+              ${waLink ? `
+                <a href="${waLink}" target="_blank" rel="noopener" class="btn-action-icon" style="color:#4ade80;" title="Ouvrir WhatsApp direct">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+                </a>
+              ` : ''}
+              ${cvisualConfig.team_members.length > 1 ? `
+                <button class="btn-action-icon" onclick="removeCadreurFromTeam(${idx})" style="color:#ef4444;" title="Retirer ce cadreur">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCadreurFilterDropdown() {
+      const select = document.getElementById('filter-cadreur');
+      if (!select) return;
+      const currentVal = select.value;
+      let opts = `
+        <option value="all">Tous les cadreurs</option>
+        <option value="unassigned">Non assignés</option>
+      `;
+      (cvisualConfig.team_members || []).forEach(m => {
+        opts += `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`;
+      });
+      select.innerHTML = opts;
+      select.value = currentVal || 'all';
+    }
+
+    function addCadreurToTeam() {
+      const name = document.getElementById('new-cadreur-name').value.trim();
+      const phone = document.getElementById('new-cadreur-phone').value.trim();
+
+      if (!name) {
+        alert("Veuillez renseigner le nom du cadreur.");
+        return;
+      }
+
+      const id = 'cadreur_' + Date.now().toString(36);
+      cvisualConfig.team_members = cvisualConfig.team_members || [];
+      cvisualConfig.team_members.push({
+        id: id,
+        name: name,
+        phone: phone,
+        rate_pct: Number(document.getElementById('cfg-cadreur-pct').value) || 50
+      });
+
+      document.getElementById('new-cadreur-name').value = '';
+      document.getElementById('new-cadreur-phone').value = '';
+
+      renderTeamList();
+      updateCadreurFilterDropdown();
+      renderTable(allVideoReservations);
+
+      if (window.adminCore?.showToast) {
+        window.adminCore.showToast(`Cadreur "${name}" ajouté à l'équipe. N'oubliez pas d'enregistrer !`, 'info');
+      }
+    }
+
+    function removeCadreurFromTeam(index) {
+      if (!confirm("Retirer ce membre de l'équipe CVISUAL ?")) return;
+      cvisualConfig.team_members.splice(index, 1);
+      renderTeamList();
+      updateCadreurFilterDropdown();
+      renderTable(allVideoReservations);
+    }
+
+    // Save Entire Configuration
+    async function saveCVISUALConfig() {
+      const btn = document.getElementById('btn-save-cfg');
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement en cours...';
+
+      try {
+        const mgrPhone = document.getElementById('cfg-manager-phone').value.trim();
+        const autoAlerts = document.getElementById('cfg-auto-alerts').checked;
+        const cvPct = Number(document.getElementById('cfg-cvisual-pct').value) || 50;
+        const dlPct = Number(document.getElementById('cfg-physiobalance-pct').value) || 50;
+        const cadPct = Number(document.getElementById('cfg-cadreur-pct').value) || 50;
+        const pricePub = Number(document.getElementById('cfg-price-public').value) || 500;
+        const pricePriv = Number(document.getElementById('cfg-price-private').value) || 1000;
+
+        cvisualConfig.manager_phone = mgrPhone;
+        cvisualConfig.auto_alerts_enabled = autoAlerts;
+        cvisualConfig.cvisual_split_pct = cvPct;
+        cvisualConfig.physiobalance_split_pct = dlPct;
+        cvisualConfig.default_cadreur_split_pct = cadPct;
+        cvisualConfig.price_public_htg = pricePub;
+        cvisualConfig.price_private_htg = pricePriv;
+
+        localStorage.setItem('physiobalance_cvisual_video_config', JSON.stringify(cvisualConfig));
+
+        const sb = await getClient();
+        if (sb) {
+          if (Array.isArray(cvisualConfig.team_members)) {
+            for (const m of cvisualConfig.team_members) {
+              try {
+                const { data: existing } = await sb
+                  .from('physiobalance_presence_employees')
+                  .select('id, access_code')
+                  .or(`full_name.eq.${m.name},phone.eq.${m.phone}`)
+                  .maybeSingle();
+
+                if (existing) {
+                  if (!existing.access_code) {
+                    const code = 'CAD' + Math.floor(100 + Math.random() * 900);
+                    await sb.from('physiobalance_presence_employees').update({ access_code: code, portal_enabled: true }).eq('id', existing.id);
+                    m.access_code = code;
+                  } else {
+                    m.access_code = existing.access_code;
+                  }
+                } else {
+                  const code = 'CAD' + Math.floor(100 + Math.random() * 900);
+                  await sb.from('physiobalance_presence_employees').insert({
+                    full_name: m.name,
+                    phone: m.phone || null,
+                    position: 'Cadreur Vidéo CVISUAL',
+                    roles: ['cadreur_video'],
+                    access_code: code,
+                    portal_enabled: true,
+                    is_active: true
+                  });
+                  m.access_code = code;
+                }
+              } catch (cadErr) {
+                console.warn('Cadreur presence sync warning:', cadErr);
+              }
+            }
+          }
+
+          const payload = {
+            id: 'cvisual_video_config',
+            key: 'cvisual_video_config',
+            value: cvisualConfig,
+            description: 'Configuration CVISUAL Video Team, Alertes WhatsApp & Partage des Revenus',
+            updated_at: new Date().toISOString()
+          };
+
+          const { error: upsertErr } = await sb.from('physiobalance_settings').upsert(payload, { onConflict: 'id' });
+          if (upsertErr) {
+            await sb.from('physiobalance_settings').update({ value: payload.value, updated_at: payload.updated_at }).eq('key', 'cvisual_video_config');
+          }
+
+          try {
+            await sb.from('physiobalance_settings').upsert({
+              id: 'video_service',
+              key: 'video_service',
+              value: {
+                price_public_htg: pricePub,
+                price_private_htg: pricePriv,
+                price_htg: pricePub,
+                is_active: true
+              },
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'id' });
+          } catch(e){}
+        }
+
+        if (window.adminCore?.showToast) {
+          window.adminCore.showToast('Configuration CVISUAL enregistrée avec succès !', 'success');
+        } else {
+          alert('Configuration CVISUAL enregistrée avec succès !');
+        }
+
+        updateHUD(allVideoReservations);
+        applyFilters();
+
+      } catch (err) {
+        console.error('Error saving config:', err);
+        alert('Erreur lors de la sauvegarde : ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Enregistrer toute la Configuration CVISUAL';
+      }
+    }
+
+    // Send Test Alert via WhatsApp Gateway
+    async function sendTestAlert() {
+      const phone = document.getElementById('cfg-manager-phone').value.trim();
+      const cleanPhone = phone.replace(/\D/g, '');
+      if (!cleanPhone) {
+        alert("Veuillez renseigner un numéro WhatsApp valide.");
+        return;
+      }
+
+      const formatted = cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone;
+      const testMsg = `[TEST CONNEXION CVISUAL WHATSAPP GATEWAY]\n━━━━━━━━━━━━━━━━━━━━\nBonjour PDG CVISUAL ! Votre numéro est parfaitement configuré pour recevoir les alertes instantanées de réservations vidéo Physio Balance.\n━━━━━━━━━━━━━━━━━━━━\nLigne active : Physio Balance Pro`;
+
+      try {
+        if (window.adminCore?.showToast) window.adminCore.showToast('Envoi du message test en cours...', 'info');
+
+        const res = await fetch(`${CVISUAL_GATEWAY.baseUrl}/api/v1/messages/send`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${CVISUAL_GATEWAY.apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            to: formatted,
+            message: testMsg,
+            kind: 'test_alert',
+            mode: 'async',
+            account_index: CVISUAL_GATEWAY.accountIndex
+          })
+        });
+
+        const json = await res.json();
+        if (res.ok || json.success) {
+          alert(`Message test envoyé avec succès sur ${phone} !`);
+        } else {
+          alert(`Erreur gateway : ` + (json.error || 'Vérifiez la ligne'));
+        }
+      } catch (err) {
+        console.error('Test alert error:', err);
+        window.open(`https://wa.me/${formatted}?text=${encodeURIComponent(testMsg)}`, '_blank');
+      }
+    }
+
+    // Load All Video Reservations from DB
+    async function loadVideoData() {
+      const tbody = document.getElementById('video-reservations-tbody');
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--admin-text-muted);">Chargement des tournages vidéo...</td></tr>';
+
+      try {
+        const sb = await getClient();
+        if (!sb) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: #ef4444; padding: 2rem;">Supabase non disponible.</td></tr>';
+          return;
+        }
+
+        const { data, error } = await sb
+          .from('physiobalance_reservations')
+          .select('*')
+          .or('wants_video.eq.true,video_requested.eq.true,video_price.gt.0,notes.ilike.%VIDEO_META%')
+          .order('date', { ascending: false });
+
+        if (error) throw error;
+
+        allVideoReservations = data || [];
+        updateHUD(allVideoReservations);
+        applyFilters();
+        await runAutoVideoAssignment();
+
+      } catch (err) {
+        console.error('Error loading video reservations:', err);
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #ef4444; padding: 2rem;">Erreur : ${err.message}</td></tr>`;
+      }
+    }
+
+    // Update HUD Stats & Financial Calculation
+    function updateHUD(list) {
+      const total = list.length;
+      let publicCount = 0;
+      let privateCount = 0;
+      let totalRevenue = 0;
+      let totalCadreurs = 0;
+      let totalCVISUAL = 0;
+      let totalPhysioBalance = 0;
+      let cadreurPendingPay = 0;
+      let cadreurPendingCount = 0;
+
+      list.forEach(r => {
+        const meta = getReservationVideoMeta(r);
+        const isPublic = (r.video_consent || 'public').toLowerCase() === 'public';
+        if (isPublic) publicCount++;
+        else privateCount++;
+
+        totalRevenue += meta.total_price;
+        totalCadreurs += meta.cadreur_pay;
+        totalCVISUAL += meta.cvisual_gross;
+        totalPhysioBalance += meta.physiobalance_share;
+
+        if (!meta.cadreur_paid) {
+          cadreurPendingPay += meta.cadreur_pay;
+          cadreurPendingCount++;
+        }
+      });
+
+      document.getElementById('stat-total-videos').textContent = total;
+      document.getElementById('stat-sub-videos').textContent = `${publicCount} public(s) · ${privateCount} privé(s)`;
+      document.getElementById('stat-revenue-videos').textContent = totalRevenue.toLocaleString() + 'HTG';
+      document.getElementById('stat-cvisual-net').textContent = totalCVISUAL.toLocaleString() + 'HTG';
+      document.getElementById('stat-physiobalance-net').textContent = totalPhysioBalance.toLocaleString() + 'HTG';
+      document.getElementById('stat-cadreurs-total').textContent = totalCadreurs.toLocaleString() + 'HTG';
+      document.getElementById('stat-cadreur-pending-pay').textContent = cadreurPendingPay.toLocaleString() + 'HTG';
+      document.getElementById('stat-cadreur-pending-count').textContent = 
+        cadreurPendingCount === 0 ? 'Toutes les séances soldées' : `${cadreurPendingCount} tournage(s) à solder`;
+    }
+
+    function setDateFilterMode(mode) {
+      currentDateFilterMode = mode;
+      pickedCustomDate = '';
+      const dateInp = document.getElementById('filter-date');
+      if (dateInp) dateInp.value = '';
+
+      document.querySelectorAll('.date-filter-pill').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`pill-filter-${mode}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      applyFilters();
+    }
+
+    function onDateInputChange() {
+      const val = document.getElementById('filter-date')?.value;
+      if (val) {
+        currentDateFilterMode = 'custom';
+        pickedCustomDate = val;
+        document.querySelectorAll('.date-filter-pill').forEach(btn => btn.classList.remove('active'));
+        applyFilters();
+      }
+    }
+
+    // Filter Logic
+    function applyFilters() {
+      const search = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+      const consentFilter = document.getElementById('filter-consent')?.value || 'all';
+      const cadreurFilter = document.getElementById('filter-cadreur')?.value || 'all';
+      const statusFilter = document.getElementById('filter-status')?.value || 'all';
+
+      const today = new Date().toISOString().split('T')[0];
+
+      let filtered = [...allVideoReservations];
+
+      // Date Filtering
+      if (currentDateFilterMode === 'today') {
+        filtered = filtered.filter(r => (r.date || '') === today);
+      } else if (currentDateFilterMode === 'upcoming') {
+        filtered = filtered.filter(r => (r.date || '') >= today);
+      } else if (currentDateFilterMode === 'week') {
+        const now = new Date();
+        const dayOfWeek = now.getDay() || 7;
+        const monday = new Date(now);
+        monday.setDate(now.getDate() - dayOfWeek + 1);
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        const monStr = monday.toISOString().split('T')[0];
+        const sunStr = sunday.toISOString().split('T')[0];
+        filtered = filtered.filter(r => (r.date || '') >= monStr && (r.date || '') <= sunStr);
+      } else if (currentDateFilterMode === 'custom' && pickedCustomDate) {
+        filtered = filtered.filter(r => (r.date || '') === pickedCustomDate);
+      }
+
+      // Search
+      if (search) {
+        filtered = filtered.filter(r => {
+          const name = (r.user_name || r.client_name || '').toLowerCase();
+          const phone = (r.phone || r.client_phone || '').toLowerCase();
+          const srv = (r.service || r.service_name || '').toLowerCase();
+          return name.includes(search) || phone.includes(search) || srv.includes(search);
+        });
+      }
+
+      // Consent
+      if (consentFilter !== 'all') {
+        filtered = filtered.filter(r => (r.video_consent || 'public').toLowerCase() === consentFilter);
+      }
+
+      // Cadreur
+      if (cadreurFilter !== 'all') {
+        filtered = filtered.filter(r => {
+          const meta = getReservationVideoMeta(r);
+          if (cadreurFilter === 'unassigned') {
+            return !meta.cadreur_id || meta.cadreur_name === 'Non assigné';
+          }
+          return meta.cadreur_id === cadreurFilter;
+        });
+      }
+
+      // Status
+      if (statusFilter !== 'all') {
+        filtered = filtered.filter(r => (r.video_status || 'pending') === statusFilter);
+      }
+
+      renderTable(filtered);
+    }
+
+    // Render Table Rows (100% Emoji-Free, pure Lucide vector SVGs)
+    function renderTable(list) {
+      const tbody = document.getElementById('video-reservations-tbody');
+      if (!list.length) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        let emptyMsg = "Aucun tournage vidéo trouvé avec les filtres sélectionnés.";
+        if (currentDateFilterMode === 'today') {
+          emptyMsg = `Aucun tournage vidéo programmé pour aujourd'hui (${fmtDate(todayStr)}). Cliquez sur "À venir" ou "Toutes les dates" pour consulter les autres séances.`;
+        }
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 3rem; color: var(--admin-text-muted);">
+              ${emptyMsg}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
+        const meta = getReservationVideoMeta(r);
+        const isPublic = (r.video_consent || 'public').toLowerCase() === 'public';
+        const consentBadge = isPublic
+          ? `<span class="badge-consent-public"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Réseaux Publics</span>`
+          : `<span class="badge-consent-private"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Usage Privé Unique</span>`;
+
+        const clientName = r.user_name || r.client_name || 'Client';
+        const clientEmail = r.user_email || r.client_email || '';
+        const clientPhone = r.phone || r.client_phone || '—';
+        const serviceName = r.service || r.service_name || 'Physiothérapie';
+        const status = r.video_status || 'pending';
+        const videoUrl = extractVideoUrl(r);
+
+        const cleanPhone = String(clientPhone).replace(/\D/g, '');
+        const waLink = cleanPhone.length >= 8
+          ? `https://wa.me/${cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone}?text=${encodeURIComponent('Bonjour ' + clientName + ', concernant votre vidéo souvenir Physio Balance :')}`
+          : null;
+
+        let cadreurOptions = `<option value="">-- Non assigné --</option>`;
+        (cvisualConfig.team_members || []).forEach(m => {
+          const selected = (meta.cadreur_id === m.id || meta.cadreur_name === m.name) ? 'selected' : '';
+          cadreurOptions += `<option value="${escapeHtml(m.id)}" ${selected}>${escapeHtml(m.name)}</option>`;
+        });
+
+        const payBadge = meta.cadreur_paid
+          ? `<span class="pay-badge-paid" onclick="toggleCadreurPaid('${r.id}')" title="Cliquer pour marquer NON PAYÉ"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Payé</span>`
+          : `<span class="pay-badge-pending" onclick="toggleCadreurPaid('${r.id}')" title="Cliquer pour marquer PAYÉ"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>À solder</span>`;
+
+        return `
+          <tr>
+            <!-- 1. Date & Heure -->
+            <td style="vertical-align: middle;">
+              <div style="font-weight: 700; color: #F6FAFD; font-size: 0.85rem;">${fmtDate(r.date)}</div>
+              <div style="font-size: 0.75rem; color: var(--cv-gold); font-weight: 600; margin-top: 0.15rem;">${fmtTime(r.time)}</div>
+            </td>
+
+            <!-- 2. Client -->
+            <td style="vertical-align: middle;">
+              <div style="font-weight: 700; color: #F6FAFD; font-size: 0.85rem;">${escapeHtml(clientName)}</div>
+              <div style="font-size: 0.74rem; color: #94a3b8; font-family: monospace; display: flex; align-items: center; gap: 0.25rem; margin-top: 0.15rem;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                ${escapeHtml(clientPhone)}
+              </div>
+            </td>
+
+            <!-- 3. Soin -->
+            <td style="vertical-align: middle;">
+              <span style="font-size: 0.78rem; color: #F6FAFD; font-weight: 500; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 0.2rem 0.5rem; display: inline-block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(serviceName)}">
+                ${escapeHtml(serviceName)}
+              </span>
+            </td>
+
+            <!-- 4. Droit à l'Image -->
+            <td style="vertical-align: middle;">
+              ${consentBadge}
+            </td>
+
+            <!-- 5. Prix -->
+            <td style="vertical-align: middle;">
+              <span style="font-weight: 800; color: #1A6FB5; font-size: 0.88rem; font-family: monospace;">
+                ${meta.total_price.toLocaleString()} HTG
+              </span>
+            </td>
+
+            <!-- 6. Cadreur CVISUAL -->
+            <td style="vertical-align: middle;">
+              <select class="cadreur-select" onchange="assignCadreur('${r.id}', this.value)" style="width: 100%; max-width: 150px;">
+                ${cadreurOptions}
+              </select>
+              ${meta.cadreur_phone ? `
+                <div style="font-size: 0.72rem; color: #60a5fa; margin-top: 0.25rem; font-family: monospace; display: flex; align-items: center; gap: 0.25rem;">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  ${escapeHtml(meta.cadreur_phone)}
+                </div>
+              ` : ''}
+            </td>
+
+            <!-- 7. Kalkil Kòb la -->
+            <td style="vertical-align: middle;">
+              <div class="kalkil-card">
+                <div class="kalkil-line">
+                  <span class="k-tag cvisual">CVISUAL (${meta.cvisual_split_pct}%)</span>
+                  <span class="k-num">${meta.cvisual_gross.toLocaleString()} HTG</span>
+                </div>
+                <div class="kalkil-line">
+                  <span class="k-tag physiobalance">Physio Balance (${meta.physiobalance_split_pct}%)</span>
+                  <span class="k-num">${meta.physiobalance_share.toLocaleString()} HTG</span>
+                </div>
+                <div class="kalkil-line border-top">
+                  <span class="k-tag cadreur">Cadreur</span>
+                  <span class="k-num gold">${meta.cadreur_pay.toLocaleString()} HTG</span>
+                </div>
+                <div class="kalkil-badge-wrap">
+                  ${payBadge}
+                </div>
+              </div>
+            </td>
+
+            <!-- 8. Statut Tournage -->
+            <td style="vertical-align: middle;">
+              <select class="status-select" onchange="updateVideoStatus('${r.id}', this.value)" style="width: 100%; max-width: 115px;">
+                <option value="pending" ${status === 'pending' ? 'selected' : ''}>À filmer</option>
+                <option value="filmed" ${status === 'filmed' ? 'selected' : ''}>Filmée</option>
+                <option value="editing" ${status === 'editing' ? 'selected' : ''}>En montage</option>
+                <option value="delivered" ${status === 'delivered' ? 'selected' : ''}>Livrée 4K</option>
+                <option value="published" ${status === 'published' ? 'selected' : ''}>Publiée</option>
+              </select>
+            </td>
+
+            <!-- 9. Actions CVISUAL -->
+            <td style="text-align: right; vertical-align: middle;">
+              <div style="display: inline-flex; align-items: center; gap: 0.35rem; justify-content: flex-end;">
+                <!-- Alerter le Cadreur (Brief WhatsApp) -->
+                <button class="btn-action-icon" onclick="openCadreurAlertModal('${r.id}', 'brief')" title="Envoyer le brief tournage au cadreur (WhatsApp)" style="color:#60a5fa;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+
+                <!-- Rappel Client Arrivé -->
+                <button class="btn-action-icon" onclick="openCadreurAlertModal('${r.id}', 'arrival')" title="Alerte : Le client vient d'arriver au salon !" style="color:#fbbf24;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+
+                <!-- Livrer 4K -->
+                <button class="btn-action-icon" onclick="openUploadVideoModal('${r.id}')" title="Uploader &amp; Livrer la vidéo 4K sur WhatsApp" style="color:#1A6FB5;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </button>
+
+                <!-- WhatsApp Client Direct -->
+                ${waLink ? `
+                  <a href="${waLink}" target="_blank" rel="noopener" class="btn-action-icon" title="Contacter directement le client" style="color:#4ade80;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+                  </a>
+                ` : ''}
+
+                <!-- Visionner Vidéo si existante -->
+                ${videoUrl ? `
+                  <a href="${videoUrl}" target="_blank" rel="noopener" class="btn-action-icon" title="Visionner la vidéo livrée" style="color:#4ade80;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                  <button class="btn-action-icon" onclick="deleteVideo('${r.id}')" title="Supprimer la vidéo du Cloud" style="color:#ef4444;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Assign Cadreur by PDG CVISUAL
+    async function assignCadreur(resId, cadreurId) {
+      const r = allVideoReservations.find(x => x.id === resId);
+      if (!r) return;
+
+      const cadreur = (cvisualConfig.team_members || []).find(m => m.id === cadreurId);
+      const newMeta = {
+        cadreur_id: cadreur ? cadreur.id : '',
+        cadreur_name: cadreur ? cadreur.name : 'Non assigné',
+        cadreur_phone: cadreur ? cadreur.phone : '',
+        cadreur_rate_pct: cadreur?.rate_pct || cvisualConfig.default_cadreur_split_pct || 50
+      };
+
+      await persistVideoMeta(resId, newMeta);
+      if (window.adminCore?.showToast) {
+        window.adminCore.showToast(`Tournage assigné à ${newMeta.cadreur_name}`, 'success');
+      }
+    }
+
+    // Toggle Cadreur Payment (Non payé / Payé)
+    async function toggleCadreurPaid(resId) {
+      const r = allVideoReservations.find(x => x.id === resId);
+      if (!r) return;
+
+      const current = getReservationVideoMeta(r);
+      const updatedPaid = !current.cadreur_paid;
+
+      await persistVideoMeta(resId, { cadreur_paid: updatedPaid });
+      if (window.adminCore?.showToast) {
+        window.adminCore.showToast(updatedPaid ? 'Paiement cadreur validé !' : 'Paiement cadreur remis en attente.', 'info');
+      }
+    }
+
+    // Persist Video Metadata in DB (using notes tag + direct column fallbacks)
+    async function persistVideoMeta(resId, changes) {
+      const r = allVideoReservations.find(x => x.id === resId);
+      if (!r) return;
+
+      const sb = await getClient();
+      const currentMeta = getReservationVideoMeta(r);
+      const merged = { ...currentMeta, ...changes };
+
+      let notes = (r.notes || '');
+      notes = notes.replace(/\[VIDEO_META:\s*{[^\]]+}\]/gi, '').trim();
+      notes = notes ? `${notes}\n[VIDEO_META: ${JSON.stringify(merged)}]` : `[VIDEO_META: ${JSON.stringify(merged)}]`;
+
+      r.notes = notes;
+
+      if (sb) {
+        try {
+          const updatePayload = { notes: notes, updated_at: new Date().toISOString() };
+          if (changes.cadreur_name !== undefined) updatePayload.video_cadreur_name = changes.cadreur_name;
+          if (changes.cadreur_paid !== undefined) updatePayload.video_cadreur_paid = changes.cadreur_paid;
+
+          const { error } = await sb.from('physiobalance_reservations').update(updatePayload).eq('id', resId);
+          if (error) {
+            await sb.from('physiobalance_reservations').update({ notes: notes, updated_at: new Date().toISOString() }).eq('id', resId);
+          }
+        } catch(e) {
+          console.warn('Persist video meta warning:', e);
+        }
+      }
+
+      updateHUD(allVideoReservations);
+      applyFilters();
+    }
+
+    let liveOnlineCadreursState = {};
+    let isAutoAssignRunning = false;
+
+    // Charger l'état En Ligne en temps réel des membres CVISUAL
+    async function fetchLiveOnlineCadreurs() {
+      try {
+        const sb = await getClient();
+        if (!sb) return [];
+        const { data } = await sb.from('physiobalance_settings').select('value').eq('key', 'staff_live_online_state').maybeSingle();
+        if (data && data.value && typeof data.value === 'object') {
+          liveOnlineCadreursState = data.value;
+        }
+      } catch(e) {
+        console.warn('Could not fetch staff_live_online_state:', e);
+      }
+
+      const team = cvisualConfig.team_members || [];
+      const online = team.filter(m => {
+        return liveOnlineCadreursState && liveOnlineCadreursState[m.id] && liveOnlineCadreursState[m.id].is_online === true;
+      });
+
+      const countEl = document.getElementById('cvisual-online-count');
+      if (countEl) countEl.textContent = online.length;
+      return online;
+    }
+
+    // Auto-Assignation IA CVISUAL : 100% Automatique & Intelligente pour les cadreurs En Ligne
+    async function runAutoVideoAssignment() {
+      if (isAutoAssignRunning) return;
+      isAutoAssignRunning = true;
+
+      try {
+        const onlineCadreurs = await fetchLiveOnlineCadreurs();
+        if (!onlineCadreurs.length || !allVideoReservations.length) {
+          isAutoAssignRunning = false;
+          return;
+        }
+
+        const unassigned = allVideoReservations.filter(r => {
+          const meta = getReservationVideoMeta(r);
+          return !meta.cadreur_id || meta.cadreur_name === 'Non assigné';
+        });
+
+        if (!unassigned.length) {
+          isAutoAssignRunning = false;
+          return;
+        }
+
+        console.log(`[CVISUAL AUTO-ASSIGN] ${unassigned.length} tournage(s) à assigner automatiquement. ${onlineCadreurs.length} cadreur(s) En Ligne.`);
+
+        let newlyAssignedCount = 0;
+
+        for (const r of unassigned) {
+          onlineCadreurs.sort((a, b) => {
+            const countA = allVideoReservations.filter(x => {
+              const m = getReservationVideoMeta(x);
+              return m.cadreur_id === a.id && x.date === r.date;
+            }).length;
+            const countB = allVideoReservations.filter(x => {
+              const m = getReservationVideoMeta(x);
+              return m.cadreur_id === b.id && x.date === r.date;
+            }).length;
+            return countA - countB;
+          });
+
+          const bestCadreur = onlineCadreurs[0];
+          const isPrivate = (r.video_consent || 'public').toLowerCase() === 'private';
+          const totalPrice = Number(r.video_price) || (isPrivate ? 1000 : 500);
+          const splitPct = Number(bestCadreur.rate_pct || cvisualConfig.default_cadreur_split_pct || 50);
+          const cvisualSplitPct = Number(cvisualConfig.cvisual_split_pct !== undefined ? cvisualConfig.cvisual_split_pct : 50);
+          const cvisualGross = Math.round((totalPrice * cvisualSplitPct) / 100);
+          const cadreurPay = Math.round((cvisualGross * splitPct) / 100);
+
+          const newMeta = {
+            cadreur_id: bestCadreur.id,
+            cadreur_name: bestCadreur.name,
+            cadreur_phone: bestCadreur.phone || '',
+            cadreur_rate_pct: splitPct,
+            cadreur_pay: cadreurPay,
+            video_status: 'assigned',
+            auto_assigned: true,
+            assigned_at: new Date().toISOString()
+          };
+
+          await persistVideoMeta(r.id, newMeta);
+          newlyAssignedCount++;
+
+          try {
+            const sb = await getClient();
+            if (sb) {
+              await sb.from('physiobalance_staff_notifications').insert({
+                employee_id: bestCadreur.id,
+                type: 'video_assignment',
+                title: 'Tournage Vidéo 4K CVISUAL assigné automatiquement',
+                body: `Nouveau tournage pour ${r.user_name || 'Client'} le ${fmtDate(r.date)} à ${fmtTime(r.time)} (${r.service || 'Soin'}).`,
+                data: { reservation_id: r.id, is_video: true },
+                read: false
+              });
+            }
+          } catch(notifErr) {
+            console.warn('staff notification error:', notifErr);
+          }
+
+          if (cvisualConfig.auto_alerts_enabled !== false && bestCadreur.phone) {
+            let cleanPhone = String(bestCadreur.phone).replace(/\D/g, '');
+            if (cleanPhone.length === 8) cleanPhone = '509' + cleanPhone;
+
+            const autoMsg = 
+              `*Physio Balance & CVISUAL — NOUVEAU TOURNAGE 4K AUTO-ASSIGNÉ*\n\n` +
+              `Bonjour *${bestCadreur.name}*,\n` +
+              `Vous êtes actuellement *EN LIGNE*. Un nouveau tournage vidéo 4K vous a été attribué automatiquement :\n\n` +
+              `*Client(e) :* ${r.user_name || 'Client'}\n` +
+              (r.phone ? `*Téléphone :* ${r.phone}\n` : '') +
+              `*Prestation filmée :* ${r.service || 'Soin Sanctuaire'}\n` +
+              `*Date :* ${fmtDate(r.date)}\n` +
+              `*Heure :* ${fmtTime(r.time)}\n` +
+              `*Usage :* ${isPrivate ? 'Usage Privé (Floutage client)' : 'Physio Balance & CVISUAL (Public)'}\n` +
+              `*Votre part (Kòb ou) :* ${cadreurPay.toLocaleString()} HTG\n\n` +
+              `Accédez à votre espace pour gérer la séance & uploader la vidéo 4K :\n` +
+              `https://physiobalance.ht/staff.html\n\n` +
+              `_Préparez votre équipement et stabilisateurs 10 min à l'avance._`;
+
+            try {
+              fetch(`${CVISUAL_GATEWAY.baseUrl}/api/v1/messages/send`, {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${CVISUAL_GATEWAY.apiKey}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  to: cleanPhone,
+                  message: autoMsg,
+                  kind: 'auto_cadreur_assignment',
+                  mode: 'async',
+                  account_index: CVISUAL_GATEWAY.accountIndex
+                })
+              }).catch(e => console.warn('WhatsApp gateway auto-alert error:', e));
+            } catch(waErr){}
+          }
+        }
+
+        if (newlyAssignedCount > 0) {
+          if (window.adminCore?.showToast) {
+            window.adminCore.showToast(`${newlyAssignedCount} tournage(s) vidéo auto-assigné(s) aux cadreurs En Ligne !`, 'success');
+          }
+          applyFilters();
+        }
+      } catch(err) {
+        console.warn('runAutoVideoAssignment error:', err);
+      } finally {
+        isAutoAssignRunning = false;
+      }
+    }
+
+    // Update Status of Tournage
+    async function updateVideoStatus(resId, newStatus) {
+      try {
+        const sb = await getClient();
+        if (sb) {
+          await sb.from('physiobalance_reservations').update({
+            video_status: newStatus,
+            updated_at: new Date().toISOString()
+          }).eq('id', resId);
+        }
+
+        const r = allVideoReservations.find(x => x.id === resId);
+        if (r) r.video_status = newStatus;
+
+        if (window.adminCore?.showToast) {
+          window.adminCore.showToast('Statut de tournage mis à jour !', 'success');
+        }
+      } catch (err) {
+        console.error('Update status error:', err);
+        alert('Erreur: ' + err.message);
+      }
+    }
+
+    // Cadreur WhatsApp Alerts (Brief & Client Arrival)
+    function openCadreurAlertModal(resId, mode) {
+      const r = allVideoReservations.find(x => x.id === resId);
+      if (!r) return;
+
+      const meta = getReservationVideoMeta(r);
+      const isPublic = (r.video_consent || 'public').toLowerCase() === 'public';
+      const clientName = r.user_name || r.client_name || 'Client';
+      const clientPhone = r.phone || r.client_phone || '—';
+      const serviceName = r.service || r.service_name || 'Physiothérapie';
+
+      const targetPhone = meta.cadreur_phone || cvisualConfig.manager_phone;
+      const cleanPhone = String(targetPhone).replace(/\D/g, '');
+      const formattedPhone = cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone;
+
+      document.getElementById('alert-target-phone').value = formattedPhone;
+
+      const titleEl = document.getElementById('cadreur-modal-title');
+      const textEl = document.getElementById('alert-cadreur-text');
+      const infoEl = document.getElementById('alert-cadreur-recipient-info');
+
+      infoEl.innerHTML = `
+        Destinataire : <strong>${escapeHtml(meta.cadreur_name || 'Cadreur')}</strong> 
+        (${escapeHtml(targetPhone || 'Numéro non renseigné')})
+      `;
+
+      if (mode === 'arrival') {
+        titleEl.textContent = "Alerte : Client Arrivé au Salon !";
+        textEl.value = 
+`[ALERTE TOURNAGE EN DIRECT - CVISUAL]
+━━━━━━━━━━━━━━━━━━━━
+Bonjour ${meta.cadreur_name} !
+Le client *${clientName}* vient d'arriver au salon Physio Balance Beauty pour son soin : *${serviceName}* !
+
+Merci de vous installer immédiatement en cabine de soin avec le matériel 4K.
+Date & Heure : ${fmtDate(r.date)} à ${fmtTime(r.time)}
+Option : ${isPublic ? 'Réseaux Publics' : 'Usage Privé Unique'}`;
+
+      } else {
+        titleEl.textContent = "Brief Tournage Vidéo (Cadreur)";
+        textEl.value = 
+`[BRIEF DE TOURNAGE CVISUAL - Physio Balance]
+━━━━━━━━━━━━━━━━━━━━
+Bonjour ${meta.cadreur_name} ! Voici les détails de votre session vidéo assignée :
+
+*Client :* ${clientName}
+*Téléphone Client :* ${clientPhone}
+*Soin / Prestation :* ${serviceName}
+*Date & Heure :* ${fmtDate(r.date)} à ${fmtTime(r.time)}
+*Droit à l'image :* ${isPublic ? 'RÉSEAUX PUBLICS (Instagram & TikTok)' : 'USAGE PRIVÉ EXCLUSIF (Diffusion strictement interdite)'}
+*Votre Rémunération :* ${meta.cadreur_pay.toLocaleString()} HTG
+━━━━━━━━━━━━━━━━━━━━
+Lieu : Physio Balance Beauty Salon. Préparez la caméra 4K, micros sans fil et stabilisateur !`;
+      }
+
+      document.getElementById('btn-wa-native').href = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(textEl.value)}`;
+      document.getElementById('cadreur-alert-modal').style.display = 'flex';
+    }
+
+    function closeCadreurAlertModal() {
+      document.getElementById('cadreur-alert-modal').style.display = 'none';
+    }
+
+    async function dispatchCadreurAlertViaGateway() {
+      const targetPhone = document.getElementById('alert-target-phone').value;
+      const message = document.getElementById('alert-cadreur-text').value.trim();
+
+      if (!targetPhone || !message) {
+        alert("Destinataire ou message manquant.");
+        return;
+      }
+
+      const btn = document.getElementById('btn-send-gateway-alert');
+      btn.disabled = true;
+      btn.textContent = 'Envoi Gateway...';
+
+      try {
+        const res = await fetch(`${CVISUAL_GATEWAY.baseUrl}/api/v1/messages/send`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${CVISUAL_GATEWAY.apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            to: targetPhone,
+            message: message,
+            kind: 'cadreur_alert',
+            mode: 'async',
+            account_index: CVISUAL_GATEWAY.accountIndex
+          })
+        });
+
+        const json = await res.json();
+        if (res.ok || json.success) {
+          if (window.adminCore?.showToast) {
+            window.adminCore.showToast('Alerte transmise au cadreur par WhatsApp !', 'success');
+          } else {
+            alert('Alerte transmise au cadreur par WhatsApp avec succès !');
+          }
+          closeCadreurAlertModal();
+        } else {
+          alert('Erreur gateway : ' + (json.error || 'Veuillez utiliser WhatsApp Web'));
+        }
+      } catch (err) {
+        console.error('Dispatch error:', err);
+        window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`, '_blank');
+        closeCadreurAlertModal();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Envoyer via Gateway';
+      }
+    }
+
+    // Modal Upload 4K & Delivery Handlers
+    function openUploadVideoModal(resId) {
+      const r = allVideoReservations.find(x => x.id === resId);
+      if (!r) return;
+
+      currentSelectedVideoFile = null;
+      document.getElementById('video-file-input').value = '';
+      document.getElementById('selected-video-filename').style.display = 'none';
+      document.getElementById('video-direct-url').value = '';
+      document.getElementById('upload-progress-wrapper').style.display = 'none';
+
+      document.getElementById('upload-res-id').value = r.id;
+      document.getElementById('upload-res-phone').value = r.phone || r.client_phone || '';
+      document.getElementById('upload-res-name').value = r.user_name || r.client_name || 'Client(e)';
+
+      const isPublic = (r.video_consent || 'public').toLowerCase() === 'public';
+      const consentHtml = isPublic
+        ? '<span class="badge-consent-public" style="display:inline-flex;align-items:center;gap:0.35rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Réseaux Publics</span>'
+        : '<span class="badge-consent-private" style="display:inline-flex;align-items:center;gap:0.35rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Usage Privé Unique</span>';
+
+      document.getElementById('upload-client-info').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+          <strong style="color:#F6FAFD;">${escapeHtml(r.user_name || r.client_name || 'Client')}</strong>
+          ${consentHtml}
+        </div>
+        <div style="color:var(--admin-text-muted); font-size:0.8rem;">
+          Téléphone : <strong style="color:var(--cv-gold);">${escapeHtml(r.phone || r.client_phone || 'Non renseigné')}</strong> | Soin : ${escapeHtml(r.service || r.service_name || 'Physiothérapie')}
+        </div>
+      `;
+
+      const videoLink = extractVideoUrl(r);
+      if (videoLink) {
+        document.getElementById('video-direct-url').value = videoLink;
+      }
+
+      updateWhatsAppPreview();
+      document.getElementById('upload-video-modal').style.display = 'flex';
+    }
+
+    function closeUploadVideoModal() {
+      document.getElementById('upload-video-modal').style.display = 'none';
+    }
+
+    function handleVideoFileSelected(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      currentSelectedVideoFile = file;
+
+      const nameEl = document.getElementById('selected-video-filename');
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      nameEl.textContent = `Fichier prêt : ${file.name} (${sizeMB} MB)`;
+      nameEl.style.display = 'block';
+
+      updateWhatsAppPreview();
+    }
+
+    function updateWhatsAppPreview() {
+      const name = document.getElementById('upload-res-name').value || 'cher(e) client(e)';
+      const directUrl = document.getElementById('video-direct-url').value.trim();
+      const urlText = directUrl || '[Lien Vidéo 4K Généré]';
+
+      document.getElementById('video-whatsapp-msg').value = 
+`Bonjour ${name} !
+
+Votre vidéo souvenir professionnelle Physio Balance est prête en qualité 4K !
+
+Vous pouvez visionner et télécharger votre film en haute définition originale via ce lien :
+${urlText}
+
+Merci de votre confiance et au plaisir de vous choyer à nouveau chez Physio Balance !`;
+    }
+
+    async function startVideoUploadAndDispatch() {
+      const resId = document.getElementById('upload-res-id').value;
+      const phone = document.getElementById('upload-res-phone').value;
+      const directUrl = document.getElementById('video-direct-url').value.trim();
+      const msgTemplate = document.getElementById('video-whatsapp-msg').value.trim();
+
+      if (!currentSelectedVideoFile && !directUrl) {
+        alert("Veuillez sélectionner un fichier vidéo ou renseigner un lien vidéo.");
+        return;
+      }
+
+      const btn = document.getElementById('btn-start-upload');
+      btn.disabled = true;
+      btn.textContent = 'Téléversement en cours...';
+
+      const progressWrapper = document.getElementById('upload-progress-wrapper');
+      const progressBar = document.getElementById('upload-progress-bar');
+      const progressPct = document.getElementById('upload-progress-pct');
+      const progressLabel = document.getElementById('upload-progress-label');
+
+      progressWrapper.style.display = 'block';
+      progressBar.style.width = '15%';
+      progressPct.textContent = '15%';
+
+      let finalVideoUrl = directUrl;
+
+      try {
+        const sb = await getClient();
+
+        if (currentSelectedVideoFile && sb) {
+          progressLabel.textContent = 'Upload vers le Cloud Physio Balance...';
+          progressBar.style.width = '45%';
+          progressPct.textContent = '45%';
+
+          const fileExt = currentSelectedVideoFile.name.split('.').pop() || 'mp4';
+          const filePath = `souvenirs/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+
+          const { error: upErr } = await sb.storage
+            .from('physiobalance-videos')
+            .upload(filePath, currentSelectedVideoFile, {
+              cacheControl: '3600',
+              upsert: true
+            });
+
+          if (upErr) throw upErr;
+
+          const { data: urlData } = sb.storage.from('physiobalance-videos').getPublicUrl(filePath);
+          finalVideoUrl = urlData?.publicUrl || null;
+
+          progressBar.style.width = '80%';
+          progressPct.textContent = '80%';
+        }
+
+        if (!finalVideoUrl) throw new Error("Impossible d'obtenir l'URL de la vidéo.");
+
+        const r = allVideoReservations.find(x => x.id === resId);
+        let existingNotes = r?.notes || '';
+        existingNotes = existingNotes.replace(/\[VIDEO_URL:\s*[^\]]+\]/gi, '').trim();
+        const updatedNotes = existingNotes ? `${existingNotes}\n[VIDEO_URL: ${finalVideoUrl}]` : `[VIDEO_URL: ${finalVideoUrl}]`;
+
+        if (sb) {
+          await sb.from('physiobalance_reservations').update({
+            video_status: 'delivered',
+            notes: updatedNotes,
+            updated_at: new Date().toISOString()
+          }).eq('id', resId);
+        }
+
+        if (r) {
+          r.notes = updatedNotes;
+          r.video_status = 'delivered';
+        }
+
+        progressLabel.textContent = 'Envoi sur WhatsApp Physio Balance...';
+        progressBar.style.width = '90%';
+        progressPct.textContent = '90%';
+
+        const cleanPhone = String(phone).replace(/\D/g, '');
+        if (cleanPhone) {
+          const formattedPhone = cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone;
+          const finalMsg = msgTemplate.replace('[Lien Vidéo 4K Généré]', finalVideoUrl);
+
+          await fetch(`${CVISUAL_GATEWAY.baseUrl}/api/v1/messages/send`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${CVISUAL_GATEWAY.apiKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              to: formattedPhone,
+              message: finalMsg,
+              kind: 'manual_direct',
+              mode: 'sync',
+              account_index: CVISUAL_GATEWAY.accountIndex
+            })
+          }).catch(e => console.warn('Gateway dispatch warning:', e));
+        }
+
+        progressBar.style.width = '100%';
+        progressPct.textContent = '100%';
+        progressLabel.textContent = 'Vidéo 4K livrée !';
+
+        if (window.adminCore?.showToast) {
+          window.adminCore.showToast('Vidéo livrée au client par WhatsApp avec succès !', 'success');
+        } else {
+          alert('Vidéo livrée au client par WhatsApp avec succès !');
+        }
+
+        closeUploadVideoModal();
+        await loadVideoData();
+
+      } catch (err) {
+        console.error('Upload error:', err);
+        alert('Erreur lors de la livraison : ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Uploader &amp; Livrer sur WhatsApp';
+      }
+    }
+
+    // Modal: Ajouter une Réservation au Tournage Vidéo 4K
+    async function openAddVideoReservationModal() {
+      document.getElementById('add-video-res-modal').style.display = 'flex';
+      const searchInput = document.getElementById('add-video-search-input');
+      if (searchInput) searchInput.value = '';
+      const listEl = document.getElementById('add-video-res-list');
+      listEl.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--admin-text-muted); font-size:0.85rem;">Chargement des réservations du salon...</div>';
+
+      try {
+        const sb = await getClient();
+        if (!sb) throw new Error('Supabase indisponible');
+
+        const { data, error } = await sb
+          .from('physiobalance_reservations')
+          .select('id, user_name, client_name, phone, client_phone, service, service_name, date, time, wants_video, video_requested, video_consent, video_price, video_status')
+          .order('date', { ascending: false })
+          .limit(80);
+
+        if (error) throw error;
+        allSalonReservationsCache = data || [];
+        renderAddReservationList(allSalonReservationsCache);
+      } catch (err) {
+        listEl.innerHTML = `<div style="color:#ef4444; padding:1.5rem; text-align:center;">Erreur : ${err.message}</div>`;
+      }
+    }
+
+    function closeAddVideoReservationModal() {
+      document.getElementById('add-video-res-modal').style.display = 'none';
+    }
+
+    function filterAddReservationModalList() {
+      const q = (document.getElementById('add-video-search-input')?.value || '').toLowerCase().trim();
+      if (!q) {
+        renderAddReservationList(allSalonReservationsCache);
+        return;
+      }
+      const filtered = allSalonReservationsCache.filter(r => {
+        const name = (r.user_name || r.client_name || '').toLowerCase();
+        const phone = (r.phone || r.client_phone || '').toLowerCase();
+        const srv = (r.service || r.service_name || '').toLowerCase();
+        return name.includes(q) || phone.includes(q) || srv.includes(q);
+      });
+      renderAddReservationList(filtered);
+    }
+
+    function renderAddReservationList(list) {
+      const container = document.getElementById('add-video-res-list');
+      if (!list.length) {
+        container.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--admin-text-muted); font-size:0.85rem;">Aucune réservation trouvée.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(r => {
+        const name = r.user_name || r.client_name || 'Client';
+        const phone = r.phone || r.client_phone || '—';
+        const service = r.service || r.service_name || 'Prestation salon';
+        const hasVideo = r.wants_video || r.video_requested || (Number(r.video_price) > 0);
+
+        return `
+          <div style="background:rgba(255,255,255,0.03); border:1px solid ${hasVideo ? 'rgba(74,222,128,0.3)' : 'rgba(26,111,181,0.2)'}; border-radius:12px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700; color:#F6FAFD; font-size:0.9rem;">
+                ${escapeHtml(name)}
+                <span style="font-weight:400; color:var(--admin-text-muted); font-size:0.76rem; margin-left:0.35rem;">(${escapeHtml(phone)})</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--cv-gold); margin-top:0.15rem;">
+                ${escapeHtml(service)} • <span style="color:#F6FAFD;">${fmtDate(r.date)} à ${fmtTime(r.time)}</span>
+              </div>
+            </div>
+
+            <div>
+              ${hasVideo ? `
+                <span style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid rgba(34,197,94,0.3); padding:0.3rem 0.65rem; border-radius:6px; font-size:0.75rem; font-weight:700;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Tournage Actif
+                </span>
+              ` : `
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-primary btn-sm" onclick="activateVideoForReservation('${r.id}', 'public')" style="font-size:0.75rem; padding:0.35rem 0.7rem; background:linear-gradient(135deg, #1A6FB5, #0A2540); border:none; color:#fff;">
+                    Activer Public (${(cvisualConfig.price_public_htg || 500).toLocaleString()} HTG)
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="activateVideoForReservation('${r.id}', 'private')" style="font-size:0.75rem; padding:0.35rem 0.7rem; border-color:rgba(26,111,181,0.3); color:#F6FAFD;">
+                    Activer Privé (${(cvisualConfig.price_private_htg || 1000).toLocaleString()} HTG)
+                  </button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function activateVideoForReservation(resId, consent) {
+      try {
+        const sb = await getClient();
+        if (!sb) throw new Error('Supabase indisponible');
+
+        const price = consent === 'private' ? (cvisualConfig.price_private_htg || 1000) : (cvisualConfig.price_public_htg || 500);
+
+        const updatePayload = {
+          wants_video: true,
+          video_requested: true,
+          video_consent: consent,
+          video_price: price,
+          video_status: 'pending',
+          updated_at: new Date().toISOString()
+        };
+
+        const { error } = await sb.from('physiobalance_reservations').update(updatePayload).eq('id', resId);
+        if (error) throw error;
+
+        if (window.adminCore?.showToast) {
+          window.adminCore.showToast(`Tournage vidéo 4K activé avec succès (${consent === 'private' ? 'Usage Privé' : 'Réseaux Publics'}) !`, 'success');
+        } else {
+          alert('Tournage vidéo 4K activé avec succès !');
+        }
+
+        closeAddVideoReservationModal();
+        await loadVideoData();
+      } catch (err) {
+        console.error('Activation error:', err);
+        alert('Erreur activation vidéo : ' + err.message);
+      }
+    }
+
+    // Delete Video from Storage to Free Space
+    async function deleteVideo(resId) {
+      const r = allVideoReservations.find(x => x.id === resId);
+      if (!r) return;
+
+      const videoLink = extractVideoUrl(r);
+      if (!confirm("Voulez-vous supprimer ce fichier vidéo du stockage Cloud pour libérer de l'espace ?\n\nLe dossier de réservation sera conservé.")) {
+        return;
+      }
+
+      try {
+        const sb = await getClient();
+        if (videoLink && sb && videoLink.includes('/storage/v1/object/public/videos/')) {
+          const parts = videoLink.split('/storage/v1/object/public/videos/');
+          if (parts[1]) {
+            await sb.storage.from('physiobalance-videos').remove([parts[1]]);
+          }
+        }
+
+        let updatedNotes = (r.notes || '').replace(/\[VIDEO_URL:\s*[^\]]+\]/gi, '').trim();
+        if (sb) {
+          await sb.from('physiobalance_reservations').update({
+            notes: updatedNotes || null,
+            updated_at: new Date().toISOString()
+          }).eq('id', resId);
+        }
+
+        if (window.adminCore?.showToast) {
+          window.adminCore.showToast('Vidéo supprimée. Espace de stockage libéré !', 'success');
+        }
+
+        await loadVideoData();
+      } catch (err) {
+        console.error('Delete error:', err);
+        alert('Erreur lors de la suppression : ' + err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.lucide)lucide.createIcons();});</script>
+</body>
+</html>

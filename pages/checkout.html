@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Checkout - Physio Balance</title>
+  <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png">
+  
+  <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/responsive.css?v=5.2.0">
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script type="module" src="../js/main.js?v=5.2.0"></script>
+  <script type="module" src="../js/checkout.js"></script>
+  <style>
+    
+    /* ===== MODERN SPA THEME OVERRIDES ===== */
+    .checkout-form, .order-summary { background: var(--spa-dark-olive-card) !important; border: 1px solid var(--spa-border) !important; border-radius: 24px !important; color: var(--spa-text-light) !important; }
+    .form-section { border-bottom: 1px solid var(--spa-border) !important; }
+    .form-section h2 { font-family: var(--spa-font-serif) !important; color: #090D16 !important; font-size: 1.5rem !important; }
+    .form-group label { color: var(--spa-taupe-rose) !important; }
+    .form-group input, .form-group textarea { background: rgba(255,255,255,0.06) !important; border: 1px solid var(--spa-border) !important; color: #090D16 !important; border-radius: 12px !important; }
+    .payment-method { background: rgba(255,255,255,0.04) !important; border: 1px solid var(--spa-border) !important; color: #090D16 !important; border-radius: 16px !important; }
+    .payment-method:hover { border-color: var(--spa-taupe-rose) !important; background: rgba(255,255,255,0.08) !important; }
+    .payment-method.selected { border-color: var(--spa-taupe-rose) !important; background: rgba(194, 164, 144, 0.12) !important; box-shadow: 0 0 20px rgba(194,164,144,0.2) !important; }
+    .payment-method-info h3 { color: #090D16 !important; }
+    .payment-method-info p { color: var(--spa-text-muted) !important; }
+    .btn-submit { background: var(--spa-taupe-rose) !important; color: var(--spa-dark-olive-deep) !important; border: 1px solid var(--spa-taupe-rose-light) !important; border-radius: 9999px !important; font-weight: 700 !important; }
+    .btn-submit:hover { background: #1A6FB5; color: #FFFFFF !important; transform: translateY(-2px); }
+    .summary-total { color: #090D16 !important; }
+    .summary-total span:last-child { color: var(--spa-taupe-rose) !important; }
+    .order-item { border-bottom: 1px solid var(--spa-border) !important; }
+    .order-item-name { color: #090D16 !important; }
+
+    .checkout-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+    }
+    
+    .checkout-form {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .form-section {
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    
+    .form-section h2 {
+      font-size: 1.3rem;
+      margin-bottom: 1.5rem;
+      color: #1f2937;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #374151;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    
+    .payment-methods {
+      display: grid;
+      gap: 1rem;
+    }
+    
+    .payment-method {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border: 2px solid var(--beige-300, #e5e7eb);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    
+    .payment-method:hover {
+      border-color: var(--marron-700, #8b7355);
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .payment-method.selected {
+      border-color: var(--marron-900, #0F4C81);
+      background: linear-gradient(135deg, #f8f5f0 0%, #f0ebe3 100%);
+      box-shadow: 0 4px 16px rgba(15, 76, 129, 0.15);
+    }
+    
+    .payment-method-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    
+    .payment-method-icon.moncash {
+      background: #0047ba;
+      padding: 6px;
+    }
+    
+    .payment-method-icon.natcash {
+      background: #1a1a1a;
+      padding: 6px;
+    }
+    
+    .payment-method-info {
+      flex: 1;
+    }
+    
+    .payment-method h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+      color: var(--marron-900, #1f2937);
+      font-weight: 600;
+    }
+    
+    .payment-method p {
+      color: var(--marron-700, #6b7280);
+      font-size: 0.9rem;
+    }
+    
+    .payment-proof-section {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: linear-gradient(145deg, #fff9f0 0%, #f5ebe0 100%);
+      border-radius: 12px;
+      border: 2px dashed var(--beige-500, #d4a574);
+    }
+    
+    .payment-proof-section h4 {
+      color: var(--marron-900);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .payment-instructions {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+    
+    .payment-instructions strong {
+      color: #dc2626;
+    }
+    
+    .proof-upload {
+      margin-top: 1rem;
+    }
+    
+    .proof-upload label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--marron-800);
+    }
+    
+    .proof-upload input[type="file"] {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px dashed var(--beige-400);
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+    }
+    
+    .order-summary {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      height: fit-content;
+      position: sticky;
+      top: 2rem;
+    }
+    
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .btn-place-order {
+      width: 100%;
+      padding: 1rem;
+      background: #059669;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    
+    .btn-place-order:hover {
+      background: #047857;
+    }
+    
+    .btn-place-order:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    
+    @media (max-width: 968px) {
+      .checkout-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <meta name="theme-color" content="#1A6FB5" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+  </head>
+<body data-page="checkout">
+  <!-- Subtle Background Monogram Pattern & Glow -->
+  <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+  <main class="page-shell fade-in">
+    <h1 style="text-align: center; margin: 2rem 0;">Finaliser la Commande</h1>
+    
+    <div class="checkout-container">
+      <div class="checkout-form">
+        <!-- Customer Information -->
+        <div class="form-section">
+          <h2>Informations Client</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="customer-name">Nom complet *</label>
+              <input type="text" id="customer-name" required>
+            </div>
+            <div class="form-group">
+              <label for="customer-email">Email *</label>
+              <input type="email" id="customer-email" required>
+            </div>
+            <div class="form-group">
+              <label for="customer-phone">Téléphone *</label>
+              <input type="tel" id="customer-phone" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="customer-address">Adresse de livraison *</label>
+            <textarea id="customer-address" rows="3" required placeholder="Rue, Ville, Code postal"></textarea>
+          </div>
+        </div>
+
+        <!-- Payment Method — dynamique depuis Supabase -->
+        <div class="form-section">
+          <h2>Mode de Paiement</h2>
+          <div class="payment-methods" id="payment-methods-container">
+            <div style="padding:1rem;text-align:center;color:#6b7280;">Chargement des modes de paiement...</div>
+          </div>
+
+          <!-- Détail du mode sélectionné -->
+          <div id="payment-detail-box" style="display:none;margin-top:1rem;padding:1rem;background:#f8f5f0;border-radius:10px;border:1px solid #d4a574;">
+            <p style="font-weight:600;margin-bottom:.5rem;" id="pm-detail-title"></p>
+            <div id="pm-detail-account" style="font-size:.9rem;margin-bottom:.5rem;"></div>
+            <div id="pm-detail-instructions" style="font-size:.85rem;color:#6b7280;white-space:pre-line;"></div>
+          </div>
+
+          <!-- Upload preuve -->
+          <div id="payment-proof-section" class="payment-proof-section" style="display:none;margin-top:1rem;">
+            <h4><i data-lucide="camera" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Preuve de paiement <span style="color:#dc2626;">*</span></h4>
+            <p style="font-size:.85rem;color:#6b7280;margin-bottom:.75rem;">Prenez un screenshot du reçu et téléchargez-le ci-dessous.</p>
+            <div class="proof-upload">
+              <input type="file" id="payment-proof" accept="image/*,.pdf">
+              <small style="display:block;margin-top:.4rem;color:#6b7280;">JPG, PNG, PDF — max 5MB</small>
+            </div>
+            <div id="proof-preview" style="display:none;margin-top:.75rem;">
+              <img id="proof-preview-img" src="" style="max-width:200px;max-height:200px;border-radius:8px;border:2px solid #d4a574;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Notes -->
+        <div class="form-section" style="border-bottom: none;">
+          <h2>Notes de commande (optionnel)</h2>
+          <textarea id="order-notes" rows="3" placeholder="Instructions spéciales pour la livraison..."></textarea>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h2 style="margin-bottom: 1.5rem;">Résumé de la Commande</h2>
+        <div id="order-items">
+          <!-- Order items will be rendered here -->
+        </div>
+
+        <!-- Code promo -->
+        <div style="margin-top:1rem;padding:1rem;background:#faf8f6;border-radius:10px;border:1px solid #e5e7eb;">
+          <label style="font-size:.85rem;font-weight:600;color:#374151;"><i data-lucide="tag" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Code promo</label>
+          <div style="display:flex;gap:.5rem;margin-top:.5rem;">
+            <input type="text" id="promo-code-input" placeholder="Ex: SOLDA10" style="flex:1;padding:.6rem;border:2px solid #e5e7eb;border-radius:8px;text-transform:uppercase;font-size:.9rem;">
+            <button type="button" id="btn-apply-promo" style="padding:.6rem 1rem;background:#0F4C81;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">Appliquer</button>
+          </div>
+          <div id="promo-message" style="margin-top:.5rem;font-size:.82rem;display:none;"></div>
+        </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #e5e7eb;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span>Sous-total</span>
+            <span id="subtotal">0 HTG</span>
+          </div>
+          <div id="discount-row" style="display: none; justify-content: space-between; margin-bottom: 0.5rem; color: #16a34a;">
+            <span>Rabais (<span id="promo-code-label"></span>)</span>
+            <span id="discount-amount">-0 HTG</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span>Taxe (0%)</span>
+            <span>0 HTG</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 700; color: #059669; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #e5e7eb;">
+            <span>Total</span>
+            <span id="total">0 HTG</span>
+          </div>
+        </div>
+        <button id="place-order-btn" class="btn-place-order" disabled>
+          Confirmer la commande
+        </button>
+        <a href="./cart.html" style="display: block; text-align: center; margin-top: 1rem; color: #6b7280;">
+          ← Retour au panier
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Navigation -->
+  <nav class="mobile-nav" aria-label="Navigation mobile"></nav>
+
+  <!-- Chat Widget -->
+  <div class="chat-widget" id="chat-widget">
+    <button class="chat-bubble" id="chat-bubble">
+      <i data-lucide="message-circle"></i>
+    </button>
+    <div class="chat-window" id="chat-window" style="display:none;">
+      <div class="chat-header">
+        <h4>Assistant Physio Balance</h4>
+        <span class="chat-status">En ligne</span>
+        <button class="chat-close" id="chat-close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Écrivez votre message...">
+        <button id="chat-send">
+          <i data-lucide="send"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+       ========================================================================== -->
+      <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,371 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>À propos — Physio Balance | Physiothérapie &amp; Bien-Être en Haïti</title>
+
+    <!-- SEO Essentials -->
+    <meta name="description" content="Découvrez l'histoire de Physio Balance, le premier Physiothérapie Haïtien à Port-au-Prince. Notre mission : apporter bien-être, relaxation et soin de rééducation corporelle d'exception." />
+    <meta name="keywords" content="Physio Balance à propos, physiothérapie Haïtien, spa Port-au-Prince histoire, Physio Balance mission, bien-être Haiti" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://physiobalance.ht/pages/about.html" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Physio Balance" />
+    <meta property="og:title" content="À propos — Physio Balance" />
+    <meta property="og:description" content="Qui sommes-nous ? Découvrez l'histoire et la mission de Physio Balance, le premier Physiothérapie Haïtien." />
+    <meta property="og:url" content="https://physiobalance.ht/pages/about.html" />
+    <meta property="og:image" content="https://physiobalance.ht/assets/images/logo-physiobalance.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="À propos — Physio Balance" />
+    <meta name="twitter:description" content="Découvrez l'histoire et la mission de Physio Balance, le premier Physiothérapie Haïtien." />
+    <meta name="twitter:image" content="https://physiobalance.ht/assets/images/logo-physiobalance.png" />
+    <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png" />
+    
+    
+    <link
+      href="../vendor/fonts/google-fonts.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css?v=6.0.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=6.0.0" />
+    <script src="../vendor/lucide/lucide.min.js"></script>
+    <script src="../vendor/supabase/supabase.min.js"></script>
+    <script type="module" src="../js/main.js?v=6.0.0"></script>
+    <script type="module" src="../js/chat-widget.js?v=6.0.0" defer></script>
+  
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#1A6FB5" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=6.0.0">
+  </head>
+  <body data-page="about">
+    <!-- Subtle Background Monogram Pattern & Glow -->
+    <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+    <main class="page-shell fade-in">
+      <section class="section about-hero reveal-on-scroll">
+        <div class="section-heading">
+          <p class="kicker">Notre Clinique</p>
+          <h1>La Vision Physio Balance : L'Équilibre par le Mouvement</h1>
+        </div>
+        <div class="about-ceo-grid">
+          <div class="ceo-image-container">
+            <img 
+              src="../assets/images/pb-ortho.jpg" 
+              alt="Séance de physiothérapie Physio Balance" 
+              class="ceo-portrait"
+              onerror="this.src='../assets/images/logo-physiobalance.png'; this.alt='Physio Balance Logo';"
+            />
+          </div>
+          <div class="ceo-bio">
+            <h2>Excellence Clinique &amp; Approche Humaine</h2>
+            <p class="ceo-title">Physiothérapie · Thérapie Manuelle · Rééducation</p>
+            <p>
+              Fondée avec la conviction qu'une rééducation efficace exige autant d'écoute que de précision scientifique, 
+              Physio Balance accompagne chaque patient vers une mobilité libre, apaisée et durable.
+            </p>
+            <p>
+              Nos protocoles associent bilan biomécanique complet, thérapie manuelle ciblée, renforcement fonctionnel doux 
+              et relaxation neuro-musculaire pour soulager les douleurs aiguës ou chroniques sans précipitation.
+            </p>
+            <p>
+              <em>"Chaque corps possède une capacité remarquable d'adaptation. Notre rôle est de guider votre récupération avec calme, précision et bienveillance."</em>
+            </p>
+            <div class="ceo-credentials">
+              <span class="credential-badge">Physiothérapie Orthopédique</span>
+              <span class="credential-badge">Thérapie Manuelle</span>
+              <span class="credential-badge">Récupération Sportive</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section tinted reveal-on-scroll">
+        <div class="section-heading">
+          <p class="kicker">Notre Philosophie</p>
+          <h2>Physio Balance — Un cadre clinique serein à Port-au-Prince</h2>
+        </div>
+        <div class="about-story">
+          <p>
+            Conçue loin du stress des environnements hospitaliers impersonnels, la clinique Physio Balance à Delmas 65 
+            offre une atmosphère lumineuse, épurée et rassurante où la guérison physique s'accompagne d'un véritable apaisement mental.
+          </p>
+          <p>
+            Que ce soit pour une rééducation post-opératoire, un suivi sportif, une lombalgie ou un drainage lymphatique, 
+            chaque séance est préparée sur mesure et adaptée à votre évolution clinique.
+          </p>
+        </div>
+      </section>
+
+      <section class="section reveal-on-scroll">
+        <div class="section-heading">
+          <p class="kicker">Nos Engagements</p>
+          <h2>Notre mission et nos valeurs</h2>
+        </div>
+        <div class="grid three">
+          <article class="card feature">
+            <h3>Rigueur Clinique</h3>
+            <p>
+              Chaque prise en charge débute par une évaluation fonctionnelle précise afin de traiter la cause profonde 
+              de la douleur plutôt que ses seuls symptômes.
+            </p>
+          </article>
+          <article class="card feature">
+            <h3>Accessibilité &amp; Proximité</h3>
+            <p>
+              Nous proposons des séances en clinique à Delmas 65 ainsi qu'un service de physiothérapie à domicile 
+              pour les patients à mobilité réduite ou en convalescence.
+            </p>
+          </article>
+          <article class="card feature">
+            <h3>Suivi Personnalisé</h3>
+            <p>
+              Chaque programme évolue à votre rythme grâce à nos fiches de progression, exercices guidés 
+              et recommandations ergonomiques adaptées à votre quotidien.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section tinted reveal-on-scroll">
+        <div class="section-heading">
+          <p class="kicker">Nos Spécialités</p>
+          <h2>Domaines d'intervention thérapeutique</h2>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <h3>Rééducation &amp; Thérapie Manuelle</h3>
+            <ul class="about-list">
+              <li>Bilan &amp; Évaluation Kinésithérapeutique</li>
+              <li>Physiothérapie Orthopédique &amp; Post-Opératoire</li>
+              <li>Thérapie Manuelle &amp; Décompression Vertébrale</li>
+              <li>Rééducation Sportive &amp; Prévention</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Récupération &amp; Équilibre</h3>
+            <ul class="about-list">
+              <li>Massage Thérapeutique Neuro-Musculaire</li>
+              <li>Drainage Lymphatique Clinique</li>
+              <li>Relâchement Cervical &amp; Postural</li>
+              <li>Programmes Mobilité 5 &amp; 10 Séances</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section reveal-on-scroll">
+        <div class="section-heading">
+          <p class="kicker">Notre équipe</p>
+          <h2>Des praticiens attentifs à votre service</h2>
+        </div>
+        <div class="about-team-info">
+          <p>
+            Notre équipe réunit des physiothérapeutes et spécialistes en rééducation fonctionnelle engagés à offrir 
+            des soins sûrs, humains et fondés sur les meilleures pratiques cliniques.
+          </p>
+          <div class="team-stats">
+            <article>
+              <strong>5+</strong>
+              <span>Praticiens qualifiés</span>
+            </article>
+            <article>
+              <strong>100%</strong>
+              <span>Suivi individualisé</span>
+            </article>
+            <article>
+              <strong>98%</strong>
+              <span>Satisfaction patients</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section tinted reveal-on-scroll">
+        <div class="contact-card">
+          <div>
+            <p class="kicker">Contactez-nous</p>
+            <h2>Prêt à retrouver votre confort de mouvement ?</h2>
+            <p>
+              Planifiez votre bilan initial en ligne ou échangez avec notre coordination clinique.
+            </p>
+          </div>
+          <div class="contact-details">
+            <p><strong>Delmas 65</strong> · Rue Durandisse #10</p>
+            <p>Port-au-Prince, Haïti</p>
+            <p>Téléphone : <a href="tel:+50947477221">+509 4747-7221</a></p>
+            <p>WhatsApp : <a href="https://wa.me/50947477221">+509 4747-7221</a></p>
+            <p>Email : <a href="mailto:contact@physiobalance.ht">contact@physiobalance.ht</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================================================
+         MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+         ========================================================================== -->
+        <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="mobile-nav" aria-label="Navigation mobile"></nav>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+      <button class="chat-bubble" id="chat-bubble">
+        <i data-lucide="message-circle"></i>
+      </button>
+      <div class="chat-window" id="chat-window" style="display:none;">
+        <div class="chat-header">
+          <h4>Assistant Physio Balance</h4>
+          <span class="chat-status">En ligne</span>
+          <button class="chat-close" id="chat-close">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="Écrivez votre message...">
+          <button id="chat-send">
+            <i data-lucide="send"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="../js/main.js?v=5.2.0"></script>
+    <script type="module">
+      import { initChatWidget } from '../js/chat-widget.js?v=6.0.0';
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+        initChatWidget();
+      });
+    </script>
+  </body>
+</html>
+
+
+
+
+

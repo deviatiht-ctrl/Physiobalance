@@ -1,0 +1,534 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Physio Balance Académie — Formations Physiothérapie &amp; Massage Professionnels en Haïti</title>
+
+    <!-- SEO Essentials -->
+    <meta name="description" content="Physio Balance Académie : formations professionnelles en Physiothérapie &amp; Thérapie Manuelle, Massage, Thérapie Manuelle et soins capillaires à Port-au-Prince, Haïti. Obtenez votre certification." />
+    <meta name="keywords" content="formation physiothérapie Haiti, formation massage professionnel Port-au-Prince, école spa Haïti, certification massage Haiti, Physio Balance school, formation bien-être Haiti" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://physiobalance.ht/pages/formation.html" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Physio Balance" />
+    <meta property="og:title" content="Physio Balance Académie — Formations Professionnelles Haïti" />
+    <meta property="og:description" content="Formez-vous aux techniques de Physiothérapie, Massage et Thérapie Manuelle avec Physio Balance Académie à Port-au-Prince." />
+    <meta property="og:url" content="https://physiobalance.ht/pages/formation.html" />
+    <meta property="og:image" content="https://physiobalance.ht/assets/images/logo-physiobalance.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Physio Balance Académie — Formations Professionnelles Haïti" />
+    <meta name="twitter:description" content="Formations certifiées Physiothérapie, Massage et Thérapie Manuelle avec Physio Balance Académie." />
+    <meta name="twitter:image" content="https://physiobalance.ht/assets/images/logo-physiobalance.png" />
+    <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png" />
+    
+    
+    <link href="../vendor/fonts/google-fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" href="../css/style.css?v=5.2.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=5.2.0" />
+    <style>
+      
+      .formation-hero { background: var(--spa-dark-olive-deep) !important; border-bottom: 1px solid var(--spa-border); }
+      .formation-hero h1 { font-family: var(--spa-font-serif) !important; font-size: clamp(2.4rem, 5vw, 3.8rem) !important; color: #090D16 !important; }
+      .formation-hero .kicker { color: var(--spa-taupe-rose) !important; font-style: italic; }
+      .formation-card { background: var(--spa-dark-olive-card) !important; border: 1px solid var(--spa-border) !important; border-radius: 24px !important; color: var(--spa-text-light) !important; }
+      .formation-card__header { background: var(--spa-dark-olive-deep) !important; border-bottom: 1px solid var(--spa-border); }
+      .formation-card__icon { background: rgba(194, 164, 144, 0.15) !important; border: 1px solid var(--spa-taupe-rose) !important; color: var(--spa-taupe-rose) !important; }
+      .formation-card__header h3 { font-family: var(--spa-font-serif) !important; font-size: 1.25rem !important; color: #090D16 !important; }
+      .formation-card__body p { color: var(--spa-text-muted) !important; }
+      .formation-card__body ul li { color: var(--spa-cream-light) !important; }
+      .inquiry-card { background: var(--spa-dark-olive-card) !important; border: 1px solid var(--spa-border) !important; border-radius: 24px !important; color: var(--spa-text-light) !important; }
+
+      .formation-hero {
+        background: linear-gradient(135deg, var(--marron-900) 0%, var(--marron-700) 100%);
+        padding: 4rem 2rem 3rem;
+        text-align: center;
+        color: var(--white);
+      }
+      .formation-hero .kicker { color: var(--gold-500); margin-bottom: 0.5rem; }
+      .formation-hero h1 { font-size: clamp(1.8rem, 4vw, 3rem); color: var(--white); margin-bottom: 0.75rem; }
+      .formation-hero p { color: rgba(255,255,255,0.75); max-width: 560px; margin: 0 auto; font-size: 0.95rem; }
+
+      .formations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2.5rem;
+      }
+
+      .formation-card {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(26, 111, 181, 0.1);
+        box-shadow: 0 6px 20px rgba(15, 76, 129, 0.06);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform var(--transition), box-shadow var(--transition);
+      }
+      .formation-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-card);
+      }
+      .formation-card__header {
+        background: linear-gradient(135deg, var(--marron-900), var(--marron-700));
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+      .formation-card__icon {
+        width: 44px;
+        height: 44px;
+        background: rgba(26,111,181,0.2);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold-500);
+        flex-shrink: 0;
+      }
+      .formation-card__icon i { width: 22px; height: 22px; }
+      .formation-card__header h3 { color: var(--white); font-size: 1rem; margin: 0; }
+      .formation-card__header small { color: rgba(255,255,255,0.6); font-size: 0.78rem; }
+      .formation-card__body {
+        padding: 1.25rem 1.5rem;
+        flex: 1;
+      }
+      .formation-card__body p { font-size: 0.88rem; color: rgba(15,76,129,0.75); line-height: 1.6; margin: 0; }
+      .formation-card__body ul {
+        margin: 0.75rem 0 0;
+        padding-left: 1.1rem;
+        font-size: 0.83rem;
+        color: rgba(15,76,129,0.7);
+        line-height: 1.8;
+      }
+      .formation-card__footer {
+        padding: 1rem 1.5rem 1.25rem;
+        border-top: 1px solid rgba(26,111,181,0.08);
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+      .formation-card__footer .btn {
+        flex: 1;
+        text-align: center;
+        font-size: 0.8rem;
+        padding: 0.55rem 0.75rem;
+      }
+      .btn-wa {
+        background: #25D366;
+        color: #fff;
+        border-color: #25D366;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+      }
+      .btn-wa:hover { background: #1da851; border-color: #1da851; color: #fff; }
+
+      .inquiry-section {
+        background: var(--white);
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(26,111,181,0.1);
+        box-shadow: 0 6px 20px rgba(15,76,129,0.06);
+        padding: 2rem;
+        margin-top: 3rem;
+      }
+      .inquiry-section h2 { font-size: 1.4rem; margin-bottom: 0.4rem; }
+      .inquiry-section .kicker { margin-bottom: 0.3rem; }
+      .inquiry-section > p { font-size: 0.9rem; color: rgba(15,76,129,0.7); margin-bottom: 1.5rem; }
+
+      .formation-metas {
+        display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.85rem;
+      }
+      .formation-meta {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        font-size: 0.78rem; font-weight: 600; color: var(--marron-700);
+        background: rgba(26,111,181,0.07); border-radius: 50px;
+        padding: 0.25rem 0.7rem;
+      }
+
+      #inquiry-success {
+        display: none;
+        background: rgba(37,211,102,0.1);
+        border: 1px solid rgba(37,211,102,0.3);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.25rem;
+        font-size: 0.9rem;
+        color: #1a7a3a;
+        margin-top: 1rem;
+      }
+    </style>
+  
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <meta name="theme-color" content="#1A6FB5" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+  </head>
+  <body data-page="formation">
+    <!-- Subtle Background Monogram Pattern & Glow -->
+    <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+    <main class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
+
+      <div class="section-heading" style="margin-bottom: 0;">
+        <p class="kicker">Nos Programmes</p>
+        <h2>Choisissez votre formation</h2>
+      </div>
+
+      <div class="formations-grid" id="formations-grid">
+        <!-- Chargement... -->
+        <div id="formations-loading" style="grid-column:1/-1;text-align:center;padding:3rem 1rem;">
+          <i data-lucide="loader" style="width:32px;height:32px;color:var(--gold-500);animation:spin 1s linear infinite;"></i>
+          <p style="margin-top:0.75rem;color:rgba(15,76,129,0.5);">Chargement des formations...</p>
+        </div>
+      </div>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+      <!-- On-site inquiry form -->
+      <div class="inquiry-section" id="formulaire">
+        <p class="kicker">Demande d'information</p>
+        <h2>Écrivez-nous directement</h2>
+        <p>Remplissez ce formulaire et nous vous répondrons dans les plus brefs délais via WhatsApp ou par téléphone.</p>
+
+        <form id="inquiry-form">
+          <div class="form-row">
+            <div class="input-group">
+              <label for="inq-name">Nom complet</label>
+              <input class="form-input" type="text" id="inq-name" placeholder="Votre nom" required />
+            </div>
+            <div class="input-group">
+              <label for="inq-phone">Téléphone / WhatsApp</label>
+              <input class="form-input" type="tel" id="inq-phone" placeholder="+509 ..." required />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="inq-formation">Formation souhaitée</label>
+            <select class="form-input" id="inq-formation" required>
+              <option value="">-- Choisir une formation --</option>
+              <option>Plusieurs / Autre</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="inq-msg">Message (optionnel)</label>
+            <textarea class="form-input" id="inq-msg" rows="3" placeholder="Questions, disponibilités..."></textarea>
+          </div>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+            <button type="submit" class="btn" style="flex:1; min-width:180px;">Envoyer la demande</button>
+            <a id="wa-inquiry-btn" class="btn btn-wa" href="#" target="_blank" rel="noreferrer" style="flex:1; min-width:180px; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+              <i class="fa-brands fa-whatsapp"></i> Continuer sur WhatsApp
+            </a>
+          </div>
+          <div id="inquiry-success">
+            <i data-lucide="check-circle-2" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Demande envoyée ! Nous vous contacterons très bientôt au <strong id="success-phone"></strong>.
+          </div>
+        </form>
+      </div>
+
+      <!-- Contact strip -->
+      <div class="contact-card" style="margin-top:2.5rem;">
+        <div>
+          <p class="kicker">Contactez Physio Balance Académie</p>
+          <h2>On est là pour vous.</h2>
+          <p>Appelez, envoyez un message WhatsApp ou écrivez-nous par email.</p>
+        </div>
+        <div class="contact-details">
+          <p><a href="tel:+50947477221">+509 4747-7221</a></p>
+          <p><a href="https://wa.me/50947477221" target="_blank" rel="noreferrer">WhatsApp : 4747-7221</a></p>
+          <p><a href="mailto:contact@physiobalance.ht">contact@physiobalance.ht</a></p>
+          <p>Delmas 65 Rue durandisse #10</p>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ==========================================================================
+         MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+         ========================================================================== -->
+        <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="mobile-nav" aria-label="Navigation mobile"></nav>
+
+    <script type="module" src="../js/main.js?v=5.2.0"></script>
+    <script type="module">
+      const WA_NUMBER = '50947472221';
+
+      async function getSupabase() {
+        if (window.physioBalanceSupabase) return window.physioBalanceSupabase;
+        return new Promise(resolve => {
+          const t = setInterval(() => {
+            if (window.physioBalanceSupabase) { clearInterval(t); resolve(window.physioBalanceSupabase); }
+          }, 100);
+          setTimeout(() => { clearInterval(t); resolve(null); }, 5000);
+        });
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function renderCard(f) {
+        const features = Array.isArray(f.features) ? f.features : [];
+        const featureItems = features.map(feat => `<li>${esc(feat)}</li>`).join('');
+        const waText = f.wa_message || `Bonjour, je suis intéressé(e) par la formation ${f.name}`;
+        const waHref = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`;
+        const feeF = window.withFee || ((p) => Math.round(p * 1.03));
+        const fmt = n => n > 0 ? feeF(Number(n)).toLocaleString() + 'Gds' : null;
+
+        // Détail prix depuis admin
+        const inscription  = f.price_inscription  || 0;
+        const blouse       = f.price_blouse        || 0;
+        const participation = (f.price_cosmetique  || 0) + (f.price_corporel  || 0)
+                            + (f.price_decoration  || 0) + (f.price_massage   || 0);
+        const total = inscription + blouse + participation;
+
+        const hasPriceDetail = total > 0;
+
+        const priceDetailHtml = hasPriceDetail ? `
+          <div style="margin-top:.85rem;border:1px solid rgba(26,111,181,.12);border-radius:10px;overflow:hidden;font-size:.8rem;">
+            <div style="background:rgba(15,76,129,.04);padding:.45rem .85rem;font-weight:700;color:var(--marron-900);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;">Détail des frais</div>
+            ${inscription  > 0 ? `<div style="display:flex;justify-content:space-between;padding:.35rem .85rem;border-top:1px solid rgba(26,111,181,.07);"><span style="color:rgba(15,76,129,.7);">Frais d'inscription</span><strong style="color:var(--marron-900);">${fmt(inscription)}</strong></div>` : ''}
+            ${blouse       > 0 ? `<div style="display:flex;justify-content:space-between;padding:.35rem .85rem;border-top:1px solid rgba(26,111,181,.07);"><span style="color:rgba(15,76,129,.7);">Blouse &amp; documentation</span><strong style="color:var(--marron-900);">${fmt(blouse)}</strong></div>` : ''}
+            ${participation> 0 ? `<div style="display:flex;justify-content:space-between;padding:.35rem .85rem;border-top:1px solid rgba(26,111,181,.07);"><span style="color:rgba(15,76,129,.7);">Participation (matériaux)</span><strong style="color:var(--marron-900);">${fmt(participation)}</strong></div>` : ''}
+            <div style="display:flex;justify-content:space-between;padding:.45rem .85rem;border-top:2px solid rgba(15,76,129,.15);background:rgba(26,111,181,.08);">
+              <span style="font-weight:700;color:var(--marron-900);">TOTAL</span>
+              <strong style="color:var(--marron-900);font-size:.9rem;">${fmt(total)}</strong>
+            </div>
+          </div>` : (f.price ? `<div class="formation-metas" style="margin-top:.75rem;"><div class="formation-meta"><i data-lucide="tag" style="width:14px;height:14px;"></i> ${esc(f.price)}</div></div>` : '');
+
+        const durationHtml = f.duration ? `<div class="formation-meta"><i data-lucide="clock" style="width:14px;height:14px;"></i> ${esc(f.duration)}</div>` : '';
+
+        return `
+          <div class="formation-card">
+            <div class="formation-card__header">
+              <div class="formation-card__icon"><i data-lucide="${esc(f.icon || 'graduation-cap')}"></i></div>
+              <div>
+                <h3>${esc(f.name)}</h3>
+                <small>${esc(f.subtitle || 'Formation')}</small>
+              </div>
+            </div>
+            <div class="formation-card__body">
+              ${f.description ? `<p>${esc(f.description)}</p>` : ''}
+              ${featureItems ? `<ul>${featureItems}</ul>` : ''}
+              ${durationHtml ? `<div class="formation-metas" style="margin-top:.65rem;">${durationHtml}</div>` : ''}
+              ${priceDetailHtml}
+            </div>
+            <div class="formation-card__footer">
+              <a class="btn" href="#formulaire" style="width:100%;text-align:center;">S'inscrire / Renseignements</a>
+            </div>
+          </div>`;
+      }
+
+      async function loadFormations() {
+        const grid = document.getElementById('formations-grid');
+        const loading = document.getElementById('formations-loading');
+        const formationSelect = document.getElementById('inq-formation');
+
+        try {
+          let formations = [];
+
+          const sb = await getSupabase();
+          if (sb) {
+            const { data, error } = await sb
+              .from('physiobalance_formations')
+              .select('*')
+              .eq('is_active', true)
+              .order('order_index', { ascending: true });
+            if (!error && data) formations = data;
+          }
+
+          if (loading) loading.remove();
+
+          if (!formations.length) {
+            grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:rgba(15,76,129,0.5);padding:3rem;">Aucune formation disponible pour le moment. Revenez bientôt !</p>`;
+            return;
+          }
+
+          grid.innerHTML = formations.map(renderCard).join('');
+
+          formations.forEach(f => {
+            if (formationSelect && f.name) {
+              const opt = document.createElement('option');
+              opt.value = f.name;
+              opt.textContent = f.name;
+              formationSelect.insertBefore(opt, formationSelect.lastElementChild);
+            }
+          });
+
+          if (window.lucide) lucide.createIcons();
+
+        } catch(err) {
+          if (loading) loading.remove();
+          grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:rgba(15,76,129,0.5);padding:3rem;">Impossible de charger les formations. Contactez-nous directement au +509 4747-7221.</p>`;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) lucide.createIcons();
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        loadFormations();
+
+        const form = document.getElementById('inquiry-form');
+        const waBtn = document.getElementById('wa-inquiry-btn');
+        const phoneInput = document.getElementById('inq-phone');
+        const formationSelect = document.getElementById('inq-formation');
+        const msgInput = document.getElementById('inq-msg');
+        const nameInput = document.getElementById('inq-name');
+
+        function buildWaLink() {
+          const name = nameInput.value.trim() || 'un(e) candidat(e)';
+          const formation = formationSelect.value || 'une formation';
+          const phone = phoneInput.value.trim();
+          const msg = msgInput.value.trim();
+          const text = `Bonjour Physio Balance Académie \nJe m'appelle ${name} (${phone}).\nJe souhaite m'inscrire à la formation : *${formation}*.\n${msg ? 'Message : ' + msg : ''}`;
+          return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+        }
+
+        [nameInput, phoneInput, formationSelect, msgInput].forEach(el => {
+          if (el) el.addEventListener('input', () => { waBtn.href = buildWaLink(); });
+        });
+        waBtn.href = buildWaLink();
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const phone = phoneInput.value.trim();
+          waBtn.href = buildWaLink();
+          document.getElementById('success-phone').textContent = phone;
+          document.getElementById('inquiry-success').style.display = 'block';
+          form.querySelectorAll('input,select,textarea').forEach(el => el.disabled = true);
+          form.querySelector('button[type=submit]').disabled = true;
+        });
+      });
+    </script>
+  </body>
+</html>
+
+
+
+
+

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion du Personnel - Physio Balance Admin</title>
+  
+  <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <style>
+    .admin-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; }
+    .filter-group { display:flex; flex-direction:column; gap:.35rem; }
+    .filter-group label { font-size:.75rem; font-weight:600; color:#6b7280; }
+    .staff-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; background:#f3f4f6; display:flex; align-items:center; justify-content:center; font-weight:600; color:var(--admin-text-muted); flex-shrink:0; font-size:.8rem; }
+    .staff-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+    .assign-select { min-width:180px; }
+    .role-pill { display:inline-block; background:var(--admin-accent-light); color:var(--admin-accent); padding:.1rem .45rem; border-radius:5px; font-size:.65rem; font-weight:700; margin:.1rem .15rem 0 0; }
+    .live-dot { width:8px; height:8px; border-radius:50%; background:#22c55e; display:inline-block; animation:pulse 1.4s infinite; }
+    .live-status-dot { width:9px; height:9px; border-radius:50%; display:inline-block; vertical-align:middle; }
+    .live-status-dot.online { background:#22c55e; box-shadow:0 0 8px #22c55e; animation:pulse 1.4s infinite; }
+    .live-status-dot.offline { background:#94a3b8; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="sidebar-logo">
+        <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">Physio Balance<span>Administration</span></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a href="reservations.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Réservations
+        </a>
+        <a href="pos.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Caisse / POS
+        </a>
+        <a href="employees.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Employés & Présence
+        </a>
+        <a href="staff-management.html" class="nav-item active">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Gestion Personnel
+        </a>
+        <a href="retraits.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Retraits & Revenus
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Contenu</div>
+        <a href="contenu-video.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Contenu Vidéo (CVISUAL)
+          <span style="margin-left:auto; background:rgba(26,111,181,0.25); color:#1A6FB5; font-size:0.65rem; padding:0.12rem 0.45rem; border-radius:9999px; font-weight:700; border:1px solid rgba(26,111,181,0.4);">4K IA</span>
+        </a>
+        <a href="posts.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Posts & Vidéos
+        </a>
+        <a href="services.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Services
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Utilisateurs</div>
+        <a href="clients.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Clients
+        </a>
+        <a href="settings.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Paramètres
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="user-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name">Admin</div>
+          <div class="sidebar-user-role">Administrateur</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="page-title">Gestion du Personnel</h1>
+      </div>
+      <div class="header-right" style="display:flex; gap:0.5rem; align-items:center;">
+        <button type="button" class="btn btn-secondary" onclick="openPostesModal()" style="display:inline-flex; align-items:center; gap:0.4rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          Gérer les Postes
+        </button>
+        <a href="employees.html" class="btn btn-secondary">Employés &amp; Présence</a>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Employés actifs</div><div class="stat-value" id="stat-employees">0</div></div>
+        <div class="stat-card"><div class="stat-label">Portails activés</div><div class="stat-value" id="stat-portals">0</div></div>
+        <div class="stat-card"><div class="stat-label">Services en cours</div><div class="stat-value" id="stat-active">0</div></div>
+        <div class="stat-card"><div class="stat-label">Rapports (7j)</div><div class="stat-value" id="stat-reports">0</div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="glass-card mb-3">
+        <div class="tab-nav">
+          <button class="tab-btn active" data-tab="assign" onclick="switchTab('assign')">Assignation RDV</button>
+          <button class="tab-btn" data-tab="team" onclick="switchTab('team')">Équipe & Accès</button>
+          <button class="tab-btn" data-tab="sessions" onclick="switchTab('sessions')">Sessions de service</button>
+          <button class="tab-btn" data-tab="reports" onclick="switchTab('reports')">Rapports</button>
+          <button class="tab-btn" data-tab="evals" onclick="switchTab('evals')">Évaluations</button>
+        </div>
+      </div>
+
+      <!-- ASSIGN -->
+      <div id="tab-assign" class="tab-content active">
+        <div class="glass-card">
+          <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <h3 class="card-title">Assignation des rendez-vous</h3>
+              <p class="card-subtitle">Attribuez chaque réservation à un membre de l'équipe selon sa présence En Ligne et son planning</p>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <span id="live-online-staff-badge" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.35rem 0.75rem; border-radius:999px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); font-size:0.75rem; font-weight:700; color:#4ade80;">
+                <span class="live-status-dot online"></span>
+                <span id="live-online-staff-count">0</span> Staff En Ligne
+              </span>
+              <button class="btn btn-sm" onclick="executeAutoAssignOnlineStaff()" style="background:linear-gradient(135deg, #22c55e, #15803d); color:#fff; border:none; box-shadow:0 2px 10px rgba(34,197,94,0.35); font-weight:700; display:inline-flex; align-items:center; gap:0.4rem;" title="Assigne automatiquement les réservations non assignées aux employés actuellement En Ligne au salon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Auto-Assigner Staff En Ligne
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="sendWhatsAppScheduleSummaryToAll()" style="display:inline-flex; align-items:center; gap:0.4rem;" title="Envoyer le récapitulatif du jour à tous les employés assignés">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                Récap WhatsApp
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="openSmartAssignModal()" style="background:linear-gradient(135deg, #1A6FB5, #0A2540); border:none; box-shadow:0 2px 10px rgba(26,111,181,0.35); font-weight:600; display:inline-flex; align-items:center; gap:0.4rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                Assignation Intelligente IA
+              </button>
+            </div>
+          </div>
+          <div class="admin-filters" style="margin-bottom:1.25rem;">
+            <div class="filter-group"><label>Date précise (vide = à venir)</label><input type="date" id="assign-date" class="form-input" onchange="loadAssignments()"></div>
+            <div class="filter-group"><label>Filtrer par employé</label>
+              <select id="assign-filter-emp" class="form-input" onchange="renderAssignments()"><option value="">Tous</option></select>
+            </div>
+            <div class="filter-group"><label>Assignation</label>
+              <select id="assign-filter-state" class="form-input" onchange="renderAssignments()">
+                <option value="">Tous</option>
+                <option value="unassigned">Non assignés</option>
+                <option value="assigned">Assignés</option>
+              </select>
+            </div>
+            <div class="filter-group"><label>Rechercher</label><input type="text" id="assign-search" class="form-input" placeholder="Client, service..." oninput="renderAssignments()"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date & Début</th>
+                  <th>Fin estimée</th>
+                  <th>Client</th>
+                  <th>Service & Poste</th>
+                  <th>Compte à Rebours</th>
+                  <th>Statut</th>
+                  <th>Assigné à</th>
+                  <th>WhatsApp</th>
+                </tr>
+              </thead>
+              <tbody id="assign-table"><tr><td colspan="7" class="text-center text-muted" style="padding:2rem;">Chargement...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEAM -->
+      <div id="tab-team" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header">
+            <div><h3 class="card-title">Équipe & Accès portail</h3><p class="card-subtitle">Rôles, identifiants et liens</p></div>
+            <input type="text" id="team-search" class="form-input" placeholder="Rechercher..." style="width:220px;" oninput="renderTeam()">
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead><tr><th>Employé</th><th>Rôles</th><th>Portail</th><th>Utilisateur</th><th>Lien</th></tr></thead>
+              <tbody id="team-table"><tr><td colspan="5" class="text-center text-muted" style="padding:2rem;">Chargement...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SESSIONS -->
+      <div id="tab-sessions" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header">
+            <div><h3 class="card-title">Sessions de service</h3><p class="card-subtitle">Prestations en cours et historique</p></div>
+            <div class="filter-group"><label>Date</label><input type="date" id="sessions-date" class="form-input" onchange="loadSessions()"></div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead><tr><th>Employé</th><th>Service</th><th>Client</th><th>Début</th><th>Durée</th><th>Statut</th></tr></thead>
+              <tbody id="sessions-table"><tr><td colspan="6" class="text-center text-muted" style="padding:2rem;">Chargement...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="tab-reports" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header">
+            <div><h3 class="card-title">Rapports du personnel</h3><p class="card-subtitle">Rapports soumis par les employés</p></div>
+            <input type="text" id="reports-search" class="form-input" placeholder="Rechercher..." style="width:220px;" oninput="renderReports()">
+          </div>
+          <div id="reports-list"><div class="text-center text-muted" style="padding:2rem;">Chargement...</div></div>
+        </div>
+      </div>
+
+      <!-- EVALS -->
+      <div id="tab-evals" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header">
+            <div><h3 class="card-title">Évaluations</h3><p class="card-subtitle">Historique des évaluations du personnel</p></div>
+            <input type="text" id="evals-search" class="form-input" placeholder="Rechercher..." style="width:220px;" oninput="renderEvals()">
+          </div>
+          <div id="evals-list"><div class="text-center text-muted" style="padding:2rem;">Chargement...</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/admin-core.js"></script>
+  <script src="js/staff-management.js?v=202611201120"></script>
+
+  <!-- ============================================ -->
+  <!-- MODAL: ASSIGNATION INTELLIGENTE IA           -->
+  <!-- ============================================ -->
+  <div class="modal-overlay" id="smart-assign-modal" style="display:none; position:fixed; inset:0; background:rgba(15,17,23,0.75); backdrop-filter:blur(6px); z-index:10001; align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="glass-card" style="max-width:860px; width:100%; max-height:90vh; display:flex; flex-direction:column; margin:0; border:1px solid rgba(26,111,181,0.35); box-shadow:0 12px 40px rgba(0,0,0,0.6);">
+      <div class="modal-header" style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--admin-border); padding-bottom:1rem; margin-bottom:1rem;">
+        <div>
+          <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem; color:#1A6FB5; font-size:1.15rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            Moteur d'Assignation Intelligente IA
+          </h3>
+          <p style="font-size:0.8rem; color:var(--admin-text-muted); margin:0.3rem 0 0 0;">
+            Algorithme intelligent : Vérifie les postes, compétences requises, jours de repos hebdomadaires, congés en cours, horaires de shift et évite tout conflit de chevauchement.
+          </p>
+        </div>
+        <button class="modal-close btn btn-icon btn-secondary btn-sm" onclick="closeSmartAssignModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body" style="overflow-y:auto; flex:1; padding-right:0.4rem;">
+        <div id="smart-assign-summary" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1.25rem;">
+          <!-- Dynamically populated stats -->
+        </div>
+
+        <div style="font-size:0.85rem; font-weight:600; margin-bottom:0.6rem; color:#F6FAFD;">
+          Propositions d'assignations recommandées par l'IA :
+        </div>
+
+        <div id="smart-assign-list" style="display:grid; gap:0.85rem;">
+          <!-- Dynamically populated cards -->
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--admin-border); padding-top:1rem; margin-top:1rem; flex-wrap:wrap; gap:0.75rem;">
+        <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.82rem; cursor:pointer; color:#F6FAFD;">
+          <input type="checkbox" id="smart-notify-whatsapp" checked> 
+          <span>Notifier automatiquement les employés sur <strong>WhatsApp (Ligne 3)</strong></span>
+        </label>
+        <div style="display:flex; gap:0.6rem;">
+          <button class="btn btn-secondary" onclick="closeSmartAssignModal()">Fermer</button>
+          <button class="btn btn-primary" id="btn-apply-all-smart" onclick="applyAllSmartAssignments()" style="background:linear-gradient(135deg, #1A6FB5, #0A2540); font-weight:600; display:inline-flex; align-items:center; gap:0.4rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Appliquer toutes les assignations IA
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MODAL: NOTIFICATION WHATSAPP EMPLOYÉ        -->
+  <!-- ============================================ -->
+  <div class="modal-overlay" id="whatsapp-notify-modal" style="display:none; position:fixed; inset:0; background:rgba(15,17,23,0.75); backdrop-filter:blur(6px); z-index:10002; align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="glass-card" style="max-width:540px; width:100%; margin:0; border:1px solid rgba(34,197,94,0.35);">
+      <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem; color:#4ade80; font-size:1.05rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Envoyer la Fiche RDV par WhatsApp
+        </h3>
+        <button class="btn btn-icon btn-secondary btn-sm" onclick="closeWhatsAppNotifyModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body" style="font-size:0.85rem;">
+        <div style="margin-bottom:0.75rem;">
+          <strong>Destinataire :</strong> <span id="wa-notify-emp-name" style="color:#1A6FB5; font-weight:600;"></span> 
+          (<span id="wa-notify-emp-phone" class="text-muted"></span>)
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="font-size:0.78rem;">Message qui sera transmis :</label>
+          <textarea id="wa-notify-message" class="form-input" rows="9" style="font-family:monospace; font-size:0.82rem; background:rgba(0,0,0,0.3); line-height:1.45;"></textarea>
+        </div>
+        <input type="hidden" id="wa-notify-res-id">
+        <input type="hidden" id="wa-notify-emp-id">
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+        <button class="btn btn-secondary btn-sm" onclick="openInWhatsAppWeb()" title="Ouvrir dans WhatsApp Web / Desktop">
+          Ouvrir dans WhatsApp Web
+        </button>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-secondary btn-sm" onclick="closeWhatsAppNotifyModal()">Annuler</button>
+          <button class="btn btn-primary btn-sm" id="btn-send-wa-direct" onclick="dispatchDirectWhatsAppNotification()" style="background:#22c55e; border-color:#22c55e; color:#04210f; font-weight:600; display:inline-flex; align-items:center; gap:0.4rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Envoyer via Passerelle Physio Balance
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Gestion des Postes & Spécialités -->
+  <div class="modal-overlay" id="postes-modal" style="display:none;">
+    <div class="modal" style="max-width:620px; width:95%; max-height:85vh; display:flex; flex-direction:column;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:0.4rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          Gestion des Postes &amp; Spécialités
+        </h3>
+        <button class="modal-close" onclick="closePostesModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="overflow-y:auto; flex:1; display:grid; gap:1rem;">
+        
+        <!-- Add New Poste Form -->
+        <div style="background:rgba(26,111,181,0.06); border:1px solid rgba(26,111,181,0.3); border-radius:12px; padding:1rem;">
+          <div style="font-weight:600; font-size:0.88rem; color:var(--admin-accent); margin-bottom:0.75rem;">
+            + Créer un Nouveau Poste
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Intitulé du Poste *</label>
+              <input type="text" id="new-poste-title" class="form-input" placeholder="Ex: Spécialiste Physiothérapie">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Catégorie</label>
+              <select id="new-poste-category" class="form-input">
+                <option value="orthopedie">Physiothérapie &amp; Thérapie Manuelle</option>
+                <option value="massage">Massage &amp; Shiatsu</option>
+                <option value="esthetique">Esthétique &amp; Soins</option>
+                <option value="coiffure">Coiffure &amp; Cheveux</option>
+                <option value="administration">Accueil / Admin</option>
+                <option value="autre">Autre spécialité</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label style="font-size:0.78rem;">Services associés (mots-clés séparés par des virgules) :</label>
+            <input type="text" id="new-poste-services" class="form-input" placeholder="Ex: Physiothérapie, Signature, Royale, Renaissance">
+            <small style="color:var(--admin-text-muted); font-size:0.72rem;">Utilisé par l'IA pour matcher automatiquement les réservations.</small>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="submitCreatePoste()">Ajouter le poste</button>
+        </div>
+
+        <!-- Postes List -->
+        <div>
+          <div style="font-size:0.82rem; font-weight:600; color:var(--admin-text-muted); margin-bottom:0.5rem;">
+            Postes Existants dans Physio Balance :
+          </div>
+          <div id="postes-list-container" style="display:grid; gap:0.5rem;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closePostesModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.lucide)lucide.createIcons();});</script>
+</body>
+</html>

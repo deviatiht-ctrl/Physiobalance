@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+  <title>Votre Panier — Physio Balance</title>
+  <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png">
+  <meta name="theme-color" content="#1A6FB5" />
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../css/style.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/responsive.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../js/toast.js?v=5.0.0"></script>
+  <script type="module" src="../js/main.js?v=5.2.0"></script>
+  <script type="module" src="../js/cart.js"></script>
+  <style>
+    .cart-container {
+      max-width: 1200px;
+      margin: 2rem auto 5rem;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2.5rem;
+    }
+    
+    .cart-items {
+      background: var(--spa-dark-olive-card) !important;
+      border-radius: 24px;
+      padding: 2.5rem;
+      border: 1px solid var(--spa-border);
+      box-shadow: var(--spa-shadow-soft);
+    }
+    
+    .cart-item {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--spa-border);
+      align-items: center;
+    }
+    
+    .cart-item-image {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 1px solid var(--spa-border);
+    }
+    
+    .cart-item-info h3 {
+      font-family: var(--spa-font-serif) !important;
+      font-size: 1.25rem !important;
+      color: #090D16 !important;
+      margin-bottom: 0.35rem;
+    }
+
+    .cart-item-info .item-price {
+      font-size: 0.95rem;
+      color: var(--spa-taupe-rose);
+      font-weight: 600;
+    }
+    
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+    
+    .quantity-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--spa-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #090D16;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--spa-transition);
+    }
+    
+    .quantity-btn:hover {
+      background: var(--spa-taupe-rose);
+      color: var(--spa-dark-olive-deep);
+    }
+    
+    .cart-summary {
+      background: var(--spa-dark-olive-deep) !important;
+      border-radius: 24px;
+      padding: 2.5rem;
+      border: 1px solid var(--spa-border);
+      box-shadow: var(--spa-shadow-soft);
+      height: fit-content;
+      position: sticky;
+      top: 6rem;
+    }
+    
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--spa-border);
+      color: var(--spa-text-muted);
+      font-size: 0.95rem;
+    }
+    
+    .summary-total {
+      font-family: var(--spa-font-serif) !important;
+      font-size: 1.5rem !important;
+      font-weight: 400 !important;
+      color: #090D16 !important;
+      border-bottom: none;
+    }
+
+    .summary-total span:last-child {
+      color: var(--spa-taupe-rose);
+      font-weight: 700;
+    }
+    
+    .btn-checkout {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--spa-taupe-rose);
+      color: var(--spa-dark-olive-deep);
+      border: 1px solid var(--spa-taupe-rose-light);
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: var(--spa-transition);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-checkout:hover {
+      background: #090D16;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(194, 164, 144, 0.35);
+    }
+    
+    .empty-cart {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--spa-text-muted);
+    }
+    
+    @media (max-width: 968px) {
+      .cart-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .cart-summary {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body data-page="cart">
+  <!-- Subtle Background Monogram Pattern & Glow -->
+  <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+  <main class="page-shell fade-in">
+    <div style="text-align: center; margin: 3rem 0 2rem;">
+      <p class="kicker">Commandes &amp; Soins</p>
+      <h1 style="font-size: clamp(2.2rem, 4.5vw, 3.4rem); margin: 0;">Votre Panier</h1>
+    </div>
+    
+    <div class="cart-container">
+      <div class="cart-items" id="cart-items">
+        <!-- Cart items will be rendered here -->
+      </div>
+      
+      <div class="cart-summary" id="cart-summary" style="display: none;">
+        <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: #090D16;">Récapitulatif</h2>
+        <div class="summary-row">
+          <span>Sous-total</span>
+          <span id="subtotal">0 HTG</span>
+        </div>
+        <div class="summary-row">
+          <span>Frais de traitement</span>
+          <span>Inclus</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span id="total">0 HTG</span>
+        </div>
+        <button class="btn-checkout" onclick="window.location.href='./checkout.html'">
+          Procéder au Règlement
+        </button>
+        <a href="./shop.html" style="display: block; text-align: center; margin-top: 1.25rem; color: var(--spa-taupe-rose); font-size: 0.88rem;">
+          ← Continuer mes achats
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+       ========================================================================== -->
+      <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+  <nav class="mobile-nav" aria-label="Navigation mobile"></nav>
+</body>
+</html>

@@ -1,0 +1,287 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suivre · Physio Balance</title>
+    <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png" />
+    
+    
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="../vendor/fonts/google-fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/style.css?v=5.2.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=5.2.0" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+    <script src="../vendor/lucide/lucide.min.js"></script>
+    <script src="../vendor/supabase/supabase.min.js"></script>
+    <script type="module" src="../js/main.js?v=5.2.0"></script>
+    <script type="module" src="../js/follow.js" defer></script>
+    <script type="module" src="../js/chat-widget.js?v=6.0.0" defer></script>
+    <script type="module">
+      import { initChatWidget } from '../js/chat-widget.js?v=6.0.0';
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+        initChatWidget();
+      });
+    </script>
+  </head>
+  <body data-page="follow">
+    <!-- Subtle Background Monogram Pattern & Glow -->
+    <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+    <main class="page-shell follow-shell fade-in">
+      <section class="card follow-profile reveal-on-scroll">
+        <div class="profile-avatar">
+          <img src="../assets/images/logo-physiobalance.png?v=2" alt="Physio Balance Logo" />
+        </div>
+        <div class="profile-info">
+          <h1>Physio Balance</h1>
+          <p class="profile-bio">L'art de la renaissance par le soin de rééducation corporelle. Services ancestraux &amp; Bien-être.</p>
+          <div class="profile-stats">
+            <div class="subscriber-card">
+              <div class="subscriber-pill">
+                <span class="pill-dot" aria-hidden="true"></span>
+                Communauté active
+              </div>
+              <div class="subscriber-value" aria-live="polite">
+                <strong id="subscriber-count">0</strong>
+                <span>abonnés</span>
+              </div>
+              <p class="subscriber-note">Rejoignez des clients zen chaque semaine.</p>
+            </div>
+          </div>
+          <button class="btn subscribe-btn" type="button" id="subscribe-btn">
+            <span class="btn-icon" aria-hidden="true"></span>
+            <span class="btn-label">S'abonner</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="follow-feed">
+        <div class="feed-header">
+          <div>
+            <p class="feed-pill">Studio communautaire</p>
+            <h2>Fil d'actualité</h2>
+          </div>
+          <p>Partagez vos avis, découvrez nos vidéos et interagissez avec la communauté.</p>
+        </div>
+
+        <section class="card feed-spotlight">
+          <div class="spotlight-copy">
+            <p class="spotlight-pill">Vidéo du studio</p>
+            <h3>Immersion avec notre équipe</h3>
+            <p>Découvrez les secrets de nos services et les conseils de l'Assistant Physio Balance. Les sessions Physio Balance sont immortalisées ici.</p>
+          </div>
+          <div class="spotlight-video">
+            <div class="spotlight-video__frame">
+              <video id="featured-video" controls playsinline preload="metadata" poster="../assets/images/logo-physiobalance.png?v=2"></video>
+            </div>
+            <div class="spotlight-video__meta">
+              <span id="featured-video-date">Ajoutez une capsule via l'interface admin.</span>
+              <p id="featured-video-caption">Publiez une vidéo pour présenter vos services.</p>
+              <p class="spotlight-empty" id="featured-video-empty" hidden>Aucune capsule vidéo n'a encore été publiée.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="review-grid">
+          <section class="card review-form" id="review-form-section">
+            <div class="review-form__intro">
+              <h3>Partagez votre avis</h3>
+              <p>Décrivez votre séance, vos sensations et inspirez la communauté.</p>
+            </div>
+            <form id="review-form">
+              <div class="input-group">
+                <label for="review-content">Votre avis</label>
+                <textarea
+                  id="review-content"
+                  name="content"
+                  rows="4"
+                  placeholder="Racontez votre voyage chez Physio Balance..."
+                  required
+                ></textarea>
+              </div>
+              <button class="btn" type="submit">Publier l'avis</button>
+            </form>
+            <div class="review-lock" id="review-lock" hidden>
+              <p>Connectez-vous pour publier votre avis. Vos mots guideront les autres membres.</p>
+              <button class="btn secondary" type="button" id="review-login-cta">Se connecter</button>
+            </div>
+          </section>
+
+          <section class="card review-wall">
+            <div class="review-wall__header">
+              <p class="spotlight-pill">Mur des avis</p>
+              <h3>Les voix de la communauté</h3>
+              <p>Chaque avis est publié publiquement pour inspirer les futurs clients.</p>
+            </div>
+            <div class="review-gallery" id="review-gallery">
+              <!-- Filled dynamically -->
+            </div>
+          </section>
+        </section>
+
+        <section class="card video-feed">
+          <div class="video-feed__header">
+            <p class="spotlight-pill">Capsules immersives</p>
+            <h3>Services en vidéo</h3>
+            <p>Faites défiler les capsules officielles comme dans TikTok, likez et partagez vos favoris.</p>
+          </div>
+          <div id="feed-posts" class="video-stack">
+            <p class="video-feed__empty">Publiez une première capsule depuis l’admin pour alimenter le fil.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- ==========================================================================
+         MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+         ========================================================================== -->
+        <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+      <button class="chat-bubble" id="chat-bubble">
+        <i data-lucide="message-circle"></i>
+      </button>
+      <div class="chat-window" id="chat-window" style="display:none;">
+        <div class="chat-header">
+          <h4>Assistant Physio Balance</h4>
+          <span class="chat-status">En ligne</span>
+          <button class="chat-close" id="chat-close">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="Écrivez votre message...">
+          <button id="chat-send">
+            <i data-lucide="send"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Navigation mobile"></nav>
+  </body>
+</html>
+
+
+
+
+

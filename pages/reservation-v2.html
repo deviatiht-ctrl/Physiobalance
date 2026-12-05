@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Prendre Rendez-vous — Physiothérapie &amp; Massage | Physio Balance Haïti</title>
+
+  <!-- SEO Essentials -->
+  <meta name="description" content="Réservez votre séance Physiothérapie, Massage Relaxant ou Thérapie Manuelle chez Physio Balance à Port-au-Prince, Haïti. Prise de rendez-vous en ligne simple, rapide et fluide.">
+  <meta name="keywords" content="réservation physiothérapie Haiti, réserver massage Port-au-Prince, prendre rendez-vous spa Physio Balance, réservation bien-être Haiti">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://physiobalance.ht/pages/reservation-v2.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Physio Balance">
+  <meta property="og:title" content="Réserver — Physiothérapie &amp; Massage Physio Balance">
+  <meta property="og:description" content="Prenez rendez-vous en ligne pour votre Physiothérapie, Massage ou Thérapie Manuelle chez Physio Balance à Port-au-Prince.">
+  <meta property="og:url" content="https://physiobalance.ht/pages/reservation-v2.html">
+  <meta property="og:image" content="https://physiobalance.ht/assets/images/logo-physiobalance.png">
+
+  <!-- Favicon -->
+  <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png">
+
+  <!-- Fonts & Theme -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#1A6FB5" />
+  
+  <link rel="stylesheet" href="../css/style.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/responsive.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+  
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../js/toast.js?v=5.0.0"></script>
+  <script type="module" src="../js/main.js?v=5.2.0"></script>
+
+  <style>
+    :root {
+      --physiobalance-gold: #1A6FB5;
+      --physiobalance-gold-light: #F4E8C1;
+      --physiobalance-gold-hover: #E5C158;
+      --physiobalance-dark: #121B12;
+      --physiobalance-glass: rgba(22, 32, 22, 0.88);
+      --physiobalance-glass-card: rgba(26, 38, 26, 0.92);
+      --physiobalance-border: rgba(26, 111, 181, 0.25);
+      --physiobalance-border-active: rgba(26, 111, 181, 0.65);
+      --physiobalance-text: #F6FAFD;
+      --physiobalance-muted: #D5CEBF;
+    }
+
+    body {
+      background-color: #1a251a;
+      color: var(--physiobalance-text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background glow & luxury ambiance */
+    .resv-bg-glow {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 20%, rgba(26, 111, 181, 0.08) 0%, rgba(30, 43, 30, 0.95) 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main Container */
+    .resv-main-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 2rem auto 5rem;
+      padding: 0 1.25rem;
+    }
+
+    /* Luxury Header Banner */
+    .resv-banner {
+      text-align: center;
+      margin-bottom: 2.25rem;
+    }
+
+    .resv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(26, 111, 181, 0.12);
+      border: 1px solid var(--physiobalance-border);
+      color: var(--physiobalance-gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .resv-title {
+      font-family: 'Plus Jakarta Sans', serif;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: var(--physiobalance-text);
+      margin: 0 0 0.5rem 0;
+      letter-spacing: -0.01em;
+    }
+
+    .resv-title span {
+      color: var(--physiobalance-gold);
+    }
+
+    .resv-subtitle {
+      color: var(--physiobalance-muted);
+      font-size: 0.95rem;
+      margin: 0 auto;
+      max-width: 580px;
+    }
+
+    /* Sleek 3-Step Stepper */
+    .resv-stepper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .stepper-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: all 0.3s ease;
+    }
+
+    .stepper-item.active {
+      opacity: 1;
+    }
+
+    .stepper-item.completed {
+      opacity: 0.9;
+    }
+
+    .stepper-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      color: var(--physiobalance-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .stepper-item.active .stepper-circle {
+      background: var(--physiobalance-gold);
+      border-color: var(--physiobalance-gold);
+      color: var(--physiobalance-dark);
+      box-shadow: 0 0 18px rgba(26, 111, 181, 0.45);
+      transform: scale(1.08);
+    }
+
+    .stepper-item.completed .stepper-circle {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    .stepper-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--physiobalance-text);
+      white-space: nowrap;
+    }
+
+    .stepper-item.active .stepper-text {
+      color: var(--physiobalance-gold);
+    }
+
+    .stepper-line {
+      width: 40px;
+      height: 1.5px;
+      background: rgba(26, 111, 181, 0.25);
+    }
+
+    /* 2-Column Desktop Grid */
+    .resv-grid {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 2rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 960px) {
+      .resv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Glass Luxury Step Card */
+    .resv-card {
+      background: var(--physiobalance-glass-card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--physiobalance-border);
+      border-radius: 20px;
+      padding: 2.25rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 600px) {
+      .resv-card {
+        padding: 1.5rem 1.15rem;
+      }
+      .resv-stepper {
+        gap: 0.75rem;
+      }
+      .stepper-text {
+        display: none;
+      }
+      .stepper-line {
+        width: 25px;
+      }
+    }
+
+    /* Selected Service Pill at top of Step 1 */
+    .selected-service-banner {
+      background: rgba(26, 111, 181, 0.08);
+      border: 1px solid var(--physiobalance-border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .selected-service-info {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .selected-service-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(26, 111, 181, 0.15);
+      color: var(--physiobalance-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .selected-service-title {
+      font-weight: 700;
+      color: var(--physiobalance-text);
+      font-size: 1.05rem;
+      margin: 0;
+    }
+
+    .selected-service-meta {
+      font-size: 0.8rem;
+      color: var(--physiobalance-muted);
+      margin: 0.15rem 0 0 0;
+    }
+
+    .selected-service-price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--physiobalance-gold);
+      text-align: right;
+    }
+
+    /* Step 1: Split Date & Time Layout */
+    .date-time-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+    }
+
+    @media (max-width: 768px) {
+      .date-time-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Calendar Styling (Crystal Clear Contrast) */
+    .calendar-box {
+      background: rgba(18, 27, 18, 0.6);
+      border: 1px solid rgba(26, 111, 181, 0.2);
+      border-radius: 16px;
+      padding: 1.25rem;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .cal-title {
+      font-family: 'Plus Jakarta Sans', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--physiobalance-gold);
+      margin: 0;
+      text-transform: capitalize;
+    }
+
+    .cal-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--physiobalance-border);
+      color: var(--physiobalance-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--physiobalance-gold);
+      color: var(--physiobalance-dark);
+      border-color: var(--physiobalance-gold);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+    }
+
+    .cal-day-label {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--physiobalance-gold);
+      padding: 0.4rem 0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      color: var(--physiobalance-text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cal-day:hover:not(.disabled):not(.selected) {
+      background: rgba(26, 111, 181, 0.2);
+      border-color: var(--physiobalance-gold);
+      transform: translateY(-2px);
+    }
+
+    .cal-day.today {
+      border: 1.5px solid var(--physiobalance-gold);
+    }
+
+    .cal-day.selected {
+      background: var(--physiobalance-gold) !important;
+      color: var(--physiobalance-dark) !important;
+      font-weight: 800;
+      border-color: var(--physiobalance-gold);
+      box-shadow: 0 4px 14px rgba(26, 111, 181, 0.45);
+      transform: scale(1.06);
+    }
+
+    .cal-day.disabled {
+      opacity: 0.2;
+      cursor: not-allowed;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    /* Time Slots Box */
+    .slots-box {
+      background: rgba(18, 27, 18, 0.6);
+      border: 1px solid rgba(26, 111, 181, 0.2);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slots-header {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--physiobalance-text);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+      gap: 0.65rem;
+      overflow-y: auto;
+      max-height: 280px;
+      padding-right: 0.25rem;
+    }
+
+    .slot-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      padding: 0.65rem 0.5rem;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--physiobalance-text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .slot-pill:hover:not(.disabled):not(.selected) {
+      background: rgba(26, 111, 181, 0.2);
+      border-color: var(--physiobalance-gold);
+      color: var(--physiobalance-gold-light);
+    }
+
+    .slot-pill.selected {
+      background: var(--physiobalance-gold) !important;
+      color: var(--physiobalance-dark) !important;
+      border-color: var(--physiobalance-gold);
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(26, 111, 181, 0.4);
+    }
+
+    .slot-pill.disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      text-decoration: line-through;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    /* Option Vidéo Souvenir Card */
+    .video-luxury-card {
+      background: linear-gradient(135deg, rgba(26, 111, 181, 0.12) 0%, rgba(26, 38, 26, 0.7) 100%);
+      border: 1.5px solid var(--physiobalance-border-active);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.75rem 0;
+      transition: border-color 0.3s;
+    }
+
+    .video-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+    }
+
+    .video-info-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .video-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(26, 111, 181, 0.2);
+      color: var(--physiobalance-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Custom Toggle Switch */
+    .switch-toggle {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    /* Auto-filled User Badge */
+    .prefill-user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(26, 111, 181, 0.12);
+      border: 1px solid var(--physiobalance-border);
+      color: var(--physiobalance-gold);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Booking Target Option Cards */
+    .booking-for-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .booking-for-option:hover {
+      border-color: rgba(26, 111, 181, 0.4);
+    }
+
+    .booking-for-option.selected {
+      border-color: var(--physiobalance-gold);
+      background: rgba(26, 111, 181, 0.1);
+      box-shadow: 0 4px 15px rgba(26, 111, 181, 0.15);
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 34px;
+      cursor: pointer;
+      transition: 0.3s;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .switch-slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .switch-toggle input:checked + .switch-slider {
+      background: var(--physiobalance-gold);
+      border-color: var(--physiobalance-gold);
+    }
+
+    .switch-toggle input:checked + .switch-slider::before {
+      transform: translateX(24px);
+      background: var(--physiobalance-dark);
+    }
+
+    /* Consent Pills */
+    .consent-options-box {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px dashed rgba(26, 111, 181, 0.3);
+      display: none;
+    }
+
+    .consent-options-box.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .consent-pill-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      background: rgba(18, 27, 18, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      margin-bottom: 0.65rem;
+      transition: all 0.2s;
+    }
+
+    .consent-pill-label:hover {
+      border-color: var(--physiobalance-gold);
+    }
+
+    .consent-pill-label input[type="radio"]:checked + .consent-content {
+      color: var(--physiobalance-gold);
+    }
+
+    /* Form Fields */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group-v2 {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group-v2 label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--physiobalance-text);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-input-v2 {
+      width: 100%;
+      background: rgba(18, 27, 18, 0.85);
+      border: 1px solid rgba(194, 164, 144, 0.3);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--physiobalance-text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input-v2:focus {
+      border-color: var(--physiobalance-gold);
+      box-shadow: 0 0 0 3px rgba(26, 111, 181, 0.2);
+    }
+
+    /* Payment Methods */
+    .payment-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin: 1.5rem 0;
+    }
+
+    .payment-option-card {
+      background: rgba(18, 27, 18, 0.7);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .payment-option-card:hover {
+      border-color: rgba(26, 111, 181, 0.5);
+    }
+
+    .payment-option-card.selected {
+      border-color: var(--physiobalance-gold);
+      background: rgba(26, 111, 181, 0.1);
+      box-shadow: 0 4px 18px rgba(26, 111, 181, 0.15);
+    }
+
+    .payment-choice-card {
+      background: rgba(18, 27, 18, 0.7);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .payment-choice-card:hover {
+      border-color: rgba(26, 111, 181, 0.5);
+    }
+
+    .payment-choice-card.selected {
+      border-color: var(--physiobalance-gold);
+      background: rgba(26, 111, 181, 0.1);
+      box-shadow: 0 4px 18px rgba(26, 111, 181, 0.15);
+    }
+
+    /* Sticky Summary Column */
+    .sticky-summary {
+      position: sticky;
+      top: 100px;
+      background: var(--physiobalance-glass-card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--physiobalance-border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .summary-title {
+      font-family: 'Plus Jakarta Sans', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--physiobalance-gold);
+      margin: 0 0 1.25rem 0;
+      border-bottom: 1px solid rgba(26, 111, 181, 0.2);
+      padding-bottom: 0.75rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      font-size: 0.88rem;
+    }
+
+    .summary-line span {
+      color: var(--physiobalance-muted);
+    }
+
+    .summary-line strong {
+      color: var(--physiobalance-text);
+      font-weight: 600;
+    }
+
+    .summary-total-box {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(26, 111, 181, 0.25);
+    }
+
+    .summary-total-amount {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--physiobalance-gold);
+      text-align: right;
+      line-height: 1;
+    }
+
+    .summary-total-usd {
+      font-size: 0.85rem;
+      color: var(--physiobalance-muted);
+      text-align: right;
+      margin-top: 0.25rem;
+    }
+
+    /* Buttons */
+    .btn-resv-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--physiobalance-gold) 0%, #B89327 100%);
+      color: var(--physiobalance-dark);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(26, 111, 181, 0.3);
+      margin-top: 1.25rem;
+    }
+
+    .btn-resv-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(26, 111, 181, 0.45);
+      background: linear-gradient(135deg, #e5c158 0%, var(--physiobalance-gold) 100%);
+    }
+
+    .btn-resv-secondary {
+      background: transparent;
+      color: var(--physiobalance-text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-resv-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Step Navigation Buttons */
+    .step-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+
+    /* Success Modal Luxury */
+    .resv-success-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 10, 0.85);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .resv-success-overlay.active {
+      display: flex;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .resv-success-card {
+      background: var(--physiobalance-glass-card);
+      border: 1.5px solid var(--physiobalance-gold);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body data-page="reservation-v2">
+  <div class="resv-bg-glow" aria-hidden="true"></div>
+
+  <!-- Modern Luxury Navbar -->
+      <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+  <!-- Main Reservation Content -->
+  <main class="resv-main-container">
+    <div class="resv-banner">
+      <div class="resv-badge">
+        <i data-lucide="calendar-check" style="width:14px;height:14px;"></i> Réservation en Ligne
+      </div>
+      <h1 class="resv-title">Votre Moment de <span>Détente</span></h1>
+      <p class="resv-subtitle">Sélectionnez votre date, heure et options de bien-être chez Physio Balance à Delmas 65.</p>
+    </div>
+
+    <!-- Stepper Navigation (3 Simple Steps) -->
+    <div class="resv-stepper">
+      <div class="stepper-item active" id="stepper-tab-1" onclick="goToStep(1)">
+        <div class="stepper-circle" id="circle-1">1</div>
+        <span class="stepper-text">Date &amp; Heure</span>
+      </div>
+      <div class="stepper-line"></div>
+      <div class="stepper-item" id="stepper-tab-2" onclick="goToStep(2)">
+        <div class="stepper-circle" id="circle-2">2</div>
+        <span class="stepper-text">Coordonnées &amp; Vidéo</span>
+      </div>
+      <div class="stepper-line"></div>
+      <div class="stepper-item" id="stepper-tab-3" onclick="goToStep(3)">
+        <div class="stepper-circle" id="circle-3">3</div>
+        <span class="stepper-text">Paiement &amp; Confirmation</span>
+      </div>
+    </div>
+
+    <form id="reservation-form" onsubmit="event.preventDefault();">
+      <input type="hidden" id="service-select" name="service" required>
+      <input type="hidden" id="selected-date" name="date" required>
+      <input type="hidden" id="selected-time" name="time" required>
+
+      <div class="resv-grid">
+        <!-- Left: Step Panels -->
+        <div class="resv-steps-wrapper">
+
+          <!-- ══════ ÉTAPE 1 : DATE & HEURE (TOUT-EN-UN) ══════ -->
+          <div class="resv-card step-panel" id="step-panel-1" style="display: block;">
+            <!-- Service Banner -->
+            <div class="selected-service-banner" id="selected-service-banner">
+              <div class="selected-service-info">
+                <div class="selected-service-icon">
+                  <i data-lucide="sparkles"></i>
+                </div>
+                <div>
+                  <h3 class="selected-service-title" id="banner-service-name">Physiothérapie &amp; Thérapie Manuelle Signature</h3>
+                  <p class="selected-service-meta" id="banner-service-duration">Durée : 60 min · Détente complète</p>
+                </div>
+              </div>
+              <div>
+                <div class="selected-service-price" id="banner-service-price">8 500 HTG</div>
+                <a href="./services.html" style="font-size:0.75rem; color:var(--physiobalance-gold); text-decoration:underline;">Changer de soin</a>
+              </div>
+            </div>
+
+            <!-- Date & Time Split View -->
+            <div class="date-time-layout">
+              <!-- Calendar View -->
+              <div class="calendar-box">
+                <div class="cal-header">
+                  <button type="button" class="cal-nav-btn" id="prev-month" onclick="changeMonth(-1)">
+                    <i data-lucide="chevron-left"></i>
+                  </button>
+                  <h3 class="cal-title" id="current-month">Novembre 2026</h3>
+                  <button type="button" class="cal-nav-btn" id="next-month" onclick="changeMonth(1)">
+                    <i data-lucide="chevron-right"></i>
+                  </button>
+                </div>
+                <div class="cal-grid" id="calendar-grid">
+                  <!-- Generated by JS -->
+                </div>
+              </div>
+
+              <!-- Time Slots View -->
+              <div class="slots-box">
+                <div class="slots-header">
+                  <i data-lucide="clock" style="width:16px;height:16px;color:var(--physiobalance-gold);"></i>
+                  <span id="selected-date-header">Choisissez une date</span>
+                </div>
+                <div class="slots-grid" id="time-slots-container">
+                  <div style="grid-column:1/-1;text-align:center;padding:2rem 0;color:var(--physiobalance-muted);font-size:0.85rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+                    <i data-lucide="calendar" style="width:16px;height:16px;color:var(--physiobalance-gold);"></i>
+                    <span>Cliquez sur un jour du calendrier pour afficher les créneaux disponibles.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-actions-row">
+              <div></div>
+              <button type="button" class="btn-resv-primary" id="btn-next-step-1" onclick="validateAndGo(2)" style="width:auto;min-width:220px;">
+                Continuer <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ══════ ÉTAPE 2 : COORDONNÉES & OPTION VIDÉO ══════ -->
+          <div class="resv-card step-panel" id="step-panel-2" style="display: none;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+              <h2 style="font-family:'Plus Jakarta Sans',serif; font-size:1.65rem; color:var(--physiobalance-gold); margin:0;">Vos Coordonnées</h2>
+              <!-- Auto-prefill Status Badge -->
+              <div id="user-prefill-badge" class="prefill-user-badge" style="display: none;">
+                <i data-lucide="check-circle" style="width:14px;height:14px;color:#4ade80;"></i>
+                <span>Compte connecté : <strong id="prefill-user-name" style="color:#F6FAFD;">---</strong> (Infos pré-remplies)</span>
+              </div>
+            </div>
+            <p style="color:var(--physiobalance-muted); font-size:0.88rem; margin:0 0 1.5rem 0;">Ces informations permettront de vous envoyer votre confirmation officielle et reçu sur WhatsApp.</p>
+
+            <!-- Booking for Self vs Proche / Cadeau -->
+            <div style="margin-bottom: 1.75rem; background: rgba(18, 27, 18, 0.65); border: 1.5px solid var(--physiobalance-border); border-radius: 16px; padding: 1.25rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 700; color: var(--physiobalance-gold); margin-bottom: 0.85rem;">
+                <i data-lucide="gift" style="width:16px;height:16px;color:var(--physiobalance-gold);"></i>
+                <span>Pour qui réservez-vous ce moment de bien-être ?</span>
+              </label>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+                <label class="booking-for-option selected" id="opt-for-self" onclick="selectBookingFor('self')">
+                  <input type="radio" name="booking_target" value="self" checked style="accent-color: var(--physiobalance-gold);">
+                  <div>
+                    <strong style="color: var(--physiobalance-text); font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem;">
+                      <i data-lucide="user" style="width:16px;height:16px;color:var(--physiobalance-gold);"></i> Pour moi-même
+                    </strong>
+                    <span style="font-size: 0.78rem; color: var(--physiobalance-muted);">Le soin est pour mon propre rendez-vous</span>
+                  </div>
+                </label>
+
+                <label class="booking-for-option" id="opt-for-other" onclick="selectBookingFor('other')">
+                  <input type="radio" name="booking_target" value="other" style="accent-color: var(--physiobalance-gold);">
+                  <div>
+                    <strong style="color: var(--physiobalance-text); font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem;">
+                      <i data-lucide="gift" style="width:16px;height:16px;color:var(--physiobalance-gold);"></i> Pour un(e) proche
+                    </strong>
+                    <span style="font-size: 0.78rem; color: var(--physiobalance-muted);">Offrir ce soin à un(e) invité(e) / cadeau</span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Box for Beneficiary info (appears when 'other' is selected) -->
+              <div id="beneficiary-details-box" style="display: none; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px dashed rgba(26, 111, 181, 0.3);">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: #4ade80; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem;">
+                  <i data-lucide="gift" style="width: 16px; height: 16px;"></i> Informations de la personne qui recevra le soin :
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group-v2">
+                    <label for="beneficiary-name">Nom &amp; Prénom de la personne *</label>
+                    <input type="text" id="beneficiary-name" class="form-input-v2" placeholder="Ex: Marie-Claire Voltaire" oninput="updateSummary()">
+                  </div>
+                  <div class="form-group-v2">
+                    <label for="beneficiary-phone">Numéro WhatsApp de l'invité(e) (Optionnel)</label>
+                    <input type="tel" id="beneficiary-phone" class="form-input-v2" placeholder="Ex: +509 3844-1234" oninput="updateSummary()">
+                  </div>
+                </div>
+
+                <div class="form-group-v2">
+                  <label for="beneficiary-message">Message d'accompagnement / Dédicace personnalisée</label>
+                  <textarea id="beneficiary-message" class="form-input-v2" rows="3" placeholder="Ex: Joyeux Anniversaire ! Profite bien de cette pause bien-être bien méritée..."></textarea>
+                </div>
+                <div class="form-group-v2" style="margin-bottom: 0;">
+                  <label for="beneficiary-send-time">Date &amp; Heure souhaitée pour envoyer le message cadeau (Optionnel)</label>
+                  <input type="text" id="beneficiary-send-time" class="form-input-v2" placeholder="Ex: Le 25 Novembre à 08:00 (Matin de sa fête)">
+                </div>
+              </div>
+            </div>
+
+            <!-- Client Info Fields -->
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--physiobalance-gold); margin-bottom: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">
+              Coordonnées de réservation :
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group-v2">
+                <label for="first-name">Prénom *</label>
+                <input type="text" id="first-name" class="form-input-v2" placeholder="Ex: Marie" required>
+              </div>
+              <div class="form-group-v2">
+                <label for="last-name">Nom *</label>
+                <input type="text" id="last-name" class="form-input-v2" placeholder="Ex: Voltaire" required>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group-v2">
+                <label for="phone">Numéro WhatsApp *</label>
+                <input type="tel" id="phone" class="form-input-v2" placeholder="Ex: +509 3844-1234" required>
+              </div>
+              <div class="form-group-v2">
+                <label for="email">Adresse Email *</label>
+                <input type="email" id="email" class="form-input-v2" placeholder="votre@email.com" required>
+              </div>
+            </div>
+
+            <div class="form-group-v2">
+              <label for="notes">Notes spéciales pour le spa (Allergies, équilibre musculo-squelettique sensible, préférences, etc.)</label>
+              <textarea id="notes" class="form-input-v2" rows="2" placeholder="Précisez tout besoin particulier pour votre séance..."></textarea>
+            </div>
+
+            <!-- Option Vidéo Souvenir Professionnelle (+500 HTG Public / +1 000 HTG Privé) -->
+            <div class="video-luxury-card">
+              <div class="video-switch-row" onclick="toggleVideoOption()">
+                <div class="video-info-group">
+                  <div class="video-icon-badge">
+                    <i data-lucide="video"></i>
+                  </div>
+                  <div>
+                    <strong style="color:var(--physiobalance-text);font-size:1.02rem;display:flex;align-items:center;gap:0.4rem;">
+                      Option Vidéo Souvenir Professionnelle
+                      <span id="video-price-tag-badge" style="font-size:0.75rem;padding:0.15rem 0.55rem;border-radius:999px;background:rgba(26,111,181,0.2);color:var(--physiobalance-gold);font-weight:700;">+1 000 HTG</span>
+                    </strong>
+                    <span style="font-size:0.82rem;color:var(--physiobalance-muted);display:block;margin-top:0.2rem;">Captation esthétique et montage 4K haute définition de votre séance</span>
+                  </div>
+                </div>
+                <label class="switch-toggle" onclick="event.stopPropagation();">
+                  <input type="checkbox" id="client-video-toggle" onchange="handleVideoToggle(this.checked)">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <!-- Consent Choices with Distinct Pricing -->
+              <div class="consent-options-box" id="video-consent-box">
+                <p style="font-size:0.82rem;font-weight:600;color:var(--physiobalance-gold);margin:0 0 0.65rem 0;">Choisissez votre modalité de diffusion :</p>
+                
+                <!-- Public: Standard Price -->
+                <label class="consent-pill-label" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:0.75rem 1rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;margin-bottom:0.5rem;transition:all 0.2s;">
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <input type="radio" name="client_video_consent" value="public" checked onchange="handleConsentChange('public')" style="accent-color:var(--physiobalance-gold);width:16px;height:16px;">
+                    <div>
+                      <strong style="font-size:0.86rem;color:#F6FAFD;display:flex;align-items:center;gap:0.35rem;">
+                        <i data-lucide="share-2" style="width:14px;height:14px;color:#4ade80;"></i> Autorisé Réseaux Sociaux (Public)
+                      </strong>
+                      <span style="font-size:0.78rem;color:var(--physiobalance-muted);display:block;margin-top:0.15rem;">Physio Balance peut publier un extrait esthétique sur nos réseaux (Instagram, TikTok).</span>
+                    </div>
+                  </div>
+                  <strong style="color:#4ade80;font-size:0.92rem;white-space:nowrap;margin-left:0.5rem;" id="video-public-price-label">+1 000 HTG</strong>
+                </label>
+
+                <!-- Private: Increased Price -->
+                <label class="consent-pill-label" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:0.75rem 1rem;background:rgba(26,111,181,0.06);border:1px solid rgba(26,111,181,0.25);border-radius:10px;transition:all 0.2s;">
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <input type="radio" name="client_video_consent" value="private" onchange="handleConsentChange('private')" style="accent-color:var(--physiobalance-gold);width:16px;height:16px;">
+                    <div>
+                      <strong style="font-size:0.86rem;color:#F6FAFD;display:flex;align-items:center;gap:0.35rem;">
+                        <i data-lucide="lock" style="width:14px;height:14px;color:var(--physiobalance-gold);"></i> Usage Privé Uniquement (Confidentiel)
+                      </strong>
+                      <span style="font-size:0.78rem;color:var(--physiobalance-muted);display:block;margin-top:0.15rem;">Vidéo privée envoyée uniquement sur votre WhatsApp. Aucune diffusion sur les réseaux.</span>
+                    </div>
+                  </div>
+                  <strong style="color:var(--physiobalance-gold);font-size:0.92rem;white-space:nowrap;margin-left:0.5rem;" id="video-private-price-label">+2 000 HTG</strong>
+                </label>
+              </div>
+            </div>
+
+            <!-- Code Promo -->
+            <div style="background:rgba(18,27,18,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:1rem;margin-bottom:1.5rem;display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+              <div style="flex:1;min-width:200px;">
+                <input type="text" id="promo-code-input" class="form-input-v2" placeholder="Code Promo (ex: BIENVENUE)" style="text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">
+              </div>
+              <button type="button" class="btn-resv-secondary" id="btn-apply-promo" onclick="applyPromoCode()" style="white-space:nowrap;">
+                Appliquer
+              </button>
+            </div>
+            <div id="promo-message" style="display:none;font-size:0.82rem;margin-top:-1rem;margin-bottom:1.25rem;"></div>
+
+            <div class="step-actions-row">
+              <button type="button" class="btn-resv-secondary" onclick="goToStep(1)">
+                <i data-lucide="arrow-left"></i> Retour
+              </button>
+              <button type="button" class="btn-resv-primary" id="btn-next-step-2" onclick="validateAndGo(3)" style="width:auto;min-width:220px;">
+                Continuer vers Paiement <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- ══════ ÉTAPE 3 : PAIEMENT & VALIDATION ══════ -->
+          <div class="resv-card step-panel" id="step-panel-3" style="display: none;">
+            <h2 style="font-family:'Plus Jakarta Sans',serif; font-size:1.65rem; color:var(--physiobalance-gold); margin:0 0 0.5rem 0;">Paiement &amp; Confirmation</h2>
+            <p style="color:var(--physiobalance-muted); font-size:0.88rem; margin:0 0 1.5rem 0;">Choisissez votre modalité de règlement et confirmez votre rendez-vous.</p>
+
+            <!-- 1. Formule de paiement : 50% Acompte vs 100% Complet -->
+            <div style="margin-bottom:1.5rem;">
+              <label style="font-size:0.88rem;font-weight:600;color:var(--physiobalance-gold);display:flex;align-items:center;gap:0.4rem;margin-bottom:0.75rem;">
+                <i data-lucide="calculator" style="width:16px;height:16px;"></i> 1. Formule de règlement :
+              </label>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">
+                <!-- 50% Acompte -->
+                <div class="payment-choice-card selected" id="choice-deposit-card" onclick="selectPaymentChoice('deposit')">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
+                    <span style="font-weight:700;font-size:1rem;color:var(--physiobalance-text);display:flex;align-items:center;gap:0.4rem;">
+                      <i data-lucide="percent" style="width:16px;height:16px;color:var(--physiobalance-gold);"></i> Acompte de 50%
+                    </span>
+                    <span style="font-size:0.72rem;padding:0.2rem 0.55rem;border-radius:999px;background:rgba(26,111,181,0.18);border:1px solid rgba(26,111,181,0.4);color:var(--physiobalance-gold);font-weight:600;">Recommandé</span>
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--physiobalance-muted);line-height:1.4;margin-bottom:0.6rem;">
+                    Bloquez immédiatement votre créneau en réglant 50% aujourd'hui. Le solde sera payé sur place le jour du soin.
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.08);">
+                    <span style="font-size:0.78rem;color:var(--physiobalance-muted);">À payer maintenant :</span>
+                    <strong style="color:var(--physiobalance-gold);font-size:1.1rem;" id="choice-deposit-amount">4 250 HTG</strong>
+                  </div>
+                </div>
+
+                <!-- 100% Complet -->
+                <div class="payment-choice-card" id="choice-full-card" onclick="selectPaymentChoice('full')">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem;">
+                    <span style="font-weight:700;font-size:1rem;color:var(--physiobalance-text);display:flex;align-items:center;gap:0.4rem;">
+                      <i data-lucide="check-circle" style="width:16px;height:16px;color:var(--physiobalance-gold);"></i> Paiement Complet (100%)
+                    </span>
+                    <span style="font-size:0.72rem;padding:0.2rem 0.55rem;border-radius:999px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-weight:600;">Sérénité totale</span>
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--physiobalance-muted);line-height:1.4;margin-bottom:0.6rem;">
+                    Réglez la totalité dès maintenant et profitez de votre soin sans aucune formalité de paiement le jour du rendez-vous.
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:0.4rem;border-top:1px solid rgba(255,255,255,0.08);">
+                    <span style="font-size:0.78rem;color:var(--physiobalance-muted);">Total complet :</span>
+                    <strong style="color:var(--physiobalance-gold);font-size:1.1rem;" id="choice-full-amount">8 500 HTG</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Choix de la méthode de transfert -->
+            <div style="margin-bottom:1.5rem;">
+              <label style="font-size:0.88rem;font-weight:600;color:var(--physiobalance-gold);display:flex;align-items:center;gap:0.4rem;margin-bottom:0.75rem;">
+                <i data-lucide="credit-card" style="width:16px;height:16px;"></i> 2. Mode de paiement :
+              </label>
+
+              <div class="payment-cards-grid">
+                <!-- Option 1: MonCash -->
+                <div class="payment-option-card selected" id="pm-card-moncash" onclick="selectPaymentMethod('moncash', this)">
+                  <input type="radio" name="payment_method" value="moncash" checked style="accent-color:var(--physiobalance-gold);">
+                  <div class="pm-brand-badge" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#e11922,#b00d15);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(225,25,34,0.35);flex-shrink:0;">
+                    <span style="color:#ffffff;font-weight:900;font-size:1.15rem;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-0.03em;">MC</span>
+                  </div>
+                  <div style="flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                      <strong style="color:var(--physiobalance-text);font-size:1.02rem;" id="pm-moncash-title">MonCash Direct</strong>
+                      <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:6px;background:rgba(225,25,34,0.15);color:#ff6b6b;font-weight:600;border:1px solid rgba(225,25,34,0.3);">Digicel</span>
+                    </div>
+                    <span style="font-size:0.8rem;color:var(--physiobalance-muted);display:block;margin-top:0.2rem;" id="pm-moncash-sub">Compte officiel : <strong style="color:var(--physiobalance-gold);" id="pm-moncash-num-display">+509 4747-7221</strong> (Physio Balance BEAUTY)</span>
+                  </div>
+                </div>
+
+                <!-- Option 2: NatCash -->
+                <div class="payment-option-card" id="pm-card-natcash" onclick="selectPaymentMethod('natcash', this)">
+                  <input type="radio" name="payment_method" value="natcash" style="accent-color:var(--physiobalance-gold);">
+                  <div class="pm-brand-badge" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0056b3,#ff7f00);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,86,179,0.35);flex-shrink:0;">
+                    <span style="color:#ffffff;font-weight:900;font-size:1.15rem;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-0.03em;">NC</span>
+                  </div>
+                  <div style="flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                      <strong style="color:var(--physiobalance-text);font-size:1.02rem;" id="pm-natcash-title">NatCash Direct</strong>
+                      <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:6px;background:rgba(0,86,179,0.18);color:#60a5fa;font-weight:600;border:1px solid rgba(0,86,179,0.35);">Natcom</span>
+                    </div>
+                    <span style="font-size:0.8rem;color:var(--physiobalance-muted);display:block;margin-top:0.2rem;" id="pm-natcash-sub">Compte officiel : <strong style="color:var(--physiobalance-gold);" id="pm-natcash-num-display">+509 4747-7221</strong> (Physio Balance BEAUTY)</span>
+                  </div>
+                </div>
+
+                <!-- Option 3: Virement Bancaire -->
+                <div class="payment-option-card" id="pm-card-bank" onclick="selectPaymentMethod('bank', this)">
+                  <input type="radio" name="payment_method" value="bank" style="accent-color:var(--physiobalance-gold);">
+                  <div class="pm-brand-badge" style="width:44px;height:44px;border-radius:12px;background:rgba(26,111,181,0.15);border:1.5px solid var(--physiobalance-gold);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(26,111,181,0.2);flex-shrink:0;">
+                    <i data-lucide="landmark" style="width:22px;height:22px;color:var(--physiobalance-gold);"></i>
+                  </div>
+                  <div style="flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                      <strong style="color:var(--physiobalance-text);font-size:1.02rem;">Virement Bancaire Officiel</strong>
+                      <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:6px;background:rgba(26,111,181,0.15);color:var(--physiobalance-gold);font-weight:600;border:1px solid rgba(26,111,181,0.3);">Banques Haïti</span>
+                    </div>
+                    <span style="font-size:0.8rem;color:var(--physiobalance-muted);display:block;margin-top:0.2rem;">Sogebank, Unibank, BNC (Compte Gourdes certifié Physio Balance)</span>
+                  </div>
+                </div>
+
+                <!-- Option 4: Au Spa -->
+                <div class="payment-option-card" id="pm-card-sur_place" onclick="selectPaymentMethod('sur_place', this)">
+                  <input type="radio" name="payment_method" value="sur_place" style="accent-color:var(--physiobalance-gold);">
+                  <div class="pm-brand-badge" style="width:44px;height:44px;border-radius:12px;background:rgba(74,222,128,0.15);border:1.5px solid #4ade80;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(74,222,128,0.2);flex-shrink:0;">
+                    <i data-lucide="store" style="width:22px;height:22px;color:#4ade80;"></i>
+                  </div>
+                  <div style="flex:1;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                      <strong style="color:var(--physiobalance-text);font-size:1.02rem;">Paiement au Spa (Sur place)</strong>
+                      <span style="font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:6px;background:rgba(74,222,128,0.15);color:#4ade80;font-weight:600;border:1px solid rgba(74,222,128,0.3);">Sans acompte</span>
+                    </div>
+                    <span style="font-size:0.8rem;color:var(--physiobalance-muted);display:block;margin-top:0.2rem;">Règlement complet le jour de votre rendez-vous (Sous réserve de créneau)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Boîtes d'Instructions & Coordonnées Bancaires / Mobiles -->
+
+            <!-- MonCash Box -->
+            <div id="moncash-details-box" style="margin-bottom:1.5rem;padding:1.25rem;background:rgba(26,111,181,0.06);border:1px solid rgba(26,111,181,0.3);border-radius:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+                <span style="font-weight:700;color:var(--physiobalance-gold);font-size:0.95rem;display:flex;align-items:center;gap:0.4rem;">
+                  <i data-lucide="smartphone" style="width:16px;height:16px;"></i> Coordonnées Officielles MonCash
+                </span>
+                <span style="font-size:0.75rem;padding:0.2rem 0.6rem;background:rgba(26,111,181,0.15);border-radius:6px;color:var(--physiobalance-gold);font-weight:600;">Physio Balance BEAUTY</span>
+              </div>
+              <div style="background:rgba(18,27,18,0.7);border-radius:10px;padding:0.85rem 1rem;margin-bottom:0.85rem;border:1px solid var(--physiobalance-border);display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;">
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Numéro MonCash officiel :</div>
+                  <div style="font-size:1.1rem;font-weight:700;color:#F6FAFD;display:flex;align-items:center;gap:0.5rem;margin-top:0.2rem;">
+                    <span>+509 4747-7221</span>
+                    <button type="button" onclick="copyToClipboard('47477221')" style="background:none;border:none;color:var(--physiobalance-gold);cursor:pointer;padding:2px;" title="Copier">
+                      <i data-lucide="copy" style="width:14px;height:14px;"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Nom du compte :</div>
+                  <div style="font-size:1rem;font-weight:700;color:var(--physiobalance-gold);margin-top:0.2rem;">Physio Balance BEAUTY</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Montant à transférer :</div>
+                  <div style="font-size:1.1rem;font-weight:700;color:#4ade80;margin-top:0.2rem;" id="moncash-target-amount">4 250 HTG</div>
+                </div>
+              </div>
+
+              <!-- Sender inputs for MonCash -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" style="font-size:0.8rem;">Votre Numéro MonCash :</label>
+                  <input type="tel" id="moncash-sender-phone" class="form-input" placeholder="Ex: 509 3123-4567" style="padding:0.55rem 0.75rem;font-size:0.88rem;">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" style="font-size:0.8rem;">N° Référence Transaction :</label>
+                  <input type="text" id="moncash-tx-ref" class="form-input" placeholder="Ex: TX-874219..." style="padding:0.55rem 0.75rem;font-size:0.88rem;">
+                </div>
+              </div>
+            </div>
+
+            <!-- NatCash Box -->
+            <div id="natcash-details-box" style="display:none;margin-bottom:1.5rem;padding:1.25rem;background:rgba(26,111,181,0.06);border:1px solid rgba(26,111,181,0.3);border-radius:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+                <span style="font-weight:700;color:var(--physiobalance-gold);font-size:0.95rem;display:flex;align-items:center;gap:0.4rem;">
+                  <i data-lucide="smartphone" style="width:16px;height:16px;"></i> Coordonnées Officielles NatCash
+                </span>
+                <span style="font-size:0.75rem;padding:0.2rem 0.6rem;background:rgba(26,111,181,0.15);border-radius:6px;color:var(--physiobalance-gold);font-weight:600;">Physio Balance BEAUTY</span>
+              </div>
+              <div style="background:rgba(18,27,18,0.7);border-radius:10px;padding:0.85rem 1rem;margin-bottom:0.85rem;border:1px solid var(--physiobalance-border);display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;">
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Numéro NatCash officiel :</div>
+                  <div style="font-size:1.1rem;font-weight:700;color:#F6FAFD;display:flex;align-items:center;gap:0.5rem;margin-top:0.2rem;">
+                    <span>+509 4747-7221</span>
+                    <button type="button" onclick="copyToClipboard('47477221')" style="background:none;border:none;color:var(--physiobalance-gold);cursor:pointer;padding:2px;" title="Copier">
+                      <i data-lucide="copy" style="width:14px;height:14px;"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Nom du compte :</div>
+                  <div style="font-size:1rem;font-weight:700;color:var(--physiobalance-gold);margin-top:0.2rem;">Physio Balance BEAUTY</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Montant à transférer :</div>
+                  <div style="font-size:1.1rem;font-weight:700;color:#4ade80;margin-top:0.2rem;" id="natcash-target-amount">4 250 HTG</div>
+                </div>
+              </div>
+
+              <!-- Sender inputs for NatCash -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" style="font-size:0.8rem;">Votre Numéro NatCash :</label>
+                  <input type="tel" id="natcash-sender-phone" class="form-input" placeholder="Ex: 509 4123-4567" style="padding:0.55rem 0.75rem;font-size:0.88rem;">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" style="font-size:0.8rem;">N° Référence Transaction :</label>
+                  <input type="text" id="natcash-tx-ref" class="form-input" placeholder="Ex: NC-749210..." style="padding:0.55rem 0.75rem;font-size:0.88rem;">
+                </div>
+              </div>
+            </div>
+
+            <!-- Virement Bancaire Box -->
+            <div id="bank-details-box" style="display:none;margin-bottom:1.5rem;padding:1.25rem;background:rgba(26,111,181,0.06);border:1px solid rgba(26,111,181,0.3);border-radius:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+                <span style="font-weight:700;color:var(--physiobalance-gold);font-size:0.95rem;display:flex;align-items:center;gap:0.4rem;">
+                  <i data-lucide="landmark" style="width:16px;height:16px;"></i> Coordonnées Bancaires Officielles (Virement)
+                </span>
+                <span style="font-size:0.75rem;padding:0.2rem 0.6rem;background:rgba(26,111,181,0.15);border-radius:6px;color:var(--physiobalance-gold);font-weight:600;">Physio Balance</span>
+              </div>
+
+              <!-- Bank selector -->
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" style="font-size:0.8rem;color:var(--physiobalance-muted);">Sélectionnez la banque bénéficiaire :</label>
+                <select id="bank-select" class="form-input" onchange="updateBankDetailsDisplay()" style="padding:0.6rem 0.75rem;font-size:0.88rem;">
+                  <option value="sogebank" selected>SOGEBANK — Compte Courant Gourdes</option>
+                  <option value="unibank">UNIBANK — Compte Courant Gourdes</option>
+                  <option value="bnc">BNC (Banque Nationale de Crédit) — Compte Gourdes</option>
+                </select>
+              </div>
+
+              <div style="background:rgba(18,27,18,0.7);border-radius:10px;padding:0.85rem 1rem;margin-bottom:0.85rem;border:1px solid var(--physiobalance-border);display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;">
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Numéro de Compte :</div>
+                  <div style="font-size:1.1rem;font-weight:700;color:#F6FAFD;display:flex;align-items:center;gap:0.5rem;margin-top:0.2rem;">
+                    <span id="bank-account-num">2616035221</span>
+                    <button type="button" onclick="copyToClipboard(document.getElementById('bank-account-num').textContent)" style="background:none;border:none;color:var(--physiobalance-gold);cursor:pointer;padding:2px;" title="Copier">
+                      <i data-lucide="copy" style="width:14px;height:14px;"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Titulaire certifié :</div>
+                  <div style="font-size:1rem;font-weight:700;color:var(--physiobalance-gold);margin-top:0.2rem;">Physio Balance</div>
+                </div>
+                <div>
+                  <div style="font-size:0.75rem;color:var(--physiobalance-muted);">Montant à virer :</div>
+                  <div style="font-size:1.1rem;font-weight:700;color:#4ade80;margin-top:0.2rem;" id="bank-target-amount">4 250 HTG</div>
+                </div>
+              </div>
+
+              <!-- Sender inputs for Bank -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" style="font-size:0.8rem;">Nom du titulaire émetteur :</label>
+                  <input type="text" id="bank-sender-name" class="form-input" placeholder="Ex: Jean Baptiste" style="padding:0.55rem 0.75rem;font-size:0.88rem;">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" style="font-size:0.8rem;">N° Bordereau / Transaction :</label>
+                  <input type="text" id="bank-tx-ref" class="form-input" placeholder="Ex: VIR-849102" style="padding:0.55rem 0.75rem;font-size:0.88rem;">
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Preuve de Paiement Obligatoire -->
+            <div id="upload-proof-box" style="margin-bottom:1.5rem;padding:1.35rem;background:rgba(18,27,18,0.7);border:1.5px dashed var(--physiobalance-gold);border-radius:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.45rem;">
+                <label style="font-size:0.92rem;font-weight:700;color:var(--physiobalance-gold);display:flex;align-items:center;gap:0.4rem;margin:0;">
+                  <i data-lucide="receipt" style="width:18px;height:18px;"></i> Preuve de paiement obligatoire *
+                </label>
+                <span style="font-size:0.72rem;padding:0.2rem 0.55rem;border-radius:6px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#ef4444;font-weight:600;">Requis pour bloquer le créneau</span>
+              </div>
+              <p style="font-size:0.82rem;color:var(--physiobalance-muted);margin:0 0 1rem 0;line-height:1.4;">
+                Veuillez joindre la capture d'écran du SMS / reçu de transfert MonCash / NatCash ou la photo du bordereau bancaire. Sans preuve valide, votre réservation ne pourra pas être validée.
+              </p>
+
+              <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.75rem;">
+                <input type="file" id="payment-proof" accept="image/*,.pdf" onchange="handleProofPreview(this)" style="font-size:0.85rem;color:var(--physiobalance-text);width:100%;max-width:380px;">
+                <div id="proof-preview-container" style="display:none;margin-top:0.5rem;text-align:center;">
+                  <img id="proof-preview-img" src="" alt="Aperçu de la preuve" style="max-height:140px;border-radius:8px;border:1px solid var(--physiobalance-gold);box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+                  <div style="font-size:0.75rem;color:#4ade80;margin-top:0.3rem;" id="proof-file-name">Fichier sélectionné</div>
+                </div>
+              </div>
+              <div id="proof-error-msg" style="display:none;color:#ef4444;font-size:0.82rem;margin-top:0.6rem;text-align:center;font-weight:600;">
+                <i data-lucide="alert-circle" style="width:14px;height:14px;display:inline-block;vertical-align:middle;"></i> Veuillez joindre la preuve de votre paiement pour valider.
+              </div>
+            </div>
+
+            <!-- Conditions Checkbox -->
+            <label style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer;margin:1.75rem 0;font-size:0.85rem;color:var(--physiobalance-muted);">
+              <input type="checkbox" id="accept-conditions" required checked style="accent-color:var(--physiobalance-gold);width:18px;height:18px;margin-top:2px;">
+              <span>J'accepte les conditions de réservation du salon Physio Balance (Annulation gratuite jusqu'à 24h avant).</span>
+            </label>
+
+            <div class="step-actions-row">
+              <button type="button" class="btn-resv-secondary" onclick="goToStep(2)">
+                <i data-lucide="arrow-left"></i> Retour
+              </button>
+              <button type="button" class="btn-resv-primary" id="btn-submit" onclick="submitReservation()" style="width:auto;min-width:240px;">
+                <i data-lucide="send" style="width:18px;height:18px;"></i> Envoyer ma Demande de Rendez-vous
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Sticky Order Summary Card -->
+        <aside class="sticky-summary">
+          <h3 class="summary-title">Résumé du Rendez-vous</h3>
+
+          <div class="summary-line">
+            <span>Prestation</span>
+            <strong id="sum-service-name">Physiothérapie &amp; Thérapie Manuelle Signature</strong>
+          </div>
+
+          <div class="summary-line">
+            <span>Durée</span>
+            <strong id="sum-service-duration">60 min</strong>
+          </div>
+
+          <div class="summary-line">
+            <span>Date choisie</span>
+            <strong id="sum-date" style="color:var(--physiobalance-gold);">À sélectionner</strong>
+          </div>
+
+          <div class="summary-line">
+            <span>Heure choisie</span>
+            <strong id="sum-time" style="color:var(--physiobalance-gold);">À sélectionner</strong>
+          </div>
+
+          <div class="summary-line">
+            <span>Lieu</span>
+            <strong>Delmas 65, Rue Durandisse #10</strong>
+          </div>
+
+          <div class="summary-line" id="sum-beneficiary-row" style="display:none;color:#4ade80;">
+            <span>Bénéficiaire</span>
+            <strong id="sum-beneficiary-name" style="color:#4ade80;">Pour un(e) proche</strong>
+          </div>
+
+          <div class="summary-line" id="sum-video-row" style="display:none;color:#4ade80;">
+            <span id="sum-video-label">Option Vidéo Souvenir</span>
+            <strong id="sum-video-price" style="color:#4ade80;">+1 000 HTG</strong>
+          </div>
+
+          <div class="summary-line" id="sum-discount-row" style="display:none;color:#10b981;">
+            <span>Réduction Promo</span>
+            <strong id="sum-discount-amount" style="color:#10b981;">-0 HTG</strong>
+          </div>
+
+          <div class="summary-total-box">
+            <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--physiobalance-muted);margin-bottom:0.35rem;">
+              Total de votre soin
+            </div>
+            <div class="summary-total-amount" id="sum-total-htg">8 500 HTG</div>
+            <div class="summary-total-usd" id="sum-total-usd" style="display:none;"></div>
+          </div>
+
+          <div class="summary-line" id="sum-choice-row" style="border-top:1px dashed var(--physiobalance-border);padding-top:0.6rem;margin-top:0.6rem;">
+            <span>Formule choisie</span>
+            <strong id="sum-choice-label" style="color:var(--physiobalance-gold);">Acompte 50%</strong>
+          </div>
+
+          <div class="summary-line" id="sum-pay-now-row">
+            <span style="font-weight:600;color:var(--physiobalance-gold);">À payer aujourd'hui</span>
+            <strong id="sum-pay-now-htg" style="color:var(--physiobalance-gold);font-size:1.05rem;">4 250 HTG</strong>
+          </div>
+
+          <div class="summary-line" id="sum-balance-row">
+            <span>Solde au Spa (Jour J)</span>
+            <strong id="sum-balance-htg" style="color:var(--physiobalance-muted);">4 250 HTG</strong>
+          </div>
+
+          <div style="margin-top:1.5rem;padding:0.85rem;background:rgba(26,111,181,0.08);border-radius:10px;font-size:0.75rem;color:var(--physiobalance-muted);line-height:1.4;display:flex;align-items:center;gap:0.5rem;">
+            <i data-lucide="shield-check" style="width:16px;height:16px;color:var(--physiobalance-gold);flex-shrink:0;"></i>
+            <em>Votre demande sera enregistrée en attente de validation. Vous recevrez une confirmation officielle par WhatsApp et par email dès sa confirmation.</em>
+          </div>
+        </aside>
+      </div>
+    </form>
+  </main>
+
+  <!-- Success Confirmation Modal -->
+  <div class="resv-success-overlay" id="success-overlay">
+    <div class="resv-success-card">
+      <div style="width:72px;height:72px;background:rgba(26,111,181,0.15);border:2px solid var(--physiobalance-gold);color:var(--physiobalance-gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;">
+        <i data-lucide="clock" style="width:36px;height:36px;"></i>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.35rem 0.9rem;border-radius:999px;background:rgba(26,111,181,0.18);border:1px solid rgba(26,111,181,0.4);color:var(--physiobalance-gold);font-weight:600;font-size:0.78rem;margin-bottom:1rem;letter-spacing:0.04em;text-transform:uppercase;">
+        <i data-lucide="hourglass" style="width:14px;height:14px;"></i> En attente de confirmation
+      </div>
+      <h2 style="font-family:'Plus Jakarta Sans',serif;font-size:2rem;color:var(--physiobalance-gold);margin:0 0 0.5rem 0;">Demande Enregistrée !</h2>
+      <p style="color:var(--physiobalance-muted);font-size:0.92rem;line-height:1.55;margin:0 0 1.5rem 0;">
+        Merci de votre confiance. Votre demande de rendez-vous chez Physio Balance a bien été transmise. Elle est actuellement <strong style="color:#F6FAFD;">en attente de confirmation</strong> par notre équipe. Vous recevrez une validation automatique sur WhatsApp et par email dès acceptation.
+      </p>
+
+      <div style="background:rgba(18,27,18,0.7);border:1px solid var(--physiobalance-border);border-radius:14px;padding:1.25rem;text-align:left;margin-bottom:1.75rem;font-size:0.88rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+          <span style="color:var(--physiobalance-muted);">N° Demande :</span>
+          <strong id="suc-ref" style="color:var(--physiobalance-gold);">#---</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+          <span style="color:var(--physiobalance-muted);">Date &amp; Heure :</span>
+          <strong id="suc-datetime">---</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+          <span style="color:var(--physiobalance-muted);">Lieu :</span>
+          <strong>Delmas 65, Rue Durandisse #10</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:0.5rem;padding-top:0.5rem;border-top:1px dashed var(--physiobalance-border);">
+          <span style="color:var(--physiobalance-muted);">Statut du créneau :</span>
+          <span style="color:var(--physiobalance-gold);font-weight:600;font-size:0.82rem;">En attente de validation</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <a id="suc-whatsapp-btn" href="#" target="_blank" class="btn-resv-primary" style="text-decoration:none;background:#25D366;color:#fff;justify-content:center;">
+          <i data-lucide="message-circle"></i> Échanger avec Physio Balance sur WhatsApp
+        </a>
+        <a href="../index.html" class="btn-resv-secondary" style="text-decoration:none;justify-content:center;">
+          Retour à l'accueil
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ══════════════════════════════════════════════════════════════════════════
+    // Physio Balance RESERVATION LOGIC — MODERN & INTUITIVE SUITE
+    // ══════════════════════════════════════════════════════════════════════════
+
+    const SUPABASE_URL = 'https://rbwoiejztrkghfkpxquo.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJid29pZWp6dHJrZ2hma3B4cXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDI1OTcsImV4cCI6MjA5MTc3ODU5N30.4NnApWYerIEcS8IBixBdsVHSgTUDO4OTTi6fSxdxu_U';
+
+    let supabase = null;
+    if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    let currentStep = 1;
+    let selectedDate = null;
+    let selectedTime = null;
+    let bookingTarget = 'self'; // 'self' or 'other'
+    let activeService = {
+      id: '24b8f338-8509-42a2-ae7f-466f99e9c2de',
+      name: 'Physiothérapie &amp; Thérapie Manuelle Signature',
+      duration: '60 min',
+      price_htg: 8500,
+      price_usd: 85,
+      category: 'orthopedie'
+    };
+    let currentCalendarDate = new Date();
+    let appliedPromo = null;
+    let wantsVideo = false;
+    let videoConsent = 'public'; // 'public' or 'private'
+    let VIDEO_PRICE_PUBLIC = 1000;
+    let VIDEO_PRICE_PRIVATE = 2000;
+    let currentVideoPrice = 0;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) lucide.createIcons();
+      loadActiveService();
+      initCalendar();
+      await fetchDynamicSettingsAndPaymentMethods();
+      await prefillIfLoggedIn();
+      updateSummary();
+    });
+
+    // 1. Load active service from Cart or URL param
+    function loadActiveService() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramService = urlParams.get('service');
+
+        // Check local storage carts
+        const keys = ['physiobalance:serviceCart', 'physiobalance:cartServices'];
+        let cart = [];
+        for (const k of keys) {
+          const val = localStorage.getItem(k);
+          if (val) {
+            try { cart = JSON.parse(val); if (cart.length > 0) break; } catch(e){}
+          }
+        }
+
+        if (cart && cart.length > 0) {
+          activeService = cart[0];
+        } else if (paramService) {
+          activeService.name = paramService;
+        }
+      } catch (e) {
+        console.warn('Could not read cart, using default service:', e);
+      }
+
+      // Update Service Banner
+      document.getElementById('service-select').value = activeService.name;
+      document.getElementById('banner-service-name').textContent = activeService.name;
+      document.getElementById('banner-service-duration').textContent = `Durée : ${activeService.duration || '60 min'} · Détente complète`;
+      document.getElementById('banner-service-price').textContent = Number(activeService.price_htg).toLocaleString() + 'HTG';
+
+      document.getElementById('sum-service-name').textContent = activeService.name;
+      document.getElementById('sum-service-duration').textContent = activeService.duration || '60 min';
+    }
+
+    // 2. Prefill user profile if logged in (from localStorage & Supabase)
+    async function prefillIfLoggedIn() {
+      let displayName = '';
+      
+      // Step A: Check localStorage ('physiobalance:user_profile' or 'physiobalance_user')
+      try {
+        const rawLocalProfile = localStorage.getItem('physiobalance:user_profile') || localStorage.getItem('physiobalance_user_profile');
+        if (rawLocalProfile) {
+          const p = JSON.parse(rawLocalProfile);
+          if (p.firstName) document.getElementById('first-name').value = p.firstName;
+          if (p.lastName) document.getElementById('last-name').value = p.lastName;
+          if (!p.firstName && p.fullName) {
+            const parts = p.fullName.trim().split(/\s+/);
+            document.getElementById('first-name').value = parts[0] || '';
+            document.getElementById('last-name').value = parts.slice(1).join(' ') || '';
+          }
+          if (p.phone) document.getElementById('phone').value = p.phone;
+          if (p.email) document.getElementById('email').value = p.email;
+          displayName = p.fullName || `${p.firstName || ''} ${p.lastName || ''}`.trim() || p.email;
+        }
+      } catch (e) {
+        console.warn('Error reading local user profile:', e);
+      }
+
+      // Step B: Check active Supabase session & profiles table
+      if (supabase) {
+        try {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session && session.user) {
+            const u = session.user;
+            if (u.email && !document.getElementById('email').value) {
+              document.getElementById('email').value = u.email;
+            }
+
+            // Check metadata first
+            const metaName = u.user_metadata?.full_name || u.user_metadata?.name;
+            if (metaName && !document.getElementById('first-name').value) {
+              const parts = metaName.trim().split(/\s+/);
+              document.getElementById('first-name').value = parts[0] || '';
+              document.getElementById('last-name').value = parts.slice(1).join(' ') || '';
+              displayName = metaName;
+            }
+            if (u.user_metadata?.phone && !document.getElementById('phone').value) {
+              document.getElementById('phone').value = u.user_metadata.phone;
+            }
+
+            // Fetch live from profiles table
+            const { data: dbProfile } = await supabase
+              .from('physiobalance_profiles')
+              .select('full_name, phone, email')
+              .eq('id', u.id)
+              .maybeSingle();
+
+            if (dbProfile) {
+              if (dbProfile.full_name) {
+                const parts = dbProfile.full_name.trim().split(/\s+/);
+                document.getElementById('first-name').value = parts[0] || '';
+                document.getElementById('last-name').value = parts.slice(1).join(' ') || '';
+                displayName = dbProfile.full_name;
+              }
+              if (dbProfile.phone) {
+                document.getElementById('phone').value = dbProfile.phone;
+              }
+              if (dbProfile.email) {
+                document.getElementById('email').value = dbProfile.email;
+              }
+            }
+          }
+        } catch(e) {
+          console.warn('Error checking supabase session:', e);
+        }
+      }
+
+      // Display Connected Badge if user is recognized
+      if (displayName || document.getElementById('first-name').value) {
+        const badge = document.getElementById('user-prefill-badge');
+        const badgeName = document.getElementById('prefill-user-name');
+        if (badge && badgeName) {
+          badgeName.textContent = displayName || `${document.getElementById('first-name').value} ${document.getElementById('last-name').value}`.trim();
+          badge.style.display = 'inline-flex';
+        }
+      }
+    }
+
+    // Toggle Booking Target: Pour moi-même vs Pour un(e) proche
+    function selectBookingFor(target) {
+      bookingTarget = target;
+      const optSelf = document.getElementById('opt-for-self');
+      const optOther = document.getElementById('opt-for-other');
+      const beneficiaryBox = document.getElementById('beneficiary-details-box');
+
+      if (target === 'self') {
+        if (optSelf) optSelf.classList.add('selected');
+        if (optOther) optOther.classList.remove('selected');
+        if (optSelf) optSelf.querySelector('input').checked = true;
+        if (beneficiaryBox) beneficiaryBox.style.display = 'none';
+      } else {
+        if (optOther) optOther.classList.add('selected');
+        if (optSelf) optSelf.classList.remove('selected');
+        if (optOther) optOther.querySelector('input').checked = true;
+        if (beneficiaryBox) beneficiaryBox.style.display = 'block';
+      }
+      if (window.lucide) lucide.createIcons();
+      updateSummary();
+    }
+
+    // 3. High-Contrast Interactive Calendar
+    function initCalendar() {
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = currentCalendarDate.getFullYear();
+      const month = currentCalendarDate.getMonth();
+      const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+      
+      document.getElementById('current-month').textContent = `${monthNames[month]} ${year}`;
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      // Day labels
+      const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+      days.forEach(d => {
+        const lbl = document.createElement('div');
+        lbl.className = 'cal-day-label';
+        lbl.textContent = d;
+        grid.appendChild(lbl);
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      // Offset (0 = Monday in our grid)
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      for (let i = 0; i < offset; i++) {
+        const blank = document.createElement('div');
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(year, month, day);
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        cell.textContent = day;
+
+        if (d < today) {
+          cell.classList.add('disabled');
+        } else {
+          if (d.toDateString() === today.toDateString()) cell.classList.add('today');
+          if (selectedDate && d.toDateString() === selectedDate.toDateString()) cell.classList.add('selected');
+
+          cell.addEventListener('click', () => {
+            selectDate(d);
+          });
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeMonth(delta) {
+      currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function selectDate(date) {
+      selectedDate = date;
+      const iso = date.toISOString().split('T')[0];
+      document.getElementById('selected-date').value = iso;
+      
+      const options = { weekday: 'long', day: 'numeric', month: 'long' };
+      const formatted = date.toLocaleDateString('fr-FR', options);
+      document.getElementById('selected-date-header').textContent = formatted;
+      document.getElementById('sum-date').textContent = formatted;
+
+      renderCalendar();
+      loadTimeSlots(iso);
+      updateSummary();
+    }
+
+    // 4. Load Time Slots for selected date
+    async function loadTimeSlots(dateStr) {
+      const container = document.getElementById('time-slots-container');
+      container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:1.5rem 0;color:var(--physiobalance-gold);font-size:0.85rem;"><i data-lucide="loader-2" class="spin"></i> Vérification des créneaux...</div>';
+      if (window.lucide) lucide.createIcons();
+
+      const defaultSlots = ['08:30', '09:30', '11:00', '12:30', '14:00', '15:30', '17:00'];
+
+      if (!supabase) {
+        renderSlots(defaultSlots, []);
+        return;
+      }
+
+      try {
+        // Detect current service category
+        let svcCategory = (activeService?.category || '').toLowerCase().trim();
+        const sName = (activeService?.name || '').toLowerCase().trim();
+        if (!svcCategory || svcCategory === 'all') {
+          if (sName.includes('physiothérapie') || sName.includes('orthopedie')) svcCategory = 'orthopedie';
+          else if (sName.includes('wood') || sName.includes('minceur')) svcCategory = 'wood-therapy';
+          else if (sName.includes('facial') || sName.includes('visage')) svcCategory = 'facial';
+          else if (sName.includes('ongle') || sName.includes('mani') || sName.includes('pédi')) svcCategory = 'ongles';
+          else if (sName.includes('massage')) svcCategory = 'massage-relaxant';
+          else svcCategory = 'orthopedie';
+        }
+
+        const [bookingsRes, exceptionsRes] = await Promise.all([
+          supabase
+            .from('physiobalance_reservations')
+            .select('time, service, service_id, services, status')
+            .eq('date', dateStr)
+            .not('status', 'ilike', '%cancel%'),
+          supabase
+            .from('physiobalance_availability_exceptions')
+            .select('time_slot, is_blocked, max_capacity, service_type')
+            .eq('exception_date', dateStr)
+        ]);
+
+        const exceptions = exceptionsRes.data || [];
+        const bookings = bookingsRes.data || [];
+
+        // Check if entire day is blocked for this service or all
+        const dayBlocked = exceptions.some(e => 
+          !e.time_slot && e.is_blocked && (e.service_type === 'all' || !e.service_type || e.service_type === svcCategory)
+        );
+
+        if (dayBlocked) {
+          renderSlots(defaultSlots, defaultSlots); // All slots unavailable
+          return;
+        }
+
+        // Helper to check if a booking belongs to current category
+        function bookingBelongsToCategory(b, cat) {
+          if (Array.isArray(b.services) && b.services.some(s => s.category === cat)) return true;
+          const bName = (b.service || '').toLowerCase().trim();
+          if (cat === 'orthopedie' && (bName.includes('physiothérapie') || bName.includes('orthopedie'))) return true;
+          if (cat === 'massage-relaxant' && bName.includes('massage')) return true;
+          if (cat === 'wood-therapy' && (bName.includes('wood') || bName.includes('minceur'))) return true;
+          if (cat === 'facial' && (bName.includes('facial') || bName.includes('visage'))) return true;
+          if (cat === 'ongles' && (bName.includes('mani') || bName.includes('pédi') || bName.includes('ongle'))) return true;
+          return false;
+        }
+
+        // Filter bookings specifically for this category
+        const relevantBookings = bookings.filter(b => bookingBelongsToCategory(b, svcCategory));
+
+        const unavailable = [];
+
+        defaultSlots.forEach(time => {
+          const tPrefix = time.substring(0, 5);
+
+          // 1. Check if blocked by exception for this service or all
+          const isSlotBlocked = exceptions.some(e => {
+            const eTime = e.time_slot ? e.time_slot.substring(0, 5) : null;
+            if (eTime === tPrefix && e.is_blocked) {
+              return e.service_type === 'all' || !e.service_type || e.service_type === svcCategory;
+            }
+            return false;
+          });
+
+          if (isSlotBlocked) {
+            unavailable.push(time);
+            return;
+          }
+
+          // 2. Check capacity override from exception
+          const matchingExc = exceptions.find(e => {
+            const eTime = e.time_slot ? e.time_slot.substring(0, 5) : null;
+            return eTime === tPrefix && (e.service_type === svcCategory || e.service_type === 'all' || !e.service_type);
+          });
+
+          // Physiothérapie has 2 stations, Massage has 2 stations, others default to 1
+          const defaultCapacity = (svcCategory === 'orthopedie' || svcCategory === 'massage-relaxant') ? 2 : 1;
+          const capacity = (matchingExc && matchingExc.max_capacity != null) ? matchingExc.max_capacity : defaultCapacity;
+
+          // 3. Count bookings for this category at this time
+          const countForThisService = relevantBookings.filter(b => b.time && b.time.substring(0, 5) === tPrefix).length;
+
+          if (countForThisService >= capacity) {
+            unavailable.push(time);
+          }
+        });
+
+        renderSlots(defaultSlots, unavailable);
+      } catch (err) {
+        console.warn('Could not query slots live, using offline:', err);
+        renderSlots(defaultSlots, []);
+      }
+    }
+
+    function renderSlots(allSlots, unavailableSlots) {
+      const container = document.getElementById('time-slots-container');
+      container.innerHTML = '';
+
+      allSlots.forEach(time => {
+        const pill = document.createElement('div');
+        pill.className = 'slot-pill';
+        pill.textContent = time;
+
+        if (unavailableSlots.includes(time)) {
+          pill.classList.add('disabled');
+          pill.title = 'Déjà réservé';
+        } else {
+          if (selectedTime === time) pill.classList.add('selected');
+
+          pill.addEventListener('click', () => {
+            document.querySelectorAll('.slot-pill').forEach(p => p.classList.remove('selected'));
+            pill.classList.add('selected');
+            selectedTime = time;
+            document.getElementById('selected-time').value = time;
+            document.getElementById('sum-time').textContent = time;
+            updateSummary();
+          });
+        }
+        container.appendChild(pill);
+      });
+    }
+
+    // 5. Video Option Toggle
+    function toggleVideoOption() {
+      const cb = document.getElementById('client-video-toggle');
+      cb.checked = !cb.checked;
+      handleVideoToggle(cb.checked);
+    }
+
+    function handleVideoToggle(isChecked) {
+      wantsVideo = isChecked;
+      const consentBox = document.getElementById('video-consent-box');
+      if (consentBox) {
+        if (isChecked) consentBox.classList.add('active');
+        else consentBox.classList.remove('active');
+      }
+      updateSummary();
+    }
+
+    // 6. Navigation between Steps
+    function goToStep(step) {
+      currentStep = step;
+
+      // Update stepper tabs
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.getElementById(`stepper-tab-${i}`);
+        const circle = document.getElementById(`circle-${i}`);
+        const panel = document.getElementById(`step-panel-${i}`);
+
+        if (tab && circle && panel) {
+          if (i === step) {
+            tab.className = 'stepper-item active';
+            circle.textContent = i;
+            panel.style.display = 'block';
+          } else if (i < step) {
+            tab.className = 'stepper-item completed';
+            circle.innerHTML = '<i data-lucide="check" style="width:14px;height:14px;"></i>';
+            panel.style.display = 'none';
+          } else {
+            tab.className = 'stepper-item';
+            circle.textContent = i;
+            panel.style.display = 'none';
+          }
+        }
+      }
+
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+
+    function validateAndGo(targetStep) {
+      if (targetStep === 2) {
+        if (!selectedDate) {
+          alert('Veuillez sélectionner un jour sur le calendrier.');
+          return;
+        }
+        if (!selectedTime) {
+          alert('Veuillez sélectionner une heure disponible.');
+          return;
+        }
+        goToStep(2);
+      } else if (targetStep === 3) {
+        if (bookingTarget === 'other') {
+          const benName = document.getElementById('beneficiary-name')?.value.trim();
+          if (!benName) {
+            alert('Veuillez renseigner le nom complet de la personne bénéficiaire de ce soin cadeau.');
+            document.getElementById('beneficiary-name')?.focus();
+            return;
+          }
+        }
+
+        const fn = document.getElementById('first-name').value.trim();
+        const ln = document.getElementById('last-name').value.trim();
+        const ph = document.getElementById('phone').value.trim();
+        const em = document.getElementById('email').value.trim();
+
+        if (!fn || !ln || !ph || !em) {
+          alert('Veuillez remplir vos prénom, nom, téléphone WhatsApp et email.');
+          return;
+        }
+        goToStep(3);
+      }
+    }
+
+    
+    // Fetch live settings and payment methods from Supabase
+    async function fetchDynamicSettingsAndPaymentMethods() {
+      if (!supabase) return;
+      try {
+        // 1. Fetch Video Service Pricing from settings (cvisual_video_config / video_service)
+        const { data: setRows } = await supabase
+          .from('physiobalance_settings')
+          .select('key, value')
+          .in('key', ['cvisual_video_config', 'video_service']);
+
+        if (setRows && setRows.length) {
+          setRows.forEach(row => {
+            let val = row.value;
+            if (typeof val === 'string') {
+              try { val = JSON.parse(val); } catch(e){}
+            }
+            if (val) {
+              if (val.price_public_htg) VIDEO_PRICE_PUBLIC = Number(val.price_public_htg);
+              if (val.price_private_htg) VIDEO_PRICE_PRIVATE = Number(val.price_private_htg);
+            }
+          });
+
+          const tagBadge = document.getElementById('video-price-tag-badge');
+          if (tagBadge) tagBadge.textContent = `+${VIDEO_PRICE_PUBLIC.toLocaleString()} HTG`;
+          const pubEl = document.getElementById('video-public-price-label');
+          if (pubEl) pubEl.textContent = `+${VIDEO_PRICE_PUBLIC.toLocaleString()} HTG`;
+          const privEl = document.getElementById('video-private-price-label');
+          if (privEl) privEl.textContent = `+${VIDEO_PRICE_PRIVATE.toLocaleString()} HTG`;
+          
+          if (typeof updateSummary === 'function') updateSummary();
+        }
+
+        // 2. Fetch Payment Methods from payment_methods table
+        const { data: pmRows } = await supabase
+          .from('physiobalance_payment_methods')
+          .select('*')
+          .order('sort_order');
+
+        if (pmRows && pmRows.length) {
+          pmRows.forEach(pm => {
+            const slug = (pm.slug || '').toLowerCase();
+            if (slug === 'moncash') {
+              if (pm.account_number) {
+                const el = document.getElementById('pm-moncash-num-display');
+                if (el) el.textContent = pm.account_number;
+                const copySpan = document.querySelector('#moncash-details-box span:nth-child(1)');
+                // update target box num
+                const boxNum = document.querySelector('#moncash-details-box div div span');
+                if (boxNum) boxNum.textContent = pm.account_number;
+              }
+              if (pm.account_name) {
+                const nameEl = document.querySelector('#moncash-details-box div:nth-child(2) div:nth-child(2)');
+                if (nameEl) nameEl.textContent = pm.account_name;
+              }
+              if (pm.is_active === false) {
+                document.getElementById('pm-card-moncash')?.style.setProperty('display', 'none');
+              }
+            } else if (slug === 'natcash') {
+              if (pm.account_number) {
+                const el = document.getElementById('pm-natcash-num-display');
+                if (el) el.textContent = pm.account_number;
+                const boxNum = document.querySelector('#natcash-details-box div div span');
+                if (boxNum) boxNum.textContent = pm.account_number;
+              }
+              if (pm.account_name) {
+                const nameEl = document.querySelector('#natcash-details-box div:nth-child(2) div:nth-child(2)');
+                if (nameEl) nameEl.textContent = pm.account_name;
+              }
+              if (pm.is_active === false) {
+                document.getElementById('pm-card-natcash')?.style.setProperty('display', 'none');
+              }
+            } else if (slug.includes('sogebank') || slug === 'sogebank') {
+              if (pm.account_number) BANK_ACCOUNTS.sogebank.num = pm.account_number;
+              if (pm.account_name) BANK_ACCOUNTS.sogebank.name = pm.account_name;
+            } else if (slug.includes('unibank') || slug === 'unibank') {
+              if (pm.account_number) BANK_ACCOUNTS.unibank.num = pm.account_number;
+              if (pm.account_name) BANK_ACCOUNTS.unibank.name = pm.account_name;
+            } else if (slug.includes('bnc') || slug === 'bnc') {
+              if (pm.account_number) BANK_ACCOUNTS.bnc.num = pm.account_number;
+              if (pm.account_name) BANK_ACCOUNTS.bnc.name = pm.account_name;
+            }
+          });
+          updateBankDetailsDisplay();
+        }
+      } catch (err) {
+        console.warn('Could not fetch dynamic settings/payment methods:', err);
+      }
+      updateSummary();
+    }
+
+    // 7. Payment Selection & Deposit Logic
+    let paymentChoice = 'deposit'; // 'deposit' (50%) or 'full' (100%)
+
+    const BANK_ACCOUNTS = {
+      sogebank: { num: '2616035221', name: 'Physio Balance' },
+      unibank: { num: '109-2415-8821', name: 'Physio Balance' },
+      bnc: { num: '010-0234-9912', name: 'Physio Balance' }
+    };
+
+    function selectPaymentChoice(choice) {
+      paymentChoice = choice;
+      const depositCard = document.getElementById('choice-deposit-card');
+      const fullCard = document.getElementById('choice-full-card');
+
+      if (choice === 'deposit') {
+        depositCard?.classList.add('selected');
+        fullCard?.classList.remove('selected');
+      } else {
+        fullCard?.classList.add('selected');
+        depositCard?.classList.remove('selected');
+      }
+      updateSummary();
+    }
+
+    function selectPaymentMethod(method, cardElement) {
+      document.querySelectorAll('.payment-option-card').forEach(c => c.classList.remove('selected'));
+      cardElement.classList.add('selected');
+      cardElement.querySelector('input').checked = true;
+
+      // Show/Hide dynamic detail boxes
+      const moncashBox = document.getElementById('moncash-details-box');
+      const natcashBox = document.getElementById('natcash-details-box');
+      const bankBox = document.getElementById('bank-details-box');
+      const uploadBox = document.getElementById('upload-proof-box');
+
+      if (moncashBox) moncashBox.style.display = (method === 'moncash') ? 'block' : 'none';
+      if (natcashBox) natcashBox.style.display = (method === 'natcash') ? 'block' : 'none';
+      if (bankBox) bankBox.style.display = (method === 'bank') ? 'block' : 'none';
+
+      // Proof is strictly mandatory for MonCash, NatCash, and Bank
+      if (uploadBox) {
+        uploadBox.style.display = (method === 'sur_place') ? 'none' : 'block';
+      }
+
+      // Hide error msg when switching
+      const errorMsg = document.getElementById('proof-error-msg');
+      if (errorMsg) errorMsg.style.display = 'none';
+      if (uploadBox) {
+        uploadBox.style.borderColor = 'var(--physiobalance-gold)';
+        uploadBox.style.boxShadow = 'none';
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateBankDetailsDisplay() {
+      const sel = document.getElementById('bank-select')?.value || 'sogebank';
+      const info = BANK_ACCOUNTS[sel] || BANK_ACCOUNTS.sogebank;
+      const numEl = document.getElementById('bank-account-num');
+      if (numEl) numEl.textContent = info.num;
+    }
+
+    function copyToClipboard(text) {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copié dans le presse-papier : ' + text);
+      }).catch(() => {
+        prompt('Copiez le texte :', text);
+      });
+    }
+
+    function handleProofPreview(input) {
+      const file = input.files?.[0];
+      const previewContainer = document.getElementById('proof-preview-container');
+      const previewImg = document.getElementById('proof-preview-img');
+      const fileNameEl = document.getElementById('proof-file-name');
+      const errorMsg = document.getElementById('proof-error-msg');
+      const uploadBox = document.getElementById('upload-proof-box');
+
+      if (errorMsg) errorMsg.style.display = 'none';
+      if (uploadBox) {
+        uploadBox.style.borderColor = 'var(--physiobalance-gold)';
+        uploadBox.style.boxShadow = 'none';
+      }
+
+      if (file) {
+        if (previewContainer) previewContainer.style.display = 'block';
+        if (fileNameEl) fileNameEl.textContent = file.name;
+        if (file.type.startsWith('image/') && previewImg) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            previewImg.src = e.target.result;
+            previewImg.style.display = 'inline-block';
+          };
+          reader.readAsDataURL(file);
+        } else if (previewImg) {
+          previewImg.style.display = 'none';
+        }
+      } else {
+        if (previewContainer) previewContainer.style.display = 'none';
+      }
+    }
+
+    // 8. Promo Code
+    async function applyPromoCode() {
+      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+      const msg = document.getElementById('promo-message');
+      if (!code) return;
+
+      if (!supabase) {
+        appliedPromo = { code, discount_type: 'percentage', discount_value: 10 };
+        showPromoMsg(true, `Code ${code} appliqué : -10%`);
+        updateSummary();
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('physiobalance_promo_codes')
+          .select('*')
+          .eq('code', code)
+          .eq('is_active', true)
+          .maybeSingle();
+
+        if (error || !data) {
+          showPromoMsg(false, 'Code promo invalide ou expiré.');
+          appliedPromo = null;
+        } else {
+          appliedPromo = data;
+          showPromoMsg(true, `Code ${code} appliqué avec succès !`);
+        }
+      } catch (err) {
+        showPromoMsg(false, 'Erreur lors de la vérification.');
+      }
+      updateSummary();
+    }
+
+    function showPromoMsg(isSuccess, text) {
+      const msg = document.getElementById('promo-message');
+      msg.style.display = 'block';
+      msg.style.color = isSuccess ? '#4ade80' : '#ef4444';
+      msg.textContent = text;
+    }
+
+    // 9. Live Summary Calculation with 50% Deposit & Balance
+    function updateSummary() {
+      const basePrice = Number(activeService.price_htg) || 8500;
+      const videoExtra = wantsVideo ? (videoConsent === 'private' ? VIDEO_PRICE_PRIVATE : VIDEO_PRICE_PUBLIC) : 0;
+      let extraPrice = videoExtra;
+      let discount = 0;
+
+      if (appliedPromo) {
+        if (appliedPromo.discount_type === 'percentage') {
+          discount = Math.round(basePrice * (Number(appliedPromo.discount_value) / 100));
+        } else {
+          discount = Math.min(basePrice, Number(appliedPromo.discount_value) || 0);
+        }
+      }
+
+      // Règle stricte Physio Balance : Le rabais s'applique uniquement au soin, la vidéo reste à 100%
+      const finalHTG = Math.max(0, basePrice - discount) + extraPrice;
+      const finalUSD = (finalHTG / 130).toFixed(2);
+
+      const depositHTG = paymentChoice === 'deposit' ? Math.round(finalHTG / 2) : finalHTG;
+      const balanceHTG = finalHTG - depositHTG;
+
+      // Update Choice cards dynamic amounts
+      const choiceDepositEl = document.getElementById('choice-deposit-amount');
+      if (choiceDepositEl) choiceDepositEl.textContent = Math.round(finalHTG / 2).toLocaleString() + 'HTG';
+
+      const choiceFullEl = document.getElementById('choice-full-amount');
+      if (choiceFullEl) choiceFullEl.textContent = finalHTG.toLocaleString() + 'HTG';
+
+      // Update instructions target amounts
+      const moncashTargetEl = document.getElementById('moncash-target-amount');
+      if (moncashTargetEl) moncashTargetEl.textContent = depositHTG.toLocaleString() + 'HTG';
+
+      const natcashTargetEl = document.getElementById('natcash-target-amount');
+      if (natcashTargetEl) natcashTargetEl.textContent = depositHTG.toLocaleString() + 'HTG';
+
+      const bankTargetEl = document.getElementById('bank-target-amount');
+      if (bankTargetEl) bankTargetEl.textContent = depositHTG.toLocaleString() + 'HTG';
+
+      // Update right sticky summary
+      document.getElementById('sum-total-htg').textContent = finalHTG.toLocaleString() + 'HTG';
+      const usdEl = document.getElementById('sum-total-usd'); if (usdEl) { usdEl.style.display = 'none'; usdEl.textContent = ''; }
+
+      const sumChoiceLabel = document.getElementById('sum-choice-label');
+      if (sumChoiceLabel) sumChoiceLabel.textContent = paymentChoice === 'deposit' ? 'Acompte 50%' : 'Paiement Complet 100%';
+
+      const sumPayNow = document.getElementById('sum-pay-now-htg');
+      if (sumPayNow) sumPayNow.textContent = depositHTG.toLocaleString() + 'HTG';
+
+      const sumBalance = document.getElementById('sum-balance-htg');
+      if (sumBalance) {
+        sumBalance.textContent = balanceHTG > 0 ? (balanceHTG.toLocaleString() + 'HTG') : '0 HTG (Réglé)';
+        sumBalance.style.color = balanceHTG > 0 ? 'var(--physiobalance-muted)' : '#4ade80';
+      }
+
+      // Update Beneficiary line in summary if gift booking
+      const beneficiaryRow = document.getElementById('sum-beneficiary-row');
+      const beneficiaryNameEl = document.getElementById('sum-beneficiary-name');
+      if (beneficiaryRow && beneficiaryNameEl) {
+        if (bookingTarget === 'other') {
+          beneficiaryRow.style.display = 'flex';
+          const benName = document.getElementById('beneficiary-name')?.value.trim();
+          beneficiaryNameEl.textContent = benName ? `${benName} (Cadeau)` : 'Pour un(e) proche (Cadeau)';
+        } else {
+          beneficiaryRow.style.display = 'none';
+        }
+      }
+
+      const videoRow = document.getElementById('sum-video-row');
+      if (videoRow) {
+        videoRow.style.display = wantsVideo ? 'flex' : 'none';
+        const sumVideoPriceEl = document.getElementById('sum-video-price');
+        if (sumVideoPriceEl) sumVideoPriceEl.textContent = `+${videoExtra.toLocaleString()} HTG`;
+      }
+
+      const discountRow = document.getElementById('sum-discount-row');
+      if (discountRow) {
+        discountRow.style.display = discount > 0 ? 'flex' : 'none';
+        document.getElementById('sum-discount-amount').textContent = `-${discount.toLocaleString()} HTG`;
+      }
+    }
+
+    // 10. Form Submission with Mandatory Proof Check
+    async function submitReservation() {
+      const submitBtn = document.getElementById('btn-submit');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Enregistrement...';
+      if (window.lucide) lucide.createIcons();
+
+      const fn = document.getElementById('first-name').value.trim();
+      const ln = document.getElementById('last-name').value.trim();
+      const ph = document.getElementById('phone').value.trim();
+      const em = document.getElementById('email').value.trim();
+      const rawNotes = document.getElementById('notes').value.trim();
+      const pm = document.querySelector('input[name="payment_method"]:checked')?.value || 'moncash';
+      const proofFile = document.getElementById('payment-proof')?.files[0];
+
+      // STRICT VALIDATION : Proof of payment is mandatory for MonCash, NatCash, and Bank
+      if ((pm === 'moncash' || pm === 'natcash' || pm === 'bank') && !proofFile) {
+        const errorBox = document.getElementById('proof-error-msg');
+        if (errorBox) {
+          errorBox.style.display = 'block';
+        }
+        const uploadBox = document.getElementById('upload-proof-box');
+        if (uploadBox) {
+          uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          uploadBox.style.borderColor = '#ef4444';
+          uploadBox.style.boxShadow = '0 0 18px rgba(239, 68, 68, 0.35)';
+        }
+        alert("La preuve de paiement (capture d'écran MonCash, NatCash ou bordereau bancaire) est obligatoire pour valider votre réservation.");
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="send" style="width:18px;height:18px;"></i> Envoyer ma Demande de Rendez-vous';
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      // Format beneficiary / gift info into notes
+      let fullNotes = rawNotes;
+      let beneficiaryName = '';
+      let beneficiaryPhone = '';
+      let beneficiaryMsg = '';
+
+      if (bookingTarget === 'other') {
+        beneficiaryName = document.getElementById('beneficiary-name')?.value.trim() || '';
+        beneficiaryPhone = document.getElementById('beneficiary-phone')?.value.trim() || '';
+        beneficiaryMsg = document.getElementById('beneficiary-message')?.value.trim() || '';
+
+        const beneficiarySendTime = document.getElementById('beneficiary-send-time')?.value.trim() || '';
+        const giftDetails = [
+          '[RÉSERVATION POUR UN(E) PROCHE / CADEAU]',
+          `• Nom du bénéficiaire : ${beneficiaryName}`,
+          `• Téléphone WhatsApp bénéficiaire : ${beneficiaryPhone || 'Non spécifié'}`,
+          `• Message / Dédicace : ${beneficiaryMsg || 'Aucun'}`
+        ];
+        if (beneficiarySendTime) {
+          giftDetails.push(`• Date d'envoi souhaitée : ${beneficiarySendTime}`);
+        }
+        if (rawNotes) {
+          giftDetails.push(`• Notes client : ${rawNotes}`);
+        }
+        fullNotes = giftDetails.join('\n');
+      }
+
+      const reservationNumber = 'DL' + Date.now().toString().slice(-8);
+
+      try {
+        let proofUrl = null;
+        if (proofFile && supabase) {
+          const fileExt = proofFile.name.split('.').pop();
+          const fileName = `${Date.now()}-${reservationNumber}.${fileExt}`;
+          const { data: uploadData, error: uploadErr } = await supabase.storage
+            .from('physiobalance-payment-proofs')
+            .upload(fileName, proofFile);
+
+          if (!uploadErr) {
+            const { data: publicUrl } = supabase.storage.from('physiobalance-payment-proofs').getPublicUrl(fileName);
+            proofUrl = publicUrl?.publicUrl || null;
+          }
+        }
+
+        const videoConsentChoice = document.querySelector('input[name="client_video_consent"]:checked')?.value || videoConsent || 'public';
+        const basePrice = Number(activeService.price_htg) || 8500;
+        const extraPrice = wantsVideo ? (videoConsentChoice === 'private' ? VIDEO_PRICE_PRIVATE : VIDEO_PRICE_PUBLIC) : 0;
+        let discount = 0;
+        if (appliedPromo) {
+          discount = appliedPromo.discount_type === 'percentage'
+            ? Math.round(basePrice * (Number(appliedPromo.discount_value) / 100))
+            : Math.min(basePrice, Number(appliedPromo.discount_value) || 0);
+        }
+        // Règle stricte Physio Balance : Rabais sur le soin uniquement, la vidéo CVISUAL reste intacte à 100%
+        const totalAmount = Math.max(0, basePrice - discount) + extraPrice;
+        const depositAmt = paymentChoice === 'deposit' ? Math.round(totalAmount / 2) : totalAmount;
+        const balanceAmt = totalAmount - depositAmt;
+
+        // Payment sender reference info
+        let paymentRef = '';
+        let senderAccountInfo = '';
+        if (pm === 'moncash') {
+          const mPhone = document.getElementById('moncash-sender-phone')?.value.trim() || '';
+          const mRef = document.getElementById('moncash-tx-ref')?.value.trim() || '';
+          paymentRef = mRef || mPhone || '';
+          senderAccountInfo = `MonCash: ${mPhone} (Réf: ${mRef})`;
+        } else if (pm === 'natcash') {
+          const nPhone = document.getElementById('natcash-sender-phone')?.value.trim() || '';
+          const nRef = document.getElementById('natcash-tx-ref')?.value.trim() || '';
+          paymentRef = nRef || nPhone || '';
+          senderAccountInfo = `NatCash: ${nPhone} (Réf: ${nRef})`;
+        } else if (pm === 'bank') {
+          const bSel = document.getElementById('bank-select')?.value || 'sogebank';
+          const bName = document.getElementById('bank-sender-name')?.value.trim() || '';
+          const bRef = document.getElementById('bank-tx-ref')?.value.trim() || '';
+          paymentRef = bRef || bName || '';
+          senderAccountInfo = `Banque: ${bSel.toUpperCase()} | Titulaire: ${bName} (Réf: ${bRef})`;
+        }
+
+        // Check logged in user ID if available
+        let currentUserId = null;
+        if (supabase) {
+          try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.user?.id) currentUserId = session.user.id;
+          } catch(e){}
+        }
+
+        const finalNotesWithPayment = [
+          fullNotes || '',
+          senderAccountInfo ? `[Informations de Paiement : ${senderAccountInfo}]` : ''
+        ].filter(Boolean).join('\n');
+
+        const payload = {
+          reservation_number: reservationNumber,
+          user_id: currentUserId,
+          user_name: `${fn} ${ln}`,
+          user_email: em,
+          phone: ph,
+          service: activeService.name,
+          location: 'Spa',
+          date: document.getElementById('selected-date').value,
+          time: document.getElementById('selected-time').value,
+          notes: finalNotesWithPayment || null,
+          status: 'PENDING',
+          payment_status: pm === 'sur_place' ? 'pending' : 'awaiting_confirmation',
+          payment_choice: paymentChoice,
+          deposit_amount: depositAmt,
+          balance_amount_due: balanceAmt,
+          payment_method: pm,
+          payment_reference: paymentRef || null,
+          payment_proof_url: proofUrl,
+          total_amount_htg: totalAmount,
+          total_amount: totalAmount,
+          wants_video: wantsVideo,
+          video_requested: wantsVideo,
+          video_consent: videoConsentChoice,
+          video_price: wantsVideo ? (videoConsentChoice === 'private' ? VIDEO_PRICE_PRIVATE : VIDEO_PRICE_PUBLIC) : 0,
+          video_status: wantsVideo ? 'pending' : null,
+          promo_code: appliedPromo ? appliedPromo.code : null,
+          discount_amount: discount
+        };
+
+        if (supabase) {
+          const { error: insertErr } = await supabase
+            .from('physiobalance_reservations')
+            .insert([payload]);
+
+          if (insertErr) throw insertErr;
+
+          // Enregistrer l'utilisation du code promo et synchroniser les commissions
+          if (appliedPromo) {
+            try {
+              const commPct = Number(appliedPromo.commission_pct || 0);
+              // Règle stricte Physio Balance : La commission est calculée uniquement sur le soin (hors vidéo)
+              const serviceRevenue = Math.max(0, basePrice - discount);
+              const commAmt = appliedPromo.owner_type === 'influencer' && commPct > 0
+                ? (serviceRevenue * commPct) / 100
+                : 0;
+
+              await supabase.from('physiobalance_promo_code_uses').insert([{
+                promo_code_id: appliedPromo.id,
+                code: appliedPromo.code,
+                client_email: (currentUser?.email || em).toLowerCase(),
+                discount_amount: discount,
+                commission_amount: commAmt,
+                revenue_amount: serviceRevenue,
+                video_price: extraPrice,
+                commission_paid: false,
+                created_at: new Date().toISOString()
+              }]);
+
+              await supabase.from('physiobalance_promo_codes').update({
+                uses_count: (Number(appliedPromo.uses_count) || 0) + 1,
+                updated_at: new Date().toISOString()
+              }).eq('id', appliedPromo.id);
+            } catch (promoRecordErr) {
+              console.warn('Erreur enregistrement utilisation code promo:', promoRecordErr);
+            }
+          }
+
+          // ALERTE AUTOMATIQUE WHATSAPP CVISUAL LORSQU'UN CLIENT DEMANDE UNE VIDÉO
+          if (wantsVideo) {
+            try {
+              let cvisualPhone = '+509 4747-7221';
+              let autoAlertsEnabled = true;
+
+              try {
+                if (supabase) {
+                  const { data: cfgRow } = await supabase
+                    .from('physiobalance_settings')
+                    .select('value')
+                    .eq('key', 'cvisual_video_config')
+                    .maybeSingle();
+
+                  if (cfgRow && cfgRow.value) {
+                    const parsed = typeof cfgRow.value === 'string' ? JSON.parse(cfgRow.value) : cfgRow.value;
+                    if (parsed.manager_phone) cvisualPhone = parsed.manager_phone;
+                    if (parsed.auto_alerts_enabled !== undefined) autoAlertsEnabled = Boolean(parsed.auto_alerts_enabled);
+                  }
+                }
+              } catch (cfgErr) {
+                console.warn('Erreur lecture config CVISUAL vidéo:', cfgErr);
+              }
+
+              if (autoAlertsEnabled) {
+                const cleanPhone = String(cvisualPhone).replace(/\D/g, '');
+                const targetPhone = cleanPhone.length === 8 ? ('509' + cleanPhone) : cleanPhone;
+
+                const isPublicConsent = videoConsentChoice === 'public';
+                const consentLabel = isPublicConsent
+                  ? 'RÉSEAUX PUBLICS AUTORISÉS (Instagram & TikTok)'
+                  : 'USAGE PRIVÉ EXCLUSIF (Diffusion strictement interdite)';
+
+                const videoPriceFormatted = (payload.video_price || (isPublicConsent ? VIDEO_PRICE_PUBLIC : VIDEO_PRICE_PRIVATE)).toLocaleString() + 'HTG';
+
+                const alertMsg = 
+` *NOUVELLE RÉSERVATION VIDÉO CVISUAL / Physio Balance*
+━━━━━━━━━━━━━━━━━━━━
+ *Client :* ${clientName}
+ *Téléphone :* ${clientPhone}
+ *Date & Heure :* ${payload.date} à ${payload.time}
+ *Soin / Prestation :* ${activeService.name}
+ *Droit à l'Image :* ${consentLabel}
+ *Tarif Vidéo :* ${videoPriceFormatted}
+ *N° Demande :* #${reservationNumber}
+━━━━━━━━━━━━━━━━━━━━
+ *Action PDG CVISUAL :* Connectez-vous sur physiobalance.ht/admin/contenu-video.html pour assigner un cadreur et piloter le tournage.`;
+
+                fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/messages/send', {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': 'Bearer cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
+                    'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({
+                    to: targetPhone,
+                    message: alertMsg,
+                    kind: 'video_booking_alert',
+                    mode: 'async',
+                    account_index: 3
+                  })
+                }).catch(waErr => console.warn('Alerte vidéo WhatsApp warning:', waErr));
+              }
+            } catch (alertErr) {
+              console.warn('Erreur alerte vidéo CVISUAL:', alertErr);
+            }
+          }
+        }
+
+        // Show Success Overlay
+        document.getElementById('suc-ref').textContent = '#' + reservationNumber;
+        document.getElementById('suc-datetime').textContent = `${payload.date} à ${payload.time}`;
+
+        // Construct customized WhatsApp message for pending reservation
+        let waMsgText = '';
+        const paySummaryText = paymentChoice === 'deposit'
+          ? `Acompte 50% versé (${depositAmt.toLocaleString()} HTG) - Solde dû au Spa: ${balanceAmt.toLocaleString()} HTG`
+          : `Paiement Complet (${totalAmount.toLocaleString()} HTG)`;
+
+        if (bookingTarget === 'other' && beneficiaryName) {
+          waMsgText = `Bonjour Physio Balance ! Je viens d'effectuer une réservation cadeau pour ${beneficiaryName} (Soin : ${activeService.name}) pour le ${payload.date} à ${payload.time}. N° Demande : #${reservationNumber}. Mode : ${pm.toUpperCase()} (${paySummaryText}). Preuve transmise.`;
+        } else {
+          waMsgText = `Bonjour Physio Balance ! Je viens de réserver mon soin : ${activeService.name} pour le ${payload.date} à ${payload.time}. N° Demande : #${reservationNumber}. Mode : ${pm.toUpperCase()} (${paySummaryText}). Preuve transmise.`;
+        }
+        if (wantsVideo) {
+          waMsgText += ` (Option Vidéo Souvenir Professionnelle : ${videoConsentChoice === 'public' ? 'Autorisé Réseaux' : 'Usage Privé'})`;
+        }
+
+        const waMsg = encodeURIComponent(waMsgText);
+        document.getElementById('suc-whatsapp-btn').href = `https://wa.me/50947477221?text=${waMsg}`;
+
+        document.getElementById('success-overlay').classList.add('active');
+
+            // Clear Cart
+        localStorage.removeItem('physiobalance:serviceCart');
+        localStorage.removeItem('physiobalance:cartServices');
+
+      } catch (err) {
+        console.error('Reservation error:', err);
+        alert('Erreur lors de la réservation : ' + (err.message || 'Veuillez vérifier vos informations.'));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="send" style="width:18px;height:18px;"></i> Envoyer ma Demande de Rendez-vous';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+  </script>
+</body>
+</html>

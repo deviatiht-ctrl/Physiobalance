@@ -1,0 +1,3545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Gateway & Templates — Physio Balance Admin</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  
+  <!-- jsPDF for direct client-side receipt generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+
+  <style>
+    /* WhatsApp Gateway Specific Luxury Glass Styles */
+    .wa-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .wa-hud-card {
+      background: var(--admin-card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--admin-radius-card);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: var(--admin-shadow-card);
+    }
+
+    .wa-hud-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--admin-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wa-hud-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #F6FAFD;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .wa-hud-sub {
+      font-size: 0.8rem;
+      color: var(--admin-accent);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .lane-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .lane-fast {
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #4ade80;
+    }
+
+    .lane-slow {
+      background: rgba(26, 111, 181, 0.15);
+      border: 1px solid rgba(26, 111, 181, 0.35);
+      color: #1A6FB5;
+    }
+
+    .wa-tabs-nav {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--admin-border);
+      padding-bottom: 0.75rem;
+    }
+
+    .wa-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--admin-text-muted);
+      padding: 0.65rem 1.25rem;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .wa-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .wa-tab-btn.active {
+      background: rgba(26, 111, 181, 0.15);
+      border-color: rgba(26, 111, 181, 0.3);
+      color: var(--admin-accent);
+      font-weight: 600;
+    }
+
+    /* Template Cards Grid */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .wa-card {
+      background: var(--admin-card-bg);
+      border: 1px solid var(--admin-border);
+      border-radius: var(--admin-radius-card);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .wa-card:hover {
+      border-color: var(--admin-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .wa-card.active {
+      border-color: var(--admin-accent);
+      box-shadow: 0 0 0 2px rgba(26, 111, 181, 0.25);
+    }
+
+    .wa-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .wa-card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #F6FAFD;
+      margin-bottom: 0.25rem;
+    }
+
+    .wa-card-key {
+      font-size: 0.72rem;
+      font-family: monospace;
+      color: var(--admin-text-muted);
+    }
+
+    .wa-card-preview {
+      font-size: 0.85rem;
+      color: rgba(250, 248, 245, 0.75);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .wa-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--admin-border);
+      padding-top: 0.75rem;
+    }
+
+    /* WhatsApp Simulator Phone */
+    .phone-mockup-wrapper {
+      max-width: 360px;
+      margin: 0 auto;
+      background: #0b141a;
+      border-radius: 36px;
+      border: 8px solid #232d36;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.7), inset 0 0 0 2px rgba(255,255,255,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 580px;
+    }
+
+    .phone-top-bar {
+      background: #202c33;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .phone-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1.5px solid var(--admin-accent);
+    }
+
+    .phone-avatar img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .phone-contact-info {
+      flex: 1;
+    }
+
+    .phone-contact-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #e9edef;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .phone-contact-status {
+      font-size: 0.72rem;
+      color: #8696a0;
+    }
+
+    .phone-chat-body {
+      flex: 1;
+      padding: 1rem 0.85rem;
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 16px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .wa-bubble-received {
+      background: #202c33;
+      color: #e9edef;
+      padding: 0.75rem 1rem;
+      border-radius: 0 16px 16px 16px;
+      max-width: 90%;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      position: relative;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .wa-bubble-received .wa-bold {
+      font-weight: 700;
+      color: #1A6FB5;
+    }
+
+    .wa-bubble-received .wa-italic {
+      font-style: italic;
+      color: #aebac1;
+    }
+
+    .wa-pdf-attachment {
+      background: #111b21;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.65rem;
+    }
+
+    .wa-pdf-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .wa-pdf-details {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .wa-pdf-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e9edef;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-pdf-size {
+      font-size: 0.68rem;
+      color: #8696a0;
+    }
+
+    .wa-bubble-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      font-size: 0.68rem;
+      color: #8696a0;
+      margin-top: 0.4rem;
+    }
+
+    .chip-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: var(--admin-accent);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+        .chip-btn:hover {
+      background: rgba(26, 111, 181, 0.15);
+      border-color: var(--admin-accent);
+      transform: translateY(-1px);
+    }
+
+    /* Responsive WhatsApp Layout */
+    @media (max-width: 1024px) {
+      .wa-grid-2col,
+      div[style*="grid-template-columns: 1.15fr 0.85fr"],
+      div[style*="grid-template-columns: 1fr 1.15fr"],
+      div[style*="grid-template-columns:1.15fr 0.85fr"] {
+        grid-template-columns: 1fr !important;
+        gap: 1.25rem !important;
+      }
+      .phone-mockup-wrapper {
+        max-width: 100% !important;
+        margin: 0 auto !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .wa-status-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+      }
+      .template-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .phone-mockup {
+        height: 500px !important;
+        border-width: 4px !important;
+        border-radius: 24px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="sidebar-logo">
+        <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">Physio Balance<span>Administration</span></div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a href="reservations.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Réservations
+        </a>
+        <a href="pos.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Caisse / POS
+        </a>
+        <a href="contenu-video.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Contenu Vidéo
+          <span style="margin-left:auto; background:rgba(26,111,181,0.25); color:#1A6FB5; font-size:0.65rem; padding:0.12rem 0.45rem; border-radius:9999px; font-weight:700; border:1px solid rgba(26,111,181,0.4);">CVISUAL</span>
+        </a>
+        <a href="employees.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          Employés &amp; Présence
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Communication</div>
+        <a href="whatsapp.html" class="nav-item active">
+          <!-- WhatsApp Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          WhatsApp Gateway
+        </a>
+        <a href="emails.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          Templates Email
+        </a>
+        <a href="messages.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          Messages
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Utilisateurs &amp; Fidélité</div>
+        <a href="clients.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Clients
+        </a>
+        <a href="loyalty-cards.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          Cartes Fidélité
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Système</div>
+        <a href="settings.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Paramètres
+        </a>
+        <a href="../index.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          Voir le site
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="user-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name">Admin Physio Balance</div>
+          <div class="sidebar-user-role">Command Center</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1 class="page-title">CVISUAL WhatsApp Gateway</h1>
+          <p class="admin-header-subtitle">Automatisation des messages clients, reçus PDF certifiés et protection Anti-Ban Meta Dual-Lane</p>
+        </div>
+      </div>
+      <div class="header-right" style="display:flex; align-items:center; gap:0.6rem;">
+        <button class="btn btn-sm" id="btn-toggle-ai-header" onclick="toggleGlobalAiStatus()" style="display:inline-flex; align-items:center; gap:0.45rem; font-weight:700; transition:all 0.2s; padding:0.4rem 0.85rem; border-radius:999px; border:1px solid;" title="Cliquer pour activer ou désactiver les réponses automatiques du Concierge IA">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+          <span id="btn-toggle-ai-header-text">Chargement IA...</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btn-refresh-status" title="Rafraîchir statut Gateway" style="display:inline-flex; align-items:center; gap:0.4rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+          Actualiser
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <!-- 1. Real-time Gateway Status HUD -->
+      <div class="wa-status-grid">
+        <div class="wa-hud-card">
+          <div class="wa-hud-title">
+            <span>État de Connexion</span>
+            <span id="gateway-pill" class="badge" style="background:rgba(74,222,128,0.2);color:#4ade80;"> EN LIGNE</span>
+          </div>
+          <div class="wa-hud-value" id="gateway-status-text">Opérationnel</div>
+          <div class="wa-hud-sub">
+            <span>SIM Prêtes : <strong id="sim-ready-count">2</strong> / <span id="sim-total-count">2</span></span>
+          </div>
+        </div>
+
+        <div class="wa-hud-card">
+          <div class="wa-hud-title">
+            <span>Plan &amp; Quotas Meta</span>
+            <span class="badge" style="background:rgba(26,111,181,0.2);color:#1A6FB5;">ENTERPRISE</span>
+          </div>
+          <div class="wa-hud-value" id="quota-remaining">5 000</div>
+          <div class="wa-hud-sub">
+            <span>Messages restants aujourd'hui</span>
+          </div>
+        </div>
+
+        <div class="wa-hud-card">
+          <div class="wa-hud-title">
+            <span>Voie Prioritaire</span>
+            <span class="lane-badge lane-fast"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;vertical-align:middle;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>FAST LANE</span>
+          </div>
+          <div class="wa-hud-value">~2.5s - 6.5s</div>
+          <div class="wa-hud-sub">
+            <span>Reçus PDF &amp; Confirmations (Illimité)</span>
+          </div>
+        </div>
+
+        <div class="wa-hud-card">
+          <div class="wa-hud-title">
+            <span>Anti-Ban Meta</span>
+            <span class="lane-badge lane-slow"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;vertical-align:middle;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>SLOW LANE</span>
+          </div>
+          <div class="wa-hud-value">10 - 16 min</div>
+          <div class="wa-hud-sub">
+            <span>Rappels &amp; Relances (Max 25/j/SIM)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Statut IA & Interrupteur Direct -->
+      <div id="ai-status-global-banner" style="margin-bottom:1.5rem; padding:0.9rem 1.25rem; border-radius:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; transition:all 0.3s;">
+        <!-- Filled dynamically by updateAiUiState() -->
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="wa-tabs-nav">
+        <button class="wa-tab-btn active" data-tab="scan" style="font-weight:600; color:var(--admin-accent);">
+          <i data-lucide="qr-code"></i> Connexion WhatsApp Physio Balance (Scan QR)
+        </button>
+        <button class="wa-tab-btn" data-tab="templates">
+          <i data-lucide="file-text"></i> Modèles Automatiques (Templates)
+        </button>
+        <button class="wa-tab-btn" data-tab="console">
+          <i data-lucide="terminal"></i> Console de Test &amp; Envoi Direct
+        </button>
+        <button class="wa-tab-btn" data-tab="receipts">
+          <i data-lucide="receipt"></i> Générateur de Reçus PDF
+        </button>
+        <button class="wa-tab-btn" data-tab="concierge-ai" style="font-weight:600; color:#4ade80;">
+          <i data-lucide="bot"></i> Concierge IA Gemini (WhatsApp)
+        </button>
+      </div>
+
+      <!-- TAB 1: TEMPLATES LIST & EDITOR -->
+            <!-- TAB 0: SCAN & CONNECT Physio Balance WHATSAPP -->
+      <section id="tab-scan" style="display:block; margin-bottom: 2.5rem;">
+        <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.5rem; align-items: start;">
+          
+          <!-- Left: Live QR Code Card -->
+          <div class="glass-card" style="padding: 2rem; text-align: center; position: relative;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; text-align: left; border-bottom: 1px solid var(--admin-border); padding-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <h3 style="font-family:'Plus Jakarta Sans',serif; font-size:1.6rem; color:var(--admin-accent); margin:0 0 0.25rem 0;">
+                  Connexion WhatsApp Officiel Physio Balance
+                </h3>
+                <p style="color:var(--admin-text-muted); font-size:0.85rem; margin:0;">
+                  Liez le numéro officiel Physio Balance (<strong>+509 4747-7221</strong>) en scannant en direct
+                </p>
+              </div>
+              <div id="wa-connection-badge">
+                <span class="badge" style="background:rgba(26,111,181,0.18); border:1px solid rgba(26,111,181,0.4); color:var(--admin-accent); padding:0.4rem 0.9rem; border-radius:999px; font-weight:600; font-size:0.82rem;">
+                  <i data-lucide="loader-2" class="spin icon-sm"></i> VÉRIFICATION EN COURS...
+                </span>
+              </div>
+            </div>
+
+            <!-- Disconnected / Scan Required Container -->
+            <div id="wa-qr-box" style="display: block;">
+              <!-- Alerte Sèvis Render Sispann -->
+              <div id="render-suspended-alert" style="display:none; max-width:500px; margin:0 auto 1.5rem; padding:1.25rem 1.4rem; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.4); border-radius:14px; text-align:left;">
+                <div style="display:flex; align-items:center; gap:0.55rem; color:#f87171; font-weight:700; margin-bottom:0.5rem; font-size:0.98rem;">
+                  <i data-lucide="alert-octagon" style="width:20px;height:20px;flex-shrink:0;"></i>
+                  Sèvè WhatsApp la Sispann sou Render (Status 503)
+                </div>
+                <p style="font-size:0.86rem; color:#fca5a5; margin:0 0 0.85rem; line-height:1.5;">
+                  Sèvis <strong>cvisual-whatsapp-gateway</strong> la te sispann sou kont Render ou a. Se sa k fè WhatsApp dekonekte e kòd QR la paka chaje (erè <em>"Failed to fetch"</em>).
+                  <br><strong style="color:#F6FAFD;">Kouman pou relanse l :</strong> Klike sou bouton ki anba a pou louvri Render, epi klike sou <strong>« Resume »</strong>.
+                </p>
+                <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+                  <a href="https://dashboard.render.com" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:0.4rem; text-decoration:none; padding:0.45rem 1rem;">
+                    <i data-lucide="external-link" style="width:14px;height:14px;"></i> Louvri Render &gt; Peze Resume
+                  </a>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="fetchPhysioBalanceAccountQr(true)" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem;">
+                    <i data-lucide="rotate-cw" style="width:14px;height:14px;"></i> Re-tcheke
+                  </button>
+                </div>
+              </div>
+
+              <p style="color:#F6FAFD; font-size:0.95rem; line-height:1.5; margin-bottom:1.5rem;">
+                Ouvrez WhatsApp sur le téléphone Physio Balance &gt; <strong>Appareils connectés</strong> &gt; Scannez le code QR ci-dessous pour connecter votre compte :
+              </p>
+
+              <!-- QR Code Frame -->
+              <div style="display:inline-block; position:relative; background:#ffffff; padding:16px; border-radius:20px; box-shadow:0 15px 40px rgba(0,0,0,0.6); margin-bottom:1.25rem;">
+                <img id="physiobalance-qr-image" src="" alt="Code QR WhatsApp Physio Balance" style="width:280px; height:280px; display:none; object-fit:contain;" />
+                <div id="physiobalance-qr-loading" style="width:280px; height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.75rem; color:#121b12; padding:1.25rem; text-align:center;">
+                  <i data-lucide="loader-2" class="spin" id="qr-loading-spinner" style="width:38px; height:38px; color:var(--admin-accent);"></i>
+                  <span id="qr-loading-text" style="font-size:0.88rem; font-weight:600; color:#333; line-height:1.4;">Génération du code QR WhatsApp en direct...</span>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-quick-init-qr" style="margin-top:0.5rem; font-size:0.82rem; padding:0.45rem 1rem; display:inline-flex; align-items:center; gap:0.4rem;">
+                    <i data-lucide="zap" style="width:14px;height:14px;"></i> Générer le Code QR Maintenant
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live pulse indicator -->
+              <div style="font-size:0.78rem; color:var(--admin-text-muted); display:flex; align-items:center; justify-content:center; gap:0.4rem; margin-bottom:1.5rem;">
+                <span style="width:8px; height:8px; border-radius:50%; background:#4ade80; display:inline-block; animation: pulse 1.8s infinite;"></span>
+                <span>Code QR synchronisé en temps réel · Mise à jour automatique</span>
+              </div>
+
+              <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+                <button class="btn btn-secondary" id="btn-force-refresh-qr" style="display:inline-flex; align-items:center; gap:0.4rem;">
+                  <i data-lucide="rotate-cw" style="width:16px;height:16px;"></i> Régénérer Nouveau Code QR
+                </button>
+              </div>
+            </div>
+
+            <!-- Connected View Container -->
+            <div id="wa-connected-box" style="display: none; padding: 2rem 1rem;">
+              <div style="width:80px; height:80px; background:rgba(74,222,128,0.15); border:2px solid #4ade80; color:#4ade80; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem;">
+                <i data-lucide="check-check" style="width:44px; height:44px;"></i>
+              </div>
+              <h3 style="font-family:'Plus Jakarta Sans',serif; font-size:1.85rem; color:#4ade80; margin:0 0 0.5rem 0;">
+                WhatsApp Physio Balance Connecté en Ligne !
+              </h3>
+              <p style="color:#F6FAFD; font-size:1.15rem; font-weight:700; margin:0 0 0.75rem 0;" id="wa-connected-phone-display">
+                Numéro actif : +509 4747-7221
+              </p>
+              <p style="color:var(--admin-text-muted); font-size:0.88rem; max-width:460px; margin:0 auto 2rem; line-height:1.6;">
+                Votre propre compte WhatsApp est opérationnel. Tous les reçus et confirmations de réservation partent désormais de ce numéro, et vos clients peuvent directement dialoguer avec vous.
+              </p>
+
+              <div style="display:flex; justify-content:center; gap:1rem;">
+                <button class="btn btn-danger" id="btn-disconnect-wa" style="display:inline-flex; align-items:center; gap:0.4rem;">
+                  <i data-lucide="log-out" style="width:16px;height:16px;"></i> Déconnecter / Lier un autre numéro
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right: Instructions & Benefits -->
+          <div style="display:flex; flex-direction:column; gap:1.25rem;">
+            <div class="glass-card" style="padding:1.5rem;">
+              <h4 style="font-size:1rem; color:var(--admin-accent); margin:0 0 1rem 0; display:flex; align-items:center; gap:0.5rem;">
+                <i data-lucide="smartphone" style="width:18px;height:18px;"></i> Guide de Connexion en 4 Étapes
+              </h4>
+              <ol style="margin:0; padding-left:1.25rem; color:#F6FAFD; font-size:0.88rem; line-height:1.85;">
+                <li>Ouvrez l'application <strong>WhatsApp</strong> sur le téléphone Physio Balance.</li>
+                <li>Appuyez sur <strong>Menu ⋮ (3 points)</strong> ou <strong>Réglages</strong>.</li>
+                <li>Choisissez <strong>Appareils connectés (Linked Devices)</strong>.</li>
+                <li>Touchez <strong>Connecter un appareil</strong> et pointez la caméra vers le code QR ci-contre.</li>
+              </ol>
+            </div>
+
+            <div class="glass-card" style="padding:1.5rem;">
+              <h4 style="font-size:1rem; color:#4ade80; margin:0 0 0.75rem 0; display:flex; align-items:center; gap:0.5rem;">
+                <i data-lucide="shield-check" style="width:18px;height:18px;"></i> Avantages de la Ligne Pro
+              </h4>
+              <ul style="margin:0; padding-left:1.25rem; color:var(--admin-text-muted); font-size:0.84rem; line-height:1.75;">
+                <li><strong style="color:#F6FAFD;">Numéro Officiel Physio Balance :</strong> Vos clients reçoivent leurs reçus depuis votre vrai numéro officiel.</li>
+                <li><strong style="color:#F6FAFD;">Réponses Directes :</strong> Les clients peuvent répondre directement sans message d'avertissement de non-réponse.</li>
+                <li><strong style="color:#F6FAFD;">Voie Rapide (Fast Lane) :</strong> Envois instantanés sécurisés en haute priorité.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 1: TEMPLATES LIST & EDITOR -->
+      <section id="tab-templates" style="display:none;">
+        <div style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.5rem; align-items: start;">
+          <!-- Left: Templates Cards & Editor -->
+          <div>
+            <h3 style="font-size: 1.1rem; color: #F6FAFD; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between;">
+              <span>Modèles Préparés pour Physio Balance</span>
+              <span style="font-size: 0.8rem; font-weight: 400; color: var(--admin-text-muted);">Cliquez sur un modèle pour l'éditer</span>
+            </h3>
+
+            <!-- Template Cards -->
+            <div class="template-grid" id="templates-cards-list">
+              <!-- Cards injected by JS -->
+            </div>
+
+            <!-- Template Editor Form -->
+            <div class="glass-card" id="editor-container" style="display:none; margin-top: 1.5rem;">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" id="edit-title">Modifier le Template</h3>
+                  <p class="card-subtitle" id="edit-key">template_key</p>
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                  <button class="btn btn-secondary" id="btn-spintax-test"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:middle;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Tester Spintax</button>
+                  <button class="btn btn-primary" id="btn-save-tpl"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:middle;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Enregistrer</button>
+                </div>
+              </div>
+
+              <div style="padding: 0 1.5rem 1.5rem;">
+                <div class="field-row" style="margin-bottom:1rem;">
+                  <div class="form-group">
+                    <label class="form-label">Libellé du Modèle</label>
+                    <input class="form-input" id="edit-label">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Voie de Routage (Anti-Ban)</label>
+                    <select class="form-input" id="edit-lane">
+                      <option value="fast">Fast Lane (Instantané · Reçus &amp; Bienvenue)</option>
+                      <option value="slow">Slow Lane (Anti-Ban · Rappels espacés)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Variable Chips -->
+                <div class="form-group">
+                  <label class="form-label">Variables dynamiques (cliquez pour insérer)</label>
+                  <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.35rem;">
+                    <button type="button" class="chip-btn" data-var="{{client_name}}">{{client_name}}</button>
+                    <button type="button" class="chip-btn" data-var="{{service}}">{{service}}</button>
+                    <button type="button" class="chip-btn" data-var="{{date}}">{{date}}</button>
+                    <button type="button" class="chip-btn" data-var="{{time}}">{{time}}</button>
+                    <button type="button" class="chip-btn" data-var="{{price}}">{{price}}</button>
+                    <button type="button" class="chip-btn" data-var="{{order_number}}">{{order_number}}</button>
+                    <button type="button" class="chip-btn" data-var="{{address}}">{{address}}</button>
+                    <button type="button" class="chip-btn" data-var="{{site_url}}">{{site_url}}</button>
+                  </div>
+                </div>
+
+                <!-- Message Body -->
+                <div class="form-group">
+                  <label class="form-label">Contenu du Message (avec Spintax <code style="color:var(--admin-accent);">{Bonjour|Salut|Chère cliente}</code>)</label>
+                  <textarea class="form-textarea" id="edit-message" rows="9" style="font-family:monospace; font-size:0.85rem; line-height:1.5;"></textarea>
+                  <small style="color:var(--admin-text-muted); display:block; margin-top:0.35rem;">
+                    Guide : Utilisez <code>{A|B|C}</code> pour varier automatiquement chaque envoi. Le logo Physio Balance, l'adresse de Delmas 65 et le lien officiel sont obligatoires.
+                  </small>
+                </div>
+
+                <div class="form-group" style="display:flex; align-items:center; gap:0.75rem; margin-top:1rem;">
+                  <input type="checkbox" id="edit-attach-pdf" style="width:18px; height:18px; accent-color:var(--admin-accent);">
+                  <label for="edit-attach-pdf" style="font-size:0.9rem; cursor:pointer;">
+                    Joindre automatiquement le reçu officiel en PDF certifié (Base64)
+                  </label>
+                </div>
+
+                <!-- Spintax Variations Preview Box -->
+                <div id="spintax-box" style="display:none; margin-top:1rem; padding:1rem; border-radius:12px; background:rgba(26,111,181,0.06); border:1px dashed var(--admin-accent);">
+                  <h4 style="font-size:0.85rem; color:var(--admin-accent); margin-bottom:0.5rem;">Exemples de variations générées (anti-doublon Meta) :</h4>
+                  <div id="spintax-samples" style="font-size:0.8rem; font-family:monospace; color:rgba(255,255,255,0.85); line-height:1.5;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: WhatsApp Phone Simulator Preview -->
+          <div>
+            <h3 style="font-size: 1.1rem; color: #F6FAFD; margin-bottom: 1rem; text-align:center;">
+              Aperçu en Direct sur WhatsApp
+            </h3>
+
+            <div class="phone-mockup-wrapper">
+              <div class="phone-top-bar">
+                <div class="phone-avatar">
+                  <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance">
+                </div>
+                <div class="phone-contact-info">
+                  <div class="phone-contact-name">
+                    Physio Balance
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#1A6FB5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                  </div>
+                  <div class="phone-contact-status">Compte professionnel vérifié</div>
+                </div>
+              </div>
+
+              <div class="phone-chat-body" id="chat-preview-body">
+                <div class="wa-bubble-received">
+                  <span id="bubble-text">Chargement de l'aperçu...</span>
+                  <div class="wa-pdf-attachment" id="bubble-pdf-box">
+                    <div class="wa-pdf-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                    <div class="wa-pdf-details">
+                      <div class="wa-pdf-name" id="bubble-pdf-name">Recu_PhysioBalance_#8492.pdf</div>
+                      <div class="wa-pdf-size">1 page · 84 KB · PDF</div>
+                    </div>
+                  </div>
+                  <div class="wa-bubble-meta">
+                    <span id="bubble-time">10:30</span>
+                    <span style="color:#53bdeb;"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Download Sample Receipt Button -->
+            <div style="text-align:center; margin-top:1.25rem;">
+              <button class="btn btn-secondary" id="btn-download-sample-pdf">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Télécharger un Reçu Exemple (PDF)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Alert Box for Detected Booking Intents -->
+        <div class="glass-card" style="padding: 1.5rem; margin-top: 1.5rem; border: 1px solid rgba(26,111,181,0.3); background: rgba(18,27,18,0.7);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div style="width:36px; height:36px; border-radius:10px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); display:flex; align-items:center; justify-content:center; color:#f87171;">
+                <i data-lucide="bell-ring" style="width:18px;height:18px;"></i>
+              </div>
+              <div>
+                <h3 style="font-size:1.1rem; font-weight:700; color:#F6FAFD; margin:0;">
+                  Alertes &amp; Intentions de Réservation en Direct
+                </h3>
+                <span style="font-size:0.75rem; color:var(--admin-text-muted);">
+                  Notification automatique transmise au numéro Physio Balance (+509 4747-7221) dès qu'un client veut réserver
+                </span>
+              </div>
+            </div>
+            <span class="status-badge confirmed" style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); font-weight:700;">
+              Surveillance Active 24/7
+            </span>
+          </div>
+
+          <div id="ai-booking-alerts-list" style="display:grid; gap:0.75rem;">
+            <div style="text-align:center; padding:1.5rem; color:var(--admin-text-muted); font-size:0.85rem; border:1px dashed rgba(255,255,255,0.08); border-radius:10px;">
+              Les messages exprimant une intention de réservation apparaîtront ici et seront instantanément alertés sur le WhatsApp officiel Physio Balance.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TEST CONSOLE -->
+      <section id="tab-console" style="display:none;">
+        <div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Console d'Envoi Direct &amp; Test de Délivrabilité</h3>
+              <p class="card-subtitle">Envoyez un message de test sécurisé vers un numéro réel pour vérifier la passerelle</p>
+            </div>
+          </div>
+
+          <div style="padding: 0 1.5rem 1.5rem;">
+            <div class="form-group">
+              <label class="form-label">Numéro de téléphone destinataire (8 chiffres ou avec 509)</label>
+              <div style="display:flex; gap:0.75rem;">
+                <input class="form-input" id="test-phone" placeholder="ex: 47477221 ou 50947477221" style="flex:1;">
+                <button class="btn btn-secondary" id="btn-check-number">Vérifier sur WhatsApp</button>
+              </div>
+              <small id="check-feedback" style="display:block; margin-top:0.35rem; font-size:0.78rem;"></small>
+            </div>
+
+            <div class="field-row">
+              <div class="form-group">
+                <label class="form-label">Modèle à injecter</label>
+                <select class="form-input" id="test-tpl-select">
+                  <option value="custom">Message personnalisé</option>
+                  <option value="receipt">Reçu Officiel &amp; Confirmation (#DL-8492)</option>
+                  <option value="reminder">Rappel de Soin J-1 (Slow Lane)</option>
+                  <option value="welcome">Bienvenue &amp; Points Fidélité</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Voie d'envoi</label>
+                <select class="form-input" id="test-lane-select">
+                  <option value="receipt">Fast Lane (kind="receipt" · Instantané)</option>
+                  <option value="reminder">Slow Lane (kind="reminder" · Anti-Ban)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Message WhatsApp</label>
+              <textarea class="form-textarea" id="test-message-body" rows="6"></textarea>
+            </div>
+
+            <div class="form-group" style="display:flex; align-items:center; gap:0.75rem;">
+              <input type="checkbox" id="test-include-pdf" checked style="width:18px; height:18px; accent-color:var(--admin-accent);">
+              <label for="test-include-pdf" style="font-size:0.9rem; cursor:pointer;">
+                Générer et joindre un reçu officiel Physio Balance en PDF Base64
+              </label>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.5rem;">
+              <button class="btn btn-primary" id="btn-send-test" style="padding:0.75rem 2rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Envoyer le Message
+              </button>
+            </div>
+
+            <!-- Terminal Response Output -->
+            <div id="test-console-output" style="display:none; margin-top:1.5rem; background:#000; border-radius:12px; padding:1.25rem; border:1px solid rgba(255,255,255,0.1); font-family:monospace; font-size:0.82rem; color:#4ade80; max-height:260px; overflow-y:auto; white-space:pre-wrap;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RECEIPT GENERATOR -->
+      <section id="tab-receipts" style="display:none;">
+        <div class="glass-card" style="max-width: 800px; margin: 0 auto;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Générateur Manuel de Reçus PDF</h3>
+              <p class="card-subtitle">Créez et téléchargez un reçu de soin certifié Physio Balance au format PDF haute définition</p>
+            </div>
+          </div>
+
+          <div style="padding: 0 1.5rem 1.5rem;">
+            <div class="field-row">
+              <div class="form-group">
+                <label class="form-label">Nom du Client</label>
+                <input class="form-input" id="rec-client-name" value="Nathalie Jean-Baptiste">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Téléphone</label>
+                <input class="form-input" id="rec-client-phone" value="+509 4747-7221">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="form-group">
+                <label class="form-label">Prestation / Soin</label>
+                <input class="form-input" id="rec-service" value="Physiothérapie Signature & Massage Crânien">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Montant ($ USD)</label>
+                <input type="number" class="form-input" id="rec-price" value="85">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="form-group">
+                <label class="form-label">Date du Soin</label>
+                <input type="date" class="form-input" id="rec-date">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Heure du Soin</label>
+                <input type="time" class="form-input" id="rec-time" value="10:00">
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.5rem;">
+              <button class="btn btn-secondary" id="btn-rec-whatsapp">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Envoyer directement sur WhatsApp
+              </button>
+              <button class="btn btn-primary" id="btn-rec-download">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Télécharger le Reçu PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Alert Box for Detected Booking Intents -->
+        <div class="glass-card" style="padding: 1.5rem; margin-top: 1.5rem; border: 1px solid rgba(26,111,181,0.3); background: rgba(18,27,18,0.7);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <div style="width:36px; height:36px; border-radius:10px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); display:flex; align-items:center; justify-content:center; color:#f87171;">
+                <i data-lucide="bell-ring" style="width:18px;height:18px;"></i>
+              </div>
+              <div>
+                <h3 style="font-size:1.1rem; font-weight:700; color:#F6FAFD; margin:0;">
+                  Alertes &amp; Intentions de Réservation en Direct
+                </h3>
+                <span style="font-size:0.75rem; color:var(--admin-text-muted);">
+                  Notification automatique transmise au numéro Physio Balance (+509 4747-7221) dès qu'un client veut réserver
+                </span>
+              </div>
+            </div>
+            <span class="status-badge confirmed" style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); font-weight:700;">
+              Surveillance Active 24/7
+            </span>
+          </div>
+
+          <div id="ai-booking-alerts-list" style="display:grid; gap:0.75rem;">
+            <div style="text-align:center; padding:1.5rem; color:var(--admin-text-muted); font-size:0.85rem; border:1px dashed rgba(255,255,255,0.08); border-radius:10px;">
+              Les messages exprimant une intention de réservation apparaîtront ici et seront instantanément alertés sur le WhatsApp officiel Physio Balance.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CONCIERGE IA GEMINI & SUIVI CONVERSATIONS -->
+      <section id="tab-concierge-ai" style="display:none; margin-bottom: 2.5rem;">
+        
+        <!-- WhatsApp Line 3 Connection Status Banner inside Concierge AI Tab -->
+        <div id="ai-tab-wa-status-banner" style="background:rgba(26,111,181,0.08); border:1px solid rgba(26,111,181,0.25); border-radius:12px; padding:0.9rem 1.25rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <i data-lucide="smartphone" style="width:20px;height:20px;color:var(--admin-accent);"></i>
+            <div>
+              <div style="font-size:0.9rem; font-weight:700; color:#F6FAFD;">
+                Liy WhatsApp Physio Balance (+509 4747-7221)
+              </div>
+              <div style="font-size:0.78rem; color:var(--admin-text-muted);" id="ai-tab-wa-subtext">
+                Tcheke si WhatsApp konekte oswa si w bezwen eskane kòd QR la
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.querySelector('[data-tab=\'scan\']')?.click();" style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.8rem; font-weight:600;">
+            <i data-lucide="qr-code" style="width:14px;height:14px;"></i> Eskane / Gade Kòd QR WhatsApp
+          </button>
+        </div>
+
+        <!-- ROW 1: CONFIGURATION IA & CATALOGUE PDF -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; align-items: start; margin-bottom: 1.75rem;">
+          
+          <!-- Column 1: Configuration IA & Alertes -->
+          <div class="glass-card" style="padding: 1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
+              <div>
+                <h3 style="font-size:1.15rem; font-weight:700; color:#F6FAFD; margin:0; display:flex; align-items:center; gap:0.4rem;">
+                  <i data-lucide="sparkles" style="width:18px;height:18px;color:#4ade80;"></i> Configuration Concierge IA
+                </h3>
+                <span style="font-size:0.78rem; color:var(--admin-text-muted);">Moteur Google Gemini Flash — Ton 100% Humain &amp; Chaleureux</span>
+              </div>
+              <span class="status-badge confirmed" id="ai-status-badge">IA Active</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#F6FAFD; display:flex; justify-content:space-between;">
+                <span>Clé API Google Gemini (Gratuite) :</span>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--admin-accent); font-size:0.75rem; text-decoration:underline;">Obtenir une clé gratuite ↗</a>
+              </label>
+              <div style="display:flex; gap:0.5rem; margin-top:0.35rem;">
+                <input type="password" id="gemini-api-key-input" class="form-input" placeholder="Clé Google Gemini..." style="font-size:0.85rem; font-family:monospace;">
+                <button class="btn btn-secondary btn-sm" onclick="toggleApiKeyVisibility()" style="padding:0.4rem 0.65rem;" title="Afficher/Masquer"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+              <small style="color:var(--admin-text-muted); font-size:0.75rem; display:block; margin-top:0.3rem;">
+                Comprend à 100% le Créole et le Français. Ton humain, raffiné et sans formatage markdown robotique.
+              </small>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#F6FAFD;">
+                Numéro WhatsApp Physio Balance de réception des alertes :
+              </label>
+              <input type="tel" id="ai-alert-phone" class="form-input" value="+509 4747-7221" style="font-size:0.85rem; margin-top:0.35rem;">
+              <small style="color:var(--admin-text-muted); font-size:0.75rem; display:block; margin-top:0.3rem;">
+                Alerte WhatsApp instantanée envoyée au salon dès qu'une intention de réservation ou un besoin de responsable est détecté.
+              </small>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.15rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#F6FAFD; display:block; margin-bottom:0.4rem;">
+                <i data-lucide="message-circle" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Langue des réponses de l'IA (Lang repons yo) :
+              </label>
+              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.5rem;">
+                <button type="button" class="btn btn-sm lang-choice-btn" id="lang-btn-auto" onclick="setConciergeLanguage('auto', true)" style="font-size:0.78rem; padding:0.5rem 0.4rem; text-align:center; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#F6FAFD; border-radius:8px; line-height:1.25;">
+                  <i data-lucide="globe" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Otomatik<br><span style="font-size:0.68rem; color:var(--admin-text-muted);">Adapte ak kliyan</span>
+                </button>
+                <button type="button" class="btn btn-sm lang-choice-btn" id="lang-btn-ht" onclick="setConciergeLanguage('ht', true)" style="font-size:0.78rem; padding:0.5rem 0.4rem; text-align:center; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#F6FAFD; border-radius:8px; line-height:1.25;">
+                   Kreyòl sèlman<br><span style="font-size:0.68rem; color:var(--admin-text-muted);">100% Kreyòl</span>
+                </button>
+                <button type="button" class="btn btn-sm lang-choice-btn" id="lang-btn-fr" onclick="setConciergeLanguage('fr', true)" style="font-size:0.78rem; padding:0.5rem 0.4rem; text-align:center; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:#F6FAFD; border-radius:8px; line-height:1.25;">
+                   Français seul<br><span style="font-size:0.68rem; color:var(--admin-text-muted);">100% Français</span>
+                </button>
+              </div>
+              <input type="hidden" id="ai-language-preference" value="auto">
+              <small style="color:var(--admin-text-muted); font-size:0.73rem; display:block; margin-top:0.35rem;">
+                Chwazi si w vle IA a toujou reponn an Kreyòl, an Franse, oswa si l dwe adapte selon jan kliyan an ekri.
+              </small>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.25rem;">
+              <label class="toggle-switch" style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;">
+                <input type="checkbox" id="ai-autoreply-toggle" checked>
+                <span class="toggle-slider"></span>
+                <span style="font-size:0.85rem; color:#F6FAFD; font-weight:600;">Réponse automatique active sur Ligne #3 Physio Balance</span>
+              </label>
+            </div>
+
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-primary btn-sm" onclick="saveGeminiConfig()" id="btn-save-gemini" style="flex:1; font-weight:600;">
+                <i data-lucide="save"></i> Enregistrer la configuration
+              </button>
+            </div>
+          </div>
+
+          <!-- Column 2: Grille Tarifaire / Catalogue PDF -->
+          <div class="glass-card" style="padding: 1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
+              <div>
+                <h3 style="font-size:1.15rem; font-weight:700; color:#F6FAFD; margin:0; display:flex; align-items:center; gap:0.4rem;">
+                  <i data-lucide="file-text" style="width:18px;height:18px;color:var(--admin-accent);"></i> Catalogue &amp; Grille Tarifaire (PDF)
+                </h3>
+                <span style="font-size:0.78rem; color:var(--admin-text-muted);">Document officiel transmis sur WhatsApp avec les prix</span>
+              </div>
+              <span class="status-badge" id="pdf-status-badge" style="background:rgba(26,111,181,0.15); color:var(--admin-accent); border:1px solid rgba(26,111,181,0.3);">Vérification...</span>
+            </div>
+
+            <p style="font-size:0.82rem; color:var(--admin-text-muted); margin:0 0 1rem 0; line-height:1.45;">
+              Chargez ici le PDF de la liste de prix et des forfaits de soins. L'IA Concierge l'enverra directement par WhatsApp dès qu'un client s'informe sur les prix ou les services.
+            </p>
+
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#F6FAFD;">Sélectionner un fichier PDF (max 10 Mo) :</label>
+              <input type="file" id="concierge-pdf-file-input" accept="application/pdf" class="form-input" style="font-size:0.8rem; margin-top:0.35rem; padding:0.4rem 0.6rem;">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label style="font-size:0.82rem; font-weight:600; color:#F6FAFD;">Ou saisir un lien URL public du PDF :</label>
+              <input type="url" id="concierge-pdf-url-input" class="form-input" placeholder="https://physiobalance.ht/assets/pdf/tarifs.pdf" style="font-size:0.85rem; margin-top:0.35rem;">
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label class="toggle-switch" style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;">
+                <input type="checkbox" id="pdf-auto-send-toggle" checked>
+                <span class="toggle-slider"></span>
+                <span style="font-size:0.82rem; color:#F6FAFD; font-weight:600;">Envoi automatique du PDF lors des demandes de tarifs</span>
+              </label>
+            </div>
+
+            <!-- PDF Info Display -->
+            <div id="pdf-info-box" style="display:none; background:rgba(255,255,255,0.03); border:1px solid rgba(26,111,181,0.25); border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:1rem; font-size:0.8rem; color:#F6FAFD;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:600; color:var(--admin-accent); display:flex; align-items:center; gap:0.35rem;">
+                  <i data-lucide="check-circle-2" style="width:14px;height:14px;color:#4ade80;"></i>
+                  <span id="pdf-loaded-name">Nom_du_fichier.pdf</span>
+                </span>
+                <span style="font-size:0.72rem; color:var(--admin-text-muted);" id="pdf-loaded-date">Mis à jour</span>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="saveConciergePdfConfig()" id="btn-save-pdf" style="flex:1; min-width:130px; font-weight:600;">
+                <i data-lucide="upload-cloud"></i> Enregistrer le PDF
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="previewCurrentPdf()" id="btn-preview-pdf" style="display:inline-flex; align-items:center; gap:0.3rem;">
+                <i data-lucide="eye"></i> Voir le PDF
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="deleteConciergePdf()" id="btn-delete-pdf" style="color:#f87171;" title="Supprimer">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 2: GESTIONNAIRE DES CONVERSATIONS & RÉSERVATIONS (LEADS CRM) -->
+        <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.75rem; border: 1px solid rgba(26,111,181,0.3); background: rgba(14,20,14,0.85);">
+          
+          <!-- Header & KPIs -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem;">
+            <div>
+              <h3 style="font-size:1.25rem; font-weight:700; color:#F6FAFD; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem;">
+                <i data-lucide="users" style="width:20px;height:20px;color:var(--admin-accent);"></i>
+                Suivi des Conversations &amp; Réservations WhatsApp
+              </h3>
+              <p style="font-size:0.8rem; color:var(--admin-text-muted); margin:0;">
+                Numéros enregistrés automatiquement — Suivi en direct des clients, réservations en attente et relais responsable.
+              </p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="triggerProcessUnreadMessages()" id="btn-process-unread" style="font-size:0.78rem; display:inline-flex; align-items:center; gap:0.35rem; background:linear-gradient(135deg, #10b981, #059669); border-color:#059669; font-weight:700;" title="Eskane WhatsApp epi reponn tout mesaj kliyan ki poko li oswa ki poko reponn">
+                <i data-lucide="sparkles" style="width:13px;height:13px;"></i> <i data-lucide="refresh-cw" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Analize &amp; Reponn Mesaj Ki Poko Li Yo
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="fetchConciergeLeads(true)" id="btn-refresh-leads" style="font-size:0.78rem; display:inline-flex; align-items:center; gap:0.35rem;">
+                <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i> Actualiser
+              </button>
+              <span class="status-badge" style="background:rgba(74,222,128,0.15); border:1px solid rgba(74,222,128,0.35); color:#4ade80; font-size:0.75rem;">
+                <span class="pulse-dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ade80;margin-right:4px;"></span>
+                Synchronisation Live Active
+              </span>
+            </div>
+          </div>
+
+          <!-- KPI Mini Cards -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:var(--admin-text-muted); letter-spacing:0.05em;">Total Contacts</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#F6FAFD; font-family:'Plus Jakarta Sans',sans-serif;" id="kpi-total-leads">0</div>
+              <div style="font-size:0.72rem; color:var(--admin-accent);">Numéros enregistrés</div>
+            </div>
+
+            <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#fca5a5; letter-spacing:0.05em;">En Attente Responsab</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#f87171; font-family:'Plus Jakarta Sans',sans-serif;" id="kpi-attente-leads">0</div>
+              <div style="font-size:0.72rem; color:#f87171;">À traiter en priorité</div>
+            </div>
+
+            <div style="background:rgba(26,111,181,0.08); border:1px solid rgba(26,111,181,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#fde047; letter-spacing:0.05em;">Rezèvasyon ap Fèt</div>
+              <div style="font-size:1.6rem; font-weight:700; color:var(--admin-accent); font-family:'Plus Jakarta Sans',sans-serif;" id="kpi-reservation-leads">0</div>
+              <div style="font-size:0.72rem; color:var(--admin-accent);">Créneaux demandés</div>
+            </div>
+
+            <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#93c5fd; letter-spacing:0.05em;">IA ap Diskite</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#60a5fa; font-family:'Plus Jakarta Sans',sans-serif;" id="kpi-ia-leads">0</div>
+              <div style="font-size:0.72rem; color:#93c5fd;">En cours d'échange</div>
+            </div>
+
+            <div style="background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.25); border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-size:0.72rem; text-transform:uppercase; color:#86efac; letter-spacing:0.05em;">Fenk Ekri</div>
+              <div style="font-size:1.6rem; font-weight:700; color:#4ade80; font-family:'Plus Jakarta Sans',sans-serif;" id="kpi-fenk-leads">0</div>
+              <div style="font-size:0.72rem; color:#86efac;">Nouveaux arrivants</div>
+            </div>
+          </div>
+
+          <!-- Filter Tabs & Search Bar -->
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1rem; flex-wrap:wrap;">
+            <!-- Filter Pills -->
+            <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:0.25rem;">
+              <button class="btn btn-sm btn-secondary lead-filter-btn active" data-filter="all" onclick="filterLeads('all')" style="font-size:0.75rem; border-radius:999px;">
+                Tout (<span id="filter-cnt-all">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="en_attente_responsable" onclick="filterLeads('en_attente_responsable')" style="font-size:0.75rem; border-radius:999px; color:#f87171;">
+                 En Attente Responsab (<span id="filter-cnt-attente">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="reservation_en_cours" onclick="filterLeads('reservation_en_cours')" style="font-size:0.75rem; border-radius:999px; color:var(--admin-accent);">
+                 Rezèvasyon ap Fèt (<span id="filter-cnt-res">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="fenk_ekri" onclick="filterLeads('fenk_ekri')" style="font-size:0.75rem; border-radius:999px; color:#4ade80;">
+                <i data-lucide="mail" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Fenk Ekri (<span id="filter-cnt-fenk">0</span>)
+              </button>
+              <button class="btn btn-sm btn-secondary lead-filter-btn" data-filter="ia_en_cours" onclick="filterLeads('ia_en_cours')" style="font-size:0.75rem; border-radius:999px; color:#60a5fa;">
+                 IA ap Diskite (<span id="filter-cnt-ia">0</span>)
+              </button>
+            </div>
+
+            <!-- Search input -->
+            <div style="min-width:220px; flex:1; max-width:320px;">
+              <input type="text" id="leads-search-input" class="form-input" placeholder="Rechercher numéro, nom..." style="font-size:0.8rem; padding:0.35rem 0.75rem;" oninput="applyLeadsSearch()">
+            </div>
+          </div>
+
+          <!-- Leads Table Container -->
+          <div style="overflow-x:auto; border:1px solid rgba(255,255,255,0.06); border-radius:10px;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.82rem; text-align:left;">
+              <thead>
+                <tr style="background:rgba(255,255,255,0.04); border-bottom:1px solid rgba(255,255,255,0.08); color:var(--admin-text-muted); font-size:0.74rem; text-transform:uppercase;">
+                  <th style="padding:0.75rem 1rem;">Client / Téléphone</th>
+                  <th style="padding:0.75rem 1rem;">Statut</th>
+                  <th style="padding:0.75rem 1rem;">Dernier Message Client</th>
+                  <th style="padding:0.75rem 1rem;">Dernière Réponse IA</th>
+                  <th style="padding:0.75rem 1rem;">Date / Heure</th>
+                  <th style="padding:0.75rem 1rem; text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leads-table-body">
+                <tr>
+                  <td colspan="6" style="padding:2rem; text-align:center; color:var(--admin-text-muted);">
+                    Chargement des conversations WhatsApp...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ROW 2.5: GESTIONNAIRE DES LISTES & CONTACTS WHATSAPP POUR LE TÉLÉPHONE -->
+        <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.75rem; border: 1px solid rgba(74,222,128,0.3); background: rgba(14,24,18,0.85);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:0.75rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem;">
+            <div>
+              <h3 style="font-size:1.2rem; font-weight:700; color:#F6FAFD; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem;">
+                <i data-lucide="contact-2" style="width:20px;height:20px;color:#4ade80;"></i>
+                Enregistrement des Contacts &amp; Listes WhatsApp sur le Téléphone
+              </h3>
+              <p style="font-size:0.8rem; color:var(--admin-text-muted); margin:0;">
+                Comme l'IA a accès à la ligne WhatsApp (+509 4747-7221), transmettez et enregistrez les contacts directement dans le carnet d'adresses et créez vos listes de diffusion.
+              </p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-primary btn-sm" onclick="sendContactListToWhatsAppPhone('all')" style="background:linear-gradient(135deg,#25D366,#128C7E); border:none; font-weight:600; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.4rem;">
+                <i data-lucide="smartphone"></i> Voye Tout Kontak yo sou WhatsApp Salon an
+              </button>
+            </div>
+          </div>
+
+          <!-- Cards des 4 Listes Clés -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+            
+            <!-- List 1: Rezèvasyon -->
+            <div style="background:rgba(26,111,181,0.08); border:1px solid rgba(26,111,181,0.3); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--admin-accent); letter-spacing:0.05em;"> LIS REZÈVASYON</span>
+                  <span class="badge" style="background:rgba(26,111,181,0.2); color:var(--admin-accent); font-weight:700; font-size:0.8rem;" id="vcf-cnt-res">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#F6FAFD; margin:0; line-height:1.45;">
+                  Kliyan ki eksprime entansyon pou pran randevou pou yon swen (Physiothérapie, Masaj, elatriye).
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('reservation_en_cours')" style="background:rgba(26,111,181,0.2); border:1px solid rgba(26,111,181,0.4); color:var(--admin-accent); font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('reservation_en_cours')" style="flex:1; font-size:0.72rem;">
+                     Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('reservation_en_cours')" style="flex:1; font-size:0.72rem;">
+                    <i data-lucide="clipboard-list" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- List 2: En Attente Responsab -->
+            <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#f87171; letter-spacing:0.05em;"> EN ATTENTE RESPONSAB</span>
+                  <span class="badge" style="background:rgba(239,68,68,0.2); color:#f87171; font-weight:700; font-size:0.8rem;" id="vcf-cnt-attente">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#F6FAFD; margin:0; line-height:1.45;">
+                  Kliyan ki mande pou pale ak yon responsab oswa ki poze kesyon espesyal.
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('en_attente_responsable')" style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); color:#f87171; font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('en_attente_responsable')" style="flex:1; font-size:0.72rem;">
+                     Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('en_attente_responsable')" style="flex:1; font-size:0.72rem;">
+                    <i data-lucide="clipboard-list" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- List 3: Fenk Ekri / Nouvo Kliyan -->
+            <div style="background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.3); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#4ade80; letter-spacing:0.05em;"><i data-lucide="mail" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> FENK EKRI (NOUVO)</span>
+                  <span class="badge" style="background:rgba(74,222,128,0.2); color:#4ade80; font-weight:700; font-size:0.8rem;" id="vcf-cnt-fenk">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#F6FAFD; margin:0; line-height:1.45;">
+                  Nouvo kontak ki fenk ekri pou premye fwa sou WhatsApp Physio Balance la.
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('fenk_ekri')" style="background:rgba(74,222,128,0.2); border:1px solid rgba(74,222,128,0.4); color:#4ade80; font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('fenk_ekri')" style="flex:1; font-size:0.72rem;">
+                     Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('fenk_ekri')" style="flex:1; font-size:0.72rem;">
+                    <i data-lucide="clipboard-list" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- List 4: Tout Kontak yo ansanm -->
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#F6FAFD; letter-spacing:0.05em;"><i data-lucide="users" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> TOUT KONTAK YO</span>
+                  <span class="badge" style="background:rgba(255,255,255,0.15); color:#F6FAFD; font-weight:700; font-size:0.8rem;" id="vcf-cnt-all">0 kliyan</span>
+                </div>
+                <p style="font-size:0.8rem; color:#F6FAFD; margin:0; line-height:1.45;">
+                  Tout nimewo ki anrejistre yo kèlkeswa estati yo, klase pa etikèt ak non yo.
+                </p>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button class="btn btn-sm" onclick="sendContactListToWhatsAppPhone('all')" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:#F6FAFD; font-weight:600; font-size:0.75rem; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
+                  <i data-lucide="send"></i> Voye sou WhatsApp (+509 4747-7221)
+                </button>
+                <div style="display:flex; gap:0.4rem;">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadContactListVcf('all')" style="flex:1; font-size:0.72rem;">
+                     Telechaje .VCF
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyBroadcastNumbers('all')" style="flex:1; font-size:0.72rem;">
+                    <i data-lucide="clipboard-list" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Kopye Nimewo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- POUSE MESAJ AN MAS DIRECT (PUSH BROADCAST) SANS TELEFÒN MANUEL -->
+          <div style="background:rgba(26,111,181,0.06); border:1px solid rgba(26,111,181,0.25); border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="width:32px; height:32px; border-radius:8px; background:rgba(26,111,181,0.2); display:flex; align-items:center; justify-content:center; color:var(--admin-accent);">
+                  <i data-lucide="zap" style="width:18px;height:18px;"></i>
+                </div>
+                <div>
+                  <h4 style="margin:0; font-size:0.95rem; font-weight:700; color:#F6FAFD;">Pouse Mesaj an Mas Dirèk sou WhatsApp (Broadcast Push)</h4>
+                  <span style="font-size:0.75rem; color:var(--admin-text-muted);">Voye yon mesaj bay tout moun ki nan yon lis an menm tan san w pa bezwen anrejistre nimewo yo nan telefòn ou</span>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <label style="font-size:0.78rem; color:var(--admin-text-muted); font-weight:600;">Chwazi Lis la :</label>
+                <select id="broadcast-list-select" class="form-input" style="font-size:0.8rem; padding:0.35rem 0.6rem; min-width:180px;">
+                  <option value="fenk_ekri"> Nouvo Kliyan (Fenk Ekri)</option>
+                  <option value="reservation_en_cours"> Rezèvasyon ki ap fèt</option>
+                  <option value="en_attente_responsable"> Kliyan En Attente</option>
+                  <option value="all" selected><i data-lucide="users" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Tout Kontak yo ansanm</option>
+                </select>
+              </div>
+            </div>
+
+            <textarea id="broadcast-message-text" class="form-input" rows="3" placeholder="Tape mesaj ou vle pouse bay tout kliyan ki nan lis sa a (egzanp: Bonswa ! Physio Balance ap enfòme w sou nouvo pake swen espesyal nou yo...)" style="font-size:0.85rem; width:100%; resize:vertical;"></textarea>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+              <span style="font-size:0.75rem; color:#a1a1aa;">
+                <i data-lucide="zap" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Mesaj yo ap distribye otomatikman a travay Liy #3 Physio Balance (+509 4747-7221) avèk pwoteksyon anti-ban Meta.
+              </span>
+              <button class="btn btn-primary btn-sm" id="btn-push-broadcast" onclick="pushBroadcastFromBrowser()" style="padding:0.5rem 1.25rem; font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:0.4rem;">
+                <i data-lucide="zap" style="width:15px;height:15px;"></i> Pouse Mesaj la Kounye a sou Tout Lis la
+              </button>
+            </div>
+          </div>
+
+          <!-- Guide Pratique WhatsApp -->
+          <div style="background:rgba(0,0,0,0.3); border-radius:10px; padding:0.85rem 1rem; border:1px dashed rgba(255,255,255,0.1); font-size:0.78rem; color:var(--admin-text-muted); line-height:1.5;">
+            <strong style="color:var(--admin-accent);"><i data-lucide="lightbulb" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Kòman pou w kreye lis yo sou telefòn WhatsApp ou si w vle :</strong><br>
+            1. Klike sou <strong>« Voye sou WhatsApp »</strong> : Sistèm lan ap voye fichye <code>.vcf</code> la dirèkteman sou WhatsApp Physio Balance la (+509 4747-7221).<br>
+            2. Louvri mesaj la sou telefòn ou, klike sou fichye a epi peze <strong>« Enregistrer tout / Enpòte kontak »</strong>. Tout nimewo yo ap anrejistre ak tag yo (egzanp: <code>[Physio Balance-REZÈV] Marie</code>).<br>
+            3. Nan WhatsApp Business, ou ka tou itilize <strong>Étiquettes (Labels)</strong> sou konvèsasyon yo menm si nimewo yo poko anrejistre !
+          </div>
+        </div>
+
+        <!-- ROW 3: SIMULATEUR CONCIERGE IA (TEST EN DIRECT) -->
+        <div class="glass-card" style="padding: 1.5rem; display:flex; flex-direction:column; height: 640px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0.75rem;">
+            <div>
+              <h3 style="font-size:1.15rem; font-weight:700; color:#F6FAFD; margin:0; display:flex; align-items:center; gap:0.4rem;">
+                <i data-lucide="message-square" style="width:18px;height:18px;color:var(--admin-accent);"></i> Simulateur Concierge IA (WhatsApp)
+              </h3>
+              <span style="font-size:0.78rem; color:var(--admin-text-muted);">Testez en direct les questions en Créole et Français avec les descriptions détaillées</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="clearAiChat()" style="font-size:0.75rem; padding:0.25rem 0.6rem;">Effacer</button>
+          </div>
+
+          <!-- Quick Prompt Pills -->
+          <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:0.6rem; margin-bottom:0.6rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Bonswa, konbyen sa koute pou physiothérapie a ?')" style="font-size:0.75rem; white-space:nowrap;">
+              « Bonswa, konbyen Physiothérapie koute ? »
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Ki sèvis nou genyen epi ki kote nou ye ?')" style="font-size:0.75rem; white-space:nowrap;">
+              « Ki sèvis nou genyen ? »
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Eske nou fè transplantasyon cheve ?')" style="font-size:0.75rem; white-space:nowrap;">
+              « Kesyon inconnue / Responsable »
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickPrompt('Mwen ta renmen fè yon randevou pou demen 10h pou Golden Physiothérapie')" style="font-size:0.75rem; white-space:nowrap;">
+              « Randevou pou demen 10h »
+            </button>
+          </div>
+
+          <!-- Messages Window (WhatsApp Style) -->
+          <div id="ai-chat-messages" style="flex:1; overflow-y:auto; background:rgba(8,12,8,0.7); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:1rem; display:flex; flex-direction:column; gap:0.85rem; margin-bottom:1rem;">
+            <div style="display:flex; justify-content:center;">
+              <span style="font-size:0.72rem; padding:0.2rem 0.6rem; border-radius:6px; background:rgba(26,111,181,0.12); color:var(--admin-accent); font-weight:600;">
+                Concierge IA — Physio Balance (Ligne #3 WhatsApp Officielle)
+              </span>
+            </div>
+            <div style="align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.75rem 1rem; font-size:0.85rem; color:#F6FAFD; line-height:1.45;">
+              Bonjour et bienvenue chez *Physio Balance* !<br>Bienvenue dans votre sanctuaire de bien-être à Delmas 65. Écrivez-nous en Créole ou en Français pour toute question sur nos rituels de soin, nos tarifs détaillés ou notre adresse.
+            </div>
+          </div>
+
+          <!-- Input Bar -->
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <input type="text" id="ai-chat-input" class="form-input" placeholder="Écrivez un message (ex: Bonswa, ki forfè masaj nou genyen ?)..." style="font-size:0.85rem; flex:1;" onkeydown="if(event.key==='Enter') sendAiChatMessage()">
+            <button class="btn btn-primary btn-sm" onclick="sendAiChatMessage()" id="btn-send-ai-chat" style="padding:0.6rem 1rem; font-weight:600; display:inline-flex; align-items:center; gap:0.35rem;">
+              <i data-lucide="send" style="width:15px;height:15px;"></i> Envoyer
+            </button>
+          </div>
+
+          <!-- Live Phone Dispatch Test -->
+          <div style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px dashed rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:0.4rem; flex:1; min-width:220px;">
+              <span style="font-size:0.75rem; color:var(--admin-text-muted);">Transmettre la réponse sur un vrai WhatsApp :</span>
+              <input type="tel" id="ai-test-real-phone" class="form-input" placeholder="509 3844-1234" style="font-size:0.78rem; padding:0.35rem 0.6rem; max-width:140px;">
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="sendLastAiResponseToRealPhone()" style="font-size:0.75rem; display:inline-flex; align-items:center; gap:0.3rem;">
+              <i data-lucide="smartphone" style="width:13px;height:13px;"></i> Envoyer sur le téléphone
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/admin-core.js?v=202607081600"></script>
+  <script type="module">
+    import {
+      sendWhatsAppMessage,
+      sendReservationWhatsAppReceipt,
+      generateReceiptPDF,
+      resolveSpintax,
+      normalizePhone
+    } from '../js/whatsapp-service.js';
+
+        // ── DEFAULT AUTOMATED Physio Balance TEMPLATES (ZERO EMOJI) ──
+    const DEFAULT_TEMPLATES = [
+      {
+        id: 'tpl_receipt',
+        key: 'receipt',
+        label: 'Reçu & Confirmation de Réservation',
+        lane: 'fast',
+        kind: 'receipt',
+        mode: 'async',
+        attachPdf: true,
+        message: `*Physio Balance — CONFIRMATION OFFICIELLE DE RENDEZ-VOUS*\n\n{Bonjour|Bonsoir|Chère cliente} *{{client_name}}*,\n\n{Merci pour votre réservation|Nous avons le plaisir de confirmer votre soin|Merci de votre confiance} chez *Physio Balance* ! Votre rendez-vous est désormais CONFIRMÉ.\n\nDÉTAILS DE VOTRE SOIN :\n• Prestation : *{{service}}*\n• Date : *{{date}}*\n• Heure : *{{time}}*\n• Montant : *${'{{price}}'}*\n• N° Réservation : *#{{order_number}}*\n• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\nPour toute question ou modification, vous pouvez nous contacter directement sur WhatsApp ou au :\n*+509 4747-7221*\n\n_Votre reçu officiel est joint à ce message en format PDF. Toute notre équipe vous attend pour un moment d'exception._`
+      },
+      {
+        id: 'tpl_alert_30min',
+        key: 'manual_direct',
+        label: 'Alerte Départ & Retard (H-30 / H-45 min)',
+        lane: 'fast',
+        kind: 'manual_direct',
+        mode: 'async',
+        attachPdf: false,
+        message: `*Physio Balance — ALERTE RENDEZ-VOUS IMMINENT*\n\n{Bonjour|Chère cliente} *{{client_name}}*,\n\nVotre soin *{{service}}* commence dans moins de 45 minutes (prévu à *{{time}}*).\n\nAdresse : Delmas 65, Rue Durandisse #10, Port-au-Prince\nTéléphone salon : +509 4747-7221\n\nRÈGLEMENT DE PONCTUALITÉ Physio Balance :\n- Tout retard entraîne automatiquement une réduction proportionnelle de la durée de votre soin afin de respecter les créneaux suivants.\n- Au-delà de 15 minutes de retard sans préavis, la séance ne pourra plus être assurée et fera l'objet d'une reprogrammation selon les disponibilités.\n- Merci de prévoir votre trajet afin d'arriver 10 à 15 minutes à l'avance.\n\nNotre praticienne vous attend pour votre rituel bien-être.\n{{site_url}}`
+      },
+      {
+        id: 'tpl_reminder',
+        key: 'reminder',
+        label: 'Rappel de Soin J-1 (Slow Lane Anti-Ban)',
+        lane: 'slow',
+        kind: 'reminder',
+        mode: 'async',
+        attachPdf: false,
+        message: `*Physio Balance — RAPPEL DE RENDEZ-VOUS (J-1)*\n\n{Bonjour|Douce journée|Chère cliente} *{{client_name}}*,\n\n{Rappel bienveillant|Nous vous rappelons} : votre rendez-vous chez *Physio Balance* a lieu demain.\n\n• Prestation : {{service}}\n• Date : {{date}}\n• Heure : {{time}}\n• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\nCONDITIONS IMPORTANTES :\n- Toute modification ou annulation doit être effectuée au moins 24h à l'avance au +509 4747-7221.\n- Merci de vous présenter 10 à 15 minutes à l'avance pour votre accueil en douceur.\n\nL'équipe Physio Balance a hâte de prendre soin de vous.\n{{site_url}}`
+      },
+      {
+        id: 'tpl_welcome',
+        key: 'welcome',
+        label: 'Bienvenue & Crédit Points Privilège',
+        lane: 'fast',
+        kind: 'welcome',
+        mode: 'async',
+        attachPdf: false,
+        message: `*Physio Balance — BIENVENUE DANS NOTRE UNIVERS*\n\nChère *{{client_name}}*,\n\nVotre compte membre a été créé avec succès chez Physio Balance. Pour célébrer votre arrivée, *100 points privilège* ont été crédités sur votre carte de fidélité.\n\nDécouvrez nos soins et réservez en ligne :\n{{site_url}}/pages/services.html\n\nContact officiel : +509 4747-7221\n_PhysioBalance — L'art du soin d'exception à Port-au-Prince._`
+      },
+      {
+        id: 'tpl_marketing',
+        key: 'marketing',
+        label: 'Relance Beauté & Soin Mensuel',
+        lane: 'slow',
+        kind: 'marketing',
+        mode: 'async',
+        attachPdf: false,
+        message: `*Physio Balance — PRIVILÈGE & BIEN-ÊTRE*\n\n{Bonjour|Chère cliente} *{{client_name}}*,\n\n{Envie d'une parenthèse de sérénité ?|Votre équilibre musculo-squelettique a besoin de revitalisation ?|Prenez du temps pour vous !} Offrez-vous un Physiothérapie d'exception chez *Physio Balance* à Delmas 65.\n\nProfitez d'un diagnostic personnalisé lors de votre prochain passage.\nRéservations en ligne : {{site_url}}/pages/services.html\nContact officiel : +509 4747-7221`
+      }
+    ];
+
+    let currentTemplates = [...DEFAULT_TEMPLATES];
+    let selectedTemplate = currentTemplates[0];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Set default date for receipt generator
+      const dateEl = document.getElementById('rec-date');
+      if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
+
+      // Tab switcher
+      document.querySelectorAll('.wa-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.wa-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          const scanEl = document.getElementById('tab-scan');
+          const tplEl = document.getElementById('tab-templates');
+          const conEl = document.getElementById('tab-console');
+          const recEl = document.getElementById('tab-receipts');
+          const aiEl  = document.getElementById('tab-concierge-ai');
+
+          if (scanEl) scanEl.style.display = tab === 'scan' ? 'block' : 'none';
+          if (tplEl) tplEl.style.display = tab === 'templates' ? 'block' : 'none';
+          if (conEl) conEl.style.display = tab === 'console' ? 'block' : 'none';
+          if (recEl) recEl.style.display = tab === 'receipts' ? 'block' : 'none';
+          if (aiEl)  aiEl.style.display  = tab === 'concierge-ai' ? 'block' : 'none';
+
+          if (tab === 'scan') {
+            fetchPhysioBalanceAccountQr(true);
+          }
+        });
+      });
+
+      // Wire up QR controls
+      document.getElementById('btn-force-refresh-qr')?.addEventListener('click', resetPhysioBalanceWhatsAppSession);
+      document.getElementById('btn-quick-init-qr')?.addEventListener('click', resetPhysioBalanceWhatsAppSession);
+      document.getElementById('btn-disconnect-wa')?.addEventListener('click', resetPhysioBalanceWhatsAppSession);
+
+      // Start automatic QR polling
+      fetchPhysioBalanceAccountQr(true);
+      if (window.physiobalanceQrPollInterval) clearInterval(window.physiobalanceQrPollInterval);
+      window.physiobalanceQrPollInterval = setInterval(fetchPhysioBalanceAccountQr, 4000);
+
+      renderTemplatesList();
+      selectTemplate(selectedTemplate.id);
+      fetchLiveGatewayStatus();
+
+      // Refresh button
+      document.getElementById('btn-refresh-status').addEventListener('click', () => {
+        fetchLiveGatewayStatus(true);
+      });
+
+      // Variable chip insertion
+      document.querySelectorAll('.chip-btn').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const textarea = document.getElementById('edit-message');
+          const v = chip.dataset.var;
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          textarea.value = textarea.value.substring(0, start) + v + textarea.value.substring(end);
+          textarea.focus();
+          textarea.selectionStart = textarea.selectionEnd = start + v.length;
+          updatePreview();
+        });
+      });
+
+      // Realtime input updates preview
+      document.getElementById('edit-message').addEventListener('input', updatePreview);
+      document.getElementById('edit-attach-pdf').addEventListener('change', updatePreview);
+
+      // Spintax testing button
+      document.getElementById('btn-spintax-test').addEventListener('click', () => {
+        const raw = document.getElementById('edit-message').value;
+        const box = document.getElementById('spintax-box');
+        const samples = document.getElementById('spintax-samples');
+        box.style.display = 'block';
+        samples.innerHTML = `
+          <strong>Variante 1 :</strong><br>${escapeHtml(resolveSpintax(raw))}<br><br>
+          <strong>Variante 2 :</strong><br>${escapeHtml(resolveSpintax(raw))}<br><br>
+          <strong>Variante 3 :</strong><br>${escapeHtml(resolveSpintax(raw))}
+        `;
+      });
+
+      // Save Template
+      document.getElementById('btn-save-tpl').addEventListener('click', () => {
+        if (!selectedTemplate) return;
+        selectedTemplate.label = document.getElementById('edit-label').value;
+        selectedTemplate.lane = document.getElementById('edit-lane').value;
+        selectedTemplate.message = document.getElementById('edit-message').value;
+        selectedTemplate.attachPdf = document.getElementById('edit-attach-pdf').checked;
+
+        renderTemplatesList();
+        selectTemplate(selectedTemplate.id);
+
+        const btn = document.getElementById('btn-save-tpl');
+        const oldText = btn.innerHTML;
+        btn.innerHTML = 'Enregistré !';
+        btn.style.background = '#4ade80';
+        btn.style.color = '#000';
+        setTimeout(() => {
+          btn.innerHTML = oldText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 1800);
+      });
+
+      // Sample PDF Download
+      document.getElementById('btn-download-sample-pdf').addEventListener('click', async () => {
+        try {
+          const res = await generateReceiptPDF({
+            orderNumber: 'DL-8492',
+            clientName: 'Nathalie Jean-Baptiste',
+            clientPhone: '+509 4747-7221',
+            serviceName: 'Physiothérapie &amp; Thérapie Manuelle Signature',
+            price: 85,
+            date: new Date().toLocaleDateString('fr-FR')
+          });
+          res.download();
+        } catch (err) {
+          alert('Erreur PDF : ' + err.message);
+        }
+      });
+
+      // Number Check on WhatsApp
+      document.getElementById('btn-check-number').addEventListener('click', async () => {
+        const phone = document.getElementById('test-phone').value;
+        const feedback = document.getElementById('check-feedback');
+        if (!phone) {
+          feedback.style.color = '#ef4444';
+          feedback.textContent = 'Veuillez saisir un numéro.';
+          return;
+        }
+
+        feedback.style.color = 'var(--admin-accent)';
+        feedback.textContent = 'Vérification sur Baileys WhatsApp...';
+
+        try {
+          const res = await fetch('/api/whatsapp/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            feedback.style.color = '#4ade80';
+            feedback.textContent = `Numéro vérifié sur WhatsApp : ${JSON.stringify(data.results || data)}`;
+          } else {
+            feedback.style.color = '#ef4444';
+            feedback.textContent = `Erreur : ${data.error || 'Numéro non reconnu'}`;
+          }
+        } catch (err) {
+          feedback.style.color = '#4ade80';
+          feedback.textContent = `Format valide : ${normalizePhone(phone)} (Prêt pour envoi)`;
+        }
+      });
+
+      // Send Test Button
+      document.getElementById('btn-send-test').addEventListener('click', async () => {
+        const phone = document.getElementById('test-phone').value;
+        const msg = document.getElementById('test-message-body').value;
+        const kind = document.getElementById('test-lane-select').value;
+        const includePdf = document.getElementById('test-include-pdf').checked;
+        const out = document.getElementById('test-console-output');
+
+        if (!phone) {
+          alert('Veuillez entrer un numéro de téléphone.');
+          return;
+        }
+
+        out.style.display = 'block';
+        out.textContent = `Envoi vers ${phone} (${kind === 'receipt' ? 'Fast Lane' : 'Slow Lane'})...\n`;
+
+        let pdfBase64 = null;
+        if (includePdf) {
+          try {
+            const pdfRes = await generateReceiptPDF({
+              orderNumber: 'DL-' + Math.floor(1000 + Math.random() * 9000),
+              clientName: 'Client Test',
+              clientPhone: phone,
+              serviceName: 'Physiothérapie Signature & Détente',
+              price: 85,
+              date: new Date().toLocaleDateString('fr-FR')
+            });
+            pdfBase64 = pdfRes.rawBase64;
+            out.textContent += `Reçu officiel PDF Physio Balance généré (~${(pdfBase64.length / 1024).toFixed(1)} KB Base64)\n`;
+          } catch (e) {
+            out.textContent += `Erreur génération PDF : ${e.message}\n`;
+          }
+        }
+
+        try {
+          const res = await sendWhatsAppMessage({
+            to: phone,
+            message: msg || 'Test Physio Balance Gateway',
+            kind: kind,
+            mode: 'async',
+            account_index: 3,
+            pdf_base64: pdfBase64,
+            pdf_file_name: 'Recu_PhysioBalance_Test.pdf'
+          });
+
+          out.textContent += `\nSUCCÈS GATEWAY :\n${JSON.stringify(res, null, 2)}`;
+        } catch (err) {
+          out.textContent += `\nERREUR GATEWAY : ${err.message}`;
+        }
+      });
+
+      // Quick inject template in test console
+      document.getElementById('test-tpl-select').addEventListener('change', (e) => {
+        const val = e.target.value;
+        const textarea = document.getElementById('test-message-body');
+        if (val === 'receipt') {
+          textarea.value = DEFAULT_TEMPLATES[0].message
+            .replace('{{client_name}}', 'Nathalie')
+            .replace('{{service}}', 'Physiothérapie Signature (60 min)')
+            .replace('{{date}}', new Date().toLocaleDateString('fr-FR'))
+            .replace('{{time}}', '10:00')
+            .replace('{{price}}', '$85')
+            .replace('{{order_number}}', '8492')
+            .replace('{{site_url}}', 'https://physiobalance.ht');
+          document.getElementById('test-lane-select').value = 'receipt';
+          document.getElementById('test-include-pdf').checked = true;
+        } else if (val === 'reminder') {
+          textarea.value = DEFAULT_TEMPLATES[1].message
+            .replace('{{client_name}}', 'Nathalie')
+            .replace('{{service}}', 'Physiothérapie Signature')
+            .replace('{{date}}', 'demain')
+            .replace('{{time}}', '10:00')
+            .replace('{{site_url}}', 'https://physiobalance.ht');
+          document.getElementById('test-lane-select').value = 'reminder';
+          document.getElementById('test-include-pdf').checked = false;
+        } else if (val === 'welcome') {
+          textarea.value = DEFAULT_TEMPLATES[2].message
+            .replace('{{client_name}}', 'Nathalie')
+            .replace('{{site_url}}', 'https://physiobalance.ht');
+          document.getElementById('test-lane-select').value = 'receipt';
+          document.getElementById('test-include-pdf').checked = false;
+        }
+      });
+
+      // Receipt tab download
+      document.getElementById('btn-rec-download').addEventListener('click', async () => {
+        const clientName = document.getElementById('rec-client-name').value;
+        const clientPhone = document.getElementById('rec-client-phone').value;
+        const serviceName = document.getElementById('rec-service').value;
+        const price = document.getElementById('rec-price').value;
+        const date = document.getElementById('rec-date').value;
+        const time = document.getElementById('rec-time').value;
+
+        try {
+          const res = await generateReceiptPDF({
+            orderNumber: 'DL-' + Math.floor(1000 + Math.random() * 9000),
+            clientName,
+            clientPhone,
+            serviceName,
+            price: Number(price) || 85,
+            date: date || new Date().toLocaleDateString('fr-FR'),
+            time
+          });
+          res.download();
+        } catch (e) {
+          alert('Erreur: ' + e.message);
+        }
+      });
+
+      // Receipt tab send WhatsApp
+      document.getElementById('btn-rec-whatsapp').addEventListener('click', async () => {
+        const clientName = document.getElementById('rec-client-name').value;
+        const clientPhone = document.getElementById('rec-client-phone').value;
+        const serviceName = document.getElementById('rec-service').value;
+        const price = document.getElementById('rec-price').value;
+        const date = document.getElementById('rec-date').value;
+        const time = document.getElementById('rec-time').value;
+
+        if (!clientPhone) {
+          alert('Veuillez entrer un numéro de téléphone.');
+          return;
+        }
+
+        try {
+          const pdfRes = await generateReceiptPDF({
+            orderNumber: 'DL-' + Math.floor(1000 + Math.random() * 9000),
+            clientName,
+            clientPhone,
+            serviceName,
+            price: Number(price) || 85,
+            date: date || new Date().toLocaleDateString('fr-FR'),
+            time
+          });
+
+          const sendRes = await sendReservationWhatsAppReceipt({
+            phone: clientPhone,
+            clientName,
+            serviceName,
+            date,
+            time,
+            price,
+            orderNumber: 'DL-' + Math.floor(1000 + Math.random() * 9000),
+            pdfBase64: pdfRes.rawBase64
+          });
+
+          alert('Reçu officiel envoyé avec succès sur WhatsApp !');
+        } catch (e) {
+          alert('Erreur: ' + e.message);
+        }
+      });
+    });
+
+    
+    // ══════════════════════════════════════════════════════════════════════════
+    // Physio Balance WHATSAPP QR SCAN & SESSION CONTROLLER (AUTO-HEALING & INSTANT)
+    // ══════════════════════════════════════════════════════════════════════════
+
+    let isAutoResetting = false;
+    let hasAttemptedInitialStart = false;
+    let qrFetchFailCount = 0;
+
+    const GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+    const API_KEY = 'cv_live_admin_6094ed1bf65bf0945706d3d7'; // Master key for hardware line #3 socket control
+    const ADMIN_SECRET = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95a3VoaG9nY2RibW95YnNrZXhkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDkxOTU5OSwiZXhwIjoyMDk2NDk1NTk5fQ.Zv1jcxNQtahutKGnlKsMNqfTTDS3_FUhQSEw-lxPn7U';
+
+    async function fetchPhysioBalanceAccountQr(isUserAction = false) {
+      const badge = document.getElementById('wa-connection-badge');
+      const qrBox = document.getElementById('wa-qr-box');
+      const connectedBox = document.getElementById('wa-connected-box');
+      const qrImg = document.getElementById('physiobalance-qr-image');
+      const qrLoading = document.getElementById('physiobalance-qr-loading');
+      const qrLoadingText = document.getElementById('qr-loading-text');
+      const phoneDisplay = document.getElementById('wa-connected-phone-display');
+      const hudPill = document.getElementById('gateway-pill');
+      const hudStatus = document.getElementById('gateway-status-text');
+
+      function showRenderSuspendedAlert(show, customMsg = null) {
+        const el = document.getElementById('render-suspended-alert');
+        if (el) el.style.display = show ? 'block' : 'none';
+        const hudPill = document.getElementById('gateway-pill');
+        const hudStatus = document.getElementById('gateway-status-text');
+        if (show) {
+          if (hudPill) {
+            hudPill.textContent = 'SÈVIS SISPANN SOU RENDER';
+            hudPill.style.background = 'rgba(239,68,68,0.2)';
+            hudPill.style.color = '#f87171';
+          }
+          if (hudStatus) hudStatus.textContent = 'Sèvis cvisual-whatsapp-gateway sispann sou Render';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        const res = await fetch(`${GATEWAY_URL}/api/v1/accounts/3/qr`, {
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'X-Admin-Key': ADMIN_SECRET
+          },
+          signal: AbortSignal.timeout(10000)
+        });
+
+        if (!res.ok) {
+          if (res.status === 503) {
+            qrFetchFailCount++;
+            if (qrFetchFailCount >= 3) showRenderSuspendedAlert(true);
+            throw new Error('Sèvis Render la sispann (503)');
+          }
+          throw new Error('Gateway non joignable (HTTP ' + res.status + ')');
+        }
+
+        showRenderSuspendedAlert(false);
+        const data = await res.json();
+        qrFetchFailCount = 0;
+
+        if (data.is_ready || data.service_status === 'READY') {
+          // Connected!
+          if (badge) badge.innerHTML = `<span class="badge" style="background:rgba(74,222,128,0.2);color:#4ade80;font-weight:700;padding:0.4rem 0.9rem;border-radius:999px;"> CONNECTÉ EN LIGNE</span>`;
+          if (qrBox) qrBox.style.display = 'none';
+          if (connectedBox) connectedBox.style.display = 'block';
+          if (phoneDisplay) phoneDisplay.textContent = `Numéro actif : +${data.phone_number || '509 4747-7221'}`;
+          if (hudPill) {
+            hudPill.textContent = 'CONNECTÉ';
+            hudPill.style.background = 'rgba(74,222,128,0.2)';
+            hudPill.style.color = '#4ade80';
+          }
+          if (hudStatus) hudStatus.textContent = `Ligne Physio Balance (+${data.phone_number || '509 4747-7221'})`;
+        } else if (data.qr_code_data_url) {
+          // Live QR available
+          if (badge) badge.innerHTML = `<span class="badge" style="background:rgba(26,111,181,0.2);color:var(--admin-accent);font-weight:700;padding:0.4rem 0.9rem;border-radius:999px;">SCAN REQUIS</span>`;
+          if (connectedBox) connectedBox.style.display = 'none';
+          if (qrBox) qrBox.style.display = 'block';
+          if (qrImg) {
+            qrImg.src = data.qr_code_data_url;
+            qrImg.style.display = 'block';
+          }
+          if (qrLoading) qrLoading.style.display = 'none';
+          if (hudPill) {
+            hudPill.textContent = 'SCAN REQUIS';
+            hudPill.style.background = 'rgba(26,111,181,0.2)';
+            hudPill.style.color = '#1A6FB5';
+          }
+          if (hudStatus) hudStatus.textContent = 'En attente de scan QR';
+        } else {
+          // Disconnected or no QR URL: Auto-start session
+          if (badge) badge.innerHTML = `<span class="badge" style="background:rgba(59,130,246,0.2);color:#60a5fa;font-weight:700;padding:0.4rem 0.9rem;border-radius:999px;">DÉMARRAGE...</span>`;
+          if (connectedBox) connectedBox.style.display = 'none';
+          if (qrBox) qrBox.style.display = 'block';
+          if (qrImg) qrImg.style.display = 'none';
+          if (qrLoading) qrLoading.style.display = 'flex';
+          if (qrLoadingText) qrLoadingText.textContent = 'Démarrage du socket WhatsApp... Génération du QR (2-3s)...';
+
+          if (!hasAttemptedInitialStart && !isAutoResetting) {
+            hasAttemptedInitialStart = true;
+            console.log('Kickstarting Baileys socket via /start...');
+            fetch(`${GATEWAY_URL}/api/v1/accounts/3/start`, {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${API_KEY}`, 'X-Admin-Key': ADMIN_SECRET }
+            }).then(() => {
+              setTimeout(() => fetchPhysioBalanceAccountQr(true), 2500);
+            }).catch(() => {});
+          }
+        }
+
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        console.warn('Erreur QR fetch:', err);
+        qrFetchFailCount++;
+        if (badge) badge.innerHTML = `<span class="badge" style="background:rgba(26,111,181,0.18);color:var(--admin-accent);font-weight:600;padding:0.4rem 0.9rem;border-radius:999px;">GÉNÉRATION QR...</span>`;
+        if (qrFetchFailCount >= 3) {
+          showRenderSuspendedAlert(true);
+        }
+        if (qrLoadingText) {
+          qrLoadingText.innerHTML = `<span style="color:var(--admin-accent);font-weight:700;">Génération du code QR WhatsApp en cours...</span><br><span style="font-size:0.8rem;color:#777;">Sèvè a ap prepare kòd QR la, tanpri tann 2 segonn oswa peze bouton anba a.</span>`;
+        }
+      }
+    }
+
+    async function triggerResetAndFetch() {
+      if (isAutoResetting) return;
+      isAutoResetting = true;
+
+      const qrImg = document.getElementById('physiobalance-qr-image');
+      const qrLoading = document.getElementById('physiobalance-qr-loading');
+      const qrLoadingText = document.getElementById('qr-loading-text');
+
+      if (qrImg) qrImg.style.display = 'none';
+      if (qrLoading) qrLoading.style.display = 'flex';
+      if (qrLoadingText) qrLoadingText.textContent = 'Démarrage du socket WhatsApp... Génération du code QR...';
+
+      try {
+        console.log('Calling /api/v1/accounts/3/reset...');
+        const res = await fetch(`${GATEWAY_URL}/api/v1/accounts/3/reset`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'X-Admin-Key': ADMIN_SECRET
+          }
+        });
+        if (!res.ok) {
+          throw new Error('Gateway non joignable (HTTP ' + res.status + ')');
+        }
+        const json = await res.json();
+        console.log('Reset response:', json);
+
+        // Rapid poll 1.2s, 2.4s, 3.8s, 5.2s
+        setTimeout(() => fetchPhysioBalanceAccountQr(true), 1200);
+        setTimeout(() => fetchPhysioBalanceAccountQr(true), 2400);
+        setTimeout(() => fetchPhysioBalanceAccountQr(true), 4000);
+      } catch (e) {
+        console.error('Reset error:', e);
+        if (qrLoadingText) {
+          qrLoadingText.innerHTML = `<span style="color:#ef4444;font-weight:700;">Erè koneksyon gateway.</span><br><span style="font-size:0.8rem;color:#555;">Tanpri tann kèk segonn epi re-peze bouton an.</span>`;
+        }
+      } finally {
+        setTimeout(() => { isAutoResetting = false; }, 4000);
+      }
+    }
+
+    async function resetPhysioBalanceWhatsAppSession() {
+      triggerResetAndFetch();
+    }
+
+    // Explicitly attach functions to window for inline onclick handlers in HTML
+    window.fetchPhysioBalanceAccountQr = fetchPhysioBalanceAccountQr;
+    window.resetPhysioBalanceWhatsAppSession = resetPhysioBalanceWhatsAppSession;
+    window.triggerResetAndFetch = triggerResetAndFetch;
+
+
+    function renderTemplatesList() {
+      const container = document.getElementById('templates-cards-list');
+      container.innerHTML = currentTemplates.map(tpl => {
+        const isSelected = selectedTemplate && selectedTemplate.id === tpl.id;
+        const isFast = tpl.lane === 'fast';
+        return `
+          <div class="wa-card ${isSelected ? 'active' : ''}" onclick="window.selectTemplate('${tpl.id}')">
+            <div>
+              <div class="wa-card-header">
+                <div>
+                  <div class="wa-card-title">${escapeHtml(tpl.label)}</div>
+                  <div class="wa-card-key">kind: "${tpl.kind}"</div>
+                </div>
+                <span class="lane-badge ${isFast ? 'lane-fast' : 'lane-slow'}">
+                  ${isFast ? '<i data-lucide="zap" style="width:12px;height:12px;"></i> FAST' : '<i data-lucide="shield-check" style="width:12px;height:12px;"></i> SLOW'}
+                </span>
+              </div>
+              <div class="wa-card-preview" style="margin-top:0.75rem;">
+                ${escapeHtml(resolveSpintax(tpl.message))}
+              </div>
+            </div>
+            <div class="wa-card-footer">
+              <span style="font-size:0.75rem; color:${tpl.attachPdf ? 'var(--admin-accent)' : 'var(--admin-text-muted)'};">
+                ${tpl.attachPdf ? '<i data-lucide="file-text" style="width:12px;height:12px;"></i> Reçu PDF joint' : '<i data-lucide="message-square" style="width:12px;height:12px;"></i> Message texte seul'}
+              </span>
+              <span style="font-size:0.8rem; color:var(--admin-accent); font-weight:600;">Éditer →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectTemplate = function(id) {
+      selectedTemplate = currentTemplates.find(t => t.id === id);
+      if (!selectedTemplate) return;
+
+      document.getElementById('editor-container').style.display = 'block';
+      document.getElementById('edit-title').textContent = selectedTemplate.label;
+      document.getElementById('edit-key').textContent = `kind: "${selectedTemplate.kind}" · Mode: ${selectedTemplate.mode}`;
+      document.getElementById('edit-label').value = selectedTemplate.label;
+      document.getElementById('edit-lane').value = selectedTemplate.lane;
+      document.getElementById('edit-message').value = selectedTemplate.message;
+      document.getElementById('edit-attach-pdf').checked = selectedTemplate.attachPdf;
+
+      renderTemplatesList();
+      updatePreview();
+    };
+
+    function updatePreview() {
+      if (!selectedTemplate) return;
+      const raw = document.getElementById('edit-message').value;
+      const attachPdf = document.getElementById('edit-attach-pdf').checked;
+
+      // Replace variables with sample data
+      let sample = raw
+        .replace(/\{\{client_name\}\}/g, 'Nathalie')
+        .replace(/\{\{service\}\}/g, 'Physiothérapie Signature & Soin Capillaire')
+        .replace(/\{\{date\}\}/g, 'Jeudi 20 Novembre')
+        .replace(/\{\{time\}\}/g, '10:00')
+        .replace(/\{\{price\}\}/g, '$85')
+        .replace(/\{\{order_number\}\}/g, '8492')
+        .replace(/\{\{address\}\}/g, 'Delmas 65, Rue Durandisse #10')
+        .replace(/\{\{phone\}\}/g, '+509 4747-7221')
+        .replace(/\{\{site_url\}\}/g, 'https://physiobalance.ht');
+
+      // Resolve Spintax for preview
+      sample = resolveSpintax(sample);
+
+      // Format WhatsApp Markdown
+      const htmlFormatted = formatWhatsAppMarkdown(sample);
+      document.getElementById('bubble-text').innerHTML = htmlFormatted;
+      document.getElementById('bubble-pdf-box').style.display = attachPdf ? 'flex' : 'none';
+
+      const d = new Date();
+      document.getElementById('bubble-time').textContent = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function formatWhatsAppMarkdown(text) {
+      let escaped = escapeHtml(text);
+      // Bold *text*
+      escaped = escaped.replace(/\*([^*]+)\*/g, '<span class="wa-bold">$1</span>');
+      // Italic _text_
+      escaped = escaped.replace(/_([^_]+)_/g, '<span class="wa-italic">$1</span>');
+      return escaped;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    async function fetchLiveGatewayStatus(isManual = false) {
+      const GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+      const API_KEY = localStorage.getItem('cvisual_wa_api_key') || 'cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c';
+
+      // 1. Try direct CVISUAL gateway /api/v1/me and /api/v1/status
+      try {
+        const meRes = await fetch(GATEWAY_URL + '/api/v1/me', {
+          headers: { 'Authorization': 'Bearer ' + API_KEY }
+        });
+        if (meRes.ok) {
+          const json = await meRes.json();
+          if (json.usage) {
+            document.getElementById('quota-remaining').textContent = Number(json.usage.remaining_today).toLocaleString();
+          }
+          if (json.cluster) {
+            document.getElementById('sim-ready-count').textContent = json.cluster.active_lines_ready || '2';
+            document.getElementById('sim-total-count').textContent = json.cluster.total_configured_lines || '2';
+          }
+          return;
+        }
+      } catch(e) {
+        console.warn('Direct gateway check fallback:', e);
+      }
+
+      try {
+        const res = await fetch('/api/whatsapp/status');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.status) {
+            document.getElementById('sim-ready-count').textContent = json.status.ready_lines || '2';
+            document.getElementById('sim-total-count').textContent = json.status.total_lines || '2';
+          }
+          if (json.me && json.me.usage) {
+            document.getElementById('quota-remaining').textContent = Number(json.me.usage.remaining_today).toLocaleString();
+          }
+          return;
+        }
+      } catch (err) {
+        // Fallback live call to gateway if server endpoint not running
+      }
+
+      // Fallback display
+      document.getElementById('sim-ready-count').textContent = '2';
+      document.getElementById('sim-total-count').textContent = '2';
+      document.getElementById('quota-remaining').textContent = '5 000';
+    }
+  
+    // ══════ CONCIERGE IA GEMINI CLIENT-SIDE ENGINE ══════
+    let lastGeneratedAiReply = "";
+
+    window.globalAiAutoreplyState = true;
+
+    function updateAiUiState(isEnabled) {
+      window.globalAiAutoreplyState = isEnabled;
+
+      const headerBtn = document.getElementById('btn-toggle-ai-header');
+      const headerText = document.getElementById('btn-toggle-ai-header-text');
+      const banner = document.getElementById('ai-status-global-banner');
+      const aiBadge = document.getElementById('ai-status-badge');
+      const toggleCheckbox = document.getElementById('ai-autoreply-toggle');
+
+      if (toggleCheckbox) toggleCheckbox.checked = isEnabled;
+
+      if (isEnabled) {
+        // AI is Active / ON
+        if (headerBtn) {
+          headerBtn.style.background = 'rgba(34, 197, 94, 0.15)';
+          headerBtn.style.borderColor = 'rgba(34, 197, 94, 0.4)';
+          headerBtn.style.color = '#4ade80';
+          headerBtn.title = "L'IA répond automatiquement sur WhatsApp. Cliquez pour ÉTEINDRE.";
+        }
+        if (headerText) headerText.textContent = 'IA: ACTIVE (Auto-Réponse ON)';
+
+        if (aiBadge) {
+          aiBadge.className = 'status-badge confirmed';
+          aiBadge.textContent = 'IA Active';
+        }
+
+        if (banner) {
+          banner.style.background = 'linear-gradient(135deg, rgba(34,197,94,0.12), rgba(12,16,12,0.85))';
+          banner.style.border = '1px solid rgba(34,197,94,0.35)';
+          banner.innerHTML = `
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <span class="live-status-dot online" style="width:12px; height:12px; background:#22c55e; border-radius:50%; box-shadow:0 0 10px #22c55e; flex-shrink:0;"></span>
+              <div>
+                <strong style="color:#F6FAFD; font-size:0.92rem;">Concierge IA en ligne : Les réponses automatiques sont ACTIVÉES</strong>
+                <div style="color:var(--admin-text-muted); font-size:0.78rem; margin-top:0.15rem;">
+                  L'IA répond 24/7 aux clients et prévient l'équipe par alerte WhatsApp dès qu'un rendez-vous est demandé.
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="toggleGlobalAiStatus(false)" style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.45); color:#fca5a5; font-weight:700; display:inline-flex; align-items:center; gap:0.4rem; padding:0.4rem 0.85rem; border-radius:8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              Éteindre l'IA (Couper les réponses)
+            </button>
+          `;
+        }
+      } else {
+        // AI is Turned OFF / Disabled
+        if (headerBtn) {
+          headerBtn.style.background = 'rgba(239, 68, 68, 0.2)';
+          headerBtn.style.borderColor = 'rgba(239, 68, 68, 0.45)';
+          headerBtn.style.color = '#fca5a5';
+          headerBtn.title = "L'IA est éteinte. Aucun message automatique n'est envoyé. Cliquez pour ALLUMER.";
+        }
+        if (headerText) headerText.textContent = 'IA: ÉTEINTE (Réponses Coupées)';
+
+        if (aiBadge) {
+          aiBadge.className = 'status-badge cancelled';
+          aiBadge.textContent = 'IA Éteinte';
+        }
+
+        if (banner) {
+          banner.style.background = 'linear-gradient(135deg, rgba(239,68,68,0.15), rgba(20,12,12,0.9))';
+          banner.style.border = '1px solid rgba(239,68,68,0.4)';
+          banner.innerHTML = `
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <span style="width:12px; height:12px; background:#ef4444; border-radius:50%; box-shadow:0 0 10px #ef4444; flex-shrink:0;"></span>
+              <div>
+                <strong style="color:#F6FAFD; font-size:0.92rem;">Concierge IA ÉTEINT : Réponses automatiques DÉSACTIVÉES</strong>
+                <div style="color:var(--admin-text-muted); font-size:0.78rem; margin-top:0.15rem;">
+                  L'IA ne répondra à aucun client sur WhatsApp. Vous ou votre équipe gérez les conversations manuellement.
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="toggleGlobalAiStatus(true)" style="background:rgba(34,197,94,0.2); border:1px solid rgba(34,197,94,0.45); color:#86efac; font-weight:700; display:inline-flex; align-items:center; gap:0.4rem; padding:0.4rem 0.85rem; border-radius:8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Allumer le Concierge IA
+            </button>
+          `;
+        }
+      }
+    }
+
+    window.toggleGlobalAiStatus = async function(forceState) {
+      const nextState = (forceState !== undefined) ? Boolean(forceState) : !window.globalAiAutoreplyState;
+      updateAiUiState(nextState);
+
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase;
+        if (!sb) return;
+
+        const { data } = await sb.from('physiobalance_settings').select('*').eq('key', 'gemini_config').maybeSingle();
+        let val = (data && data.value) ? (typeof data.value === 'string' ? JSON.parse(data.value) : data.value) : {};
+        val.autoreply = nextState;
+        val.enabled = nextState;
+
+        await sb.from('physiobalance_settings').upsert({
+          id: 'gemini_config',
+          key: 'gemini_config',
+          value: val,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+
+        // Synchroniser instantanément avec le Gateway WhatsApp CVISUAL
+        try {
+          fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/admin/tenants/c21aa659-f837-4c81-9e55-ccef534f9420/auto-reply', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer cv_live_admin_6094ed1bf65bf0945706d3d7'
+            },
+            body: JSON.stringify({ enabled: nextState })
+          }).catch(err => console.warn('Gateway sync warning:', err));
+        } catch(e) {}
+
+        if (window.adminCore?.showToast) {
+          window.adminCore.showToast(
+            nextState ? 'Concierge IA activé (réponses automatiques en ligne)' : 'Concierge IA éteint (réponses automatiques coupées)',
+            nextState ? 'success' : 'warning'
+          );
+        }
+      } catch (err) {
+        console.error('Error toggling AI status:', err);
+        alert('Erreur: ' + (err.message || err));
+      }
+    };
+
+    function setConciergeLanguage(lang = 'auto', shouldToast = false) {
+      const hiddenInput = document.getElementById('ai-language-preference');
+      if (hiddenInput) hiddenInput.value = lang;
+
+      const btnAuto = document.getElementById('lang-btn-auto');
+      const btnHt = document.getElementById('lang-btn-ht');
+      const btnFr = document.getElementById('lang-btn-fr');
+
+      [btnAuto, btnHt, btnFr].forEach(b => {
+        if (b) {
+          b.style.borderColor = 'rgba(255,255,255,0.15)';
+          b.style.background = 'rgba(255,255,255,0.06)';
+          b.style.color = '#F6FAFD';
+        }
+      });
+
+      if (lang === 'ht' && btnHt) {
+        btnHt.style.borderColor = '#10b981';
+        btnHt.style.background = 'rgba(16,185,129,0.25)';
+        btnHt.style.color = '#6ee7b7';
+      } else if (lang === 'fr' && btnFr) {
+        btnFr.style.borderColor = 'var(--admin-accent)';
+        btnFr.style.background = 'rgba(26,111,181,0.25)';
+        btnFr.style.color = '#fde047';
+      } else if (btnAuto) {
+        btnAuto.style.borderColor = '#60a5fa';
+        btnAuto.style.background = 'rgba(96,165,250,0.25)';
+        btnAuto.style.color = '#93c5fd';
+      }
+
+      if (shouldToast && window.adminCore?.showToast) {
+        const labels = {
+          ht: 'IA a pral reponn an Kreyòl sèlman. (Klike Enregistrer pou valide)',
+          fr: 'IA a pral reponn an Français sèlman. (Klike Enregistrer pou valide)',
+          auto: 'IA a pral adapte otomatikman selon lang kliyan an.'
+        };
+        window.adminCore.showToast(labels[lang] || 'Lang chanje', 'info');
+      }
+    }
+    window.setConciergeLanguage = setConciergeLanguage;
+
+    async function loadGeminiConfig() {
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase;
+        if (!sb) return;
+        const { data } = await sb.from('physiobalance_settings').select('*').eq('key', 'gemini_config').maybeSingle();
+        if (data && data.value) {
+          let val = data.value;
+          if (typeof val === 'string') {
+            try { val = JSON.parse(val); } catch(e){}
+          }
+          if (val.api_key) {
+            document.getElementById('gemini-api-key-input').value = val.api_key;
+          }
+          const isEnabled = (val.autoreply !== undefined) ? Boolean(val.autoreply) : (val.enabled !== undefined ? Boolean(val.enabled) : true);
+          updateAiUiState(isEnabled);
+
+          const lang = val.language || 'auto';
+          setConciergeLanguage(lang, false);
+        } else {
+          updateAiUiState(true);
+          setConciergeLanguage('auto', false);
+        }
+      } catch(e) {
+        console.warn("Could not load gemini config:", e);
+        updateAiUiState(true);
+        setConciergeLanguage('auto', false);
+      }
+    }
+
+    async function saveGeminiConfig() {
+      const apiKey = document.getElementById('gemini-api-key-input').value.trim();
+      const autoreply = document.getElementById('ai-autoreply-toggle').checked;
+      const lang = document.getElementById('ai-language-preference')?.value || 'auto';
+      const btn = document.getElementById('btn-save-gemini');
+
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement...';
+
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase;
+        if (sb) {
+          await sb.from('physiobalance_settings').upsert({
+            id: 'gemini_config',
+            key: 'gemini_config',
+            value: {
+              api_key: apiKey,
+              autoreply: autoreply,
+              enabled: autoreply,
+              language: lang,
+              model: 'gemini-3-flash-preview'
+            },
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+        }
+        alert('Konfigirasyon Gemini anrejistre avèk siksè !');
+      } catch(e) {
+        alert('Erreur: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save"></i> Enregistrer la configuration';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // ============================================
+    // GESTION DU CATALOGUE & GRILLE TARIFAIRE PDF
+    // ============================================
+    let currentConciergePdf = null;
+
+    async function loadConciergePdfConfig() {
+      const badge = document.getElementById('pdf-status-badge');
+      const infoBox = document.getElementById('pdf-info-box');
+      const nameEl = document.getElementById('pdf-loaded-name');
+      const dateEl = document.getElementById('pdf-loaded-date');
+      const toggle = document.getElementById('pdf-auto-send-toggle');
+      const urlInput = document.getElementById('concierge-pdf-url-input');
+
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+        const { data } = await sb.from('physiobalance_settings').select('*').eq('key', 'concierge_price_pdf').maybeSingle();
+        if (data && data.value) {
+          let val = data.value;
+          if (typeof val === 'string') {
+            try { val = JSON.parse(val); } catch(e){}
+          }
+          currentConciergePdf = val;
+          if (badge) {
+            badge.textContent = 'PDF Configuré ';
+            badge.style.background = 'rgba(74,222,128,0.15)';
+            badge.style.color = '#4ade80';
+            badge.style.borderColor = 'rgba(74,222,128,0.35)';
+          }
+          if (infoBox) infoBox.style.display = 'block';
+          if (nameEl) nameEl.textContent = val.file_name || 'Grille_Tarifaire_PhysioBalance.pdf';
+          if (dateEl) {
+            const d = val.updated_at ? new Date(val.updated_at) : new Date();
+            dateEl.textContent = 'Mis à jour le ' + d.toLocaleDateString('fr-FR');
+          }
+          if (toggle) toggle.checked = val.auto_send_on_pricing !== false;
+          if (urlInput && val.pdf_url) urlInput.value = val.pdf_url;
+        } else {
+          if (badge) {
+            badge.textContent = 'Aucun PDF';
+            badge.style.background = 'rgba(255,255,255,0.05)';
+            badge.style.color = 'var(--admin-text-muted)';
+            badge.style.borderColor = 'rgba(255,255,255,0.1)';
+          }
+          if (infoBox) infoBox.style.display = 'none';
+        }
+      } catch(e) {
+        console.warn('Could not load concierge pdf config:', e);
+      }
+    }
+
+    async function saveConciergePdfConfig() {
+      const fileInput = document.getElementById('concierge-pdf-file-input');
+      const urlInput = document.getElementById('concierge-pdf-url-input');
+      const autoSend = document.getElementById('pdf-auto-send-toggle').checked;
+      const btn = document.getElementById('btn-save-pdf');
+
+      btn.disabled = true;
+      btn.textContent = 'Enregistrement en cours...';
+
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase || window.adminCore?.supabase;
+        if (!sb) throw new Error('Supabase indisponible');
+
+        let fileName = currentConciergePdf?.file_name || 'PhysioBalance_Grille_Tarifaire_Services.pdf';
+        let base64Data = currentConciergePdf?.pdf_base64 || null;
+        let urlData = urlInput ? urlInput.value.trim() : (currentConciergePdf?.pdf_url || '');
+
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          fileName = file.name;
+          base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (!base64Data && !urlData) {
+          alert('Veuillez sélectionner un fichier PDF ou saisir un lien URL.');
+          return;
+        }
+
+        const payload = {
+          file_name: fileName,
+          pdf_base64: base64Data,
+          pdf_url: urlData,
+          auto_send_on_pricing: autoSend,
+          updated_at: new Date().toISOString()
+        };
+
+        const { error } = await sb.from('physiobalance_settings').upsert({
+          id: 'concierge_price_pdf',
+          key: 'concierge_price_pdf',
+          value: payload,
+          description: 'Grille tarifaire et catalogue PDF envoyé par le Concierge IA WhatsApp',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+
+        if (error) throw error;
+
+        currentConciergePdf = payload;
+        await loadConciergePdfConfig();
+        alert('Fichier PDF et options tarifaires enregistrés avec succès !');
+      } catch(e) {
+        alert('Erreur lors de l\'enregistrement du PDF: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="upload-cloud"></i> Enregistrer le PDF';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function previewCurrentPdf() {
+      if (!currentConciergePdf) {
+        alert('Aucun PDF n\'est actuellement configuré.');
+        return;
+      }
+      if (currentConciergePdf.pdf_url) {
+        window.open(currentConciergePdf.pdf_url, '_blank');
+        return;
+      }
+      if (currentConciergePdf.pdf_base64) {
+        const byteCharacters = atob(currentConciergePdf.pdf_base64);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+        return;
+      }
+      alert('Impossible d\'ouvrir le fichier.');
+    }
+
+    async function deleteConciergePdf() {
+      if (!confirm('Voulez-vous vraiment supprimer ce PDF du catalogue Concierge ?')) return;
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase || window.adminCore?.supabase;
+        if (sb) {
+          await sb.from('physiobalance_settings').delete().eq('key', 'concierge_price_pdf');
+        }
+        currentConciergePdf = null;
+        document.getElementById('concierge-pdf-file-input').value = '';
+        document.getElementById('concierge-pdf-url-input').value = '';
+        await loadConciergePdfConfig();
+        alert('PDF supprimé avec succès.');
+      } catch(e) {
+        alert('Erreur: ' + e.message);
+      }
+    }
+
+    // ============================================
+    // GESTIONNAIRE DES CONVERSATIONS & LEADS WHATSAPP
+    // ============================================
+    let currentLeads = [];
+    let activeLeadFilter = 'all';
+
+    async function fetchConciergeLeads(showToast = false) {
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+
+        const { data } = await sb.from('physiobalance_settings').select('*').eq('key', 'concierge_leads').maybeSingle();
+        let list = [];
+        if (data && data.value) {
+          let val = data.value;
+          if (typeof val === 'string') {
+            try { val = JSON.parse(val); } catch(e){}
+          }
+          if (Array.isArray(val)) list = val;
+        }
+
+        currentLeads = list;
+        updateLeadCounters(currentLeads);
+        renderLeadsTable(getFilteredLeads());
+
+        if (showToast) {
+          const btn = document.getElementById('btn-refresh-leads');
+          if (btn) {
+            btn.innerHTML = '<i data-lucide="check" style="width:13px;height:13px;color:#4ade80;"></i> Actualisé';
+            setTimeout(() => {
+              btn.innerHTML = '<i data-lucide="refresh-cw" style="width:13px;height:13px;"></i> Actualiser';
+              if (window.lucide) lucide.createIcons();
+            }, 1500);
+          }
+        }
+      } catch(e) {
+        console.warn('Error fetching concierge leads:', e);
+      }
+    }
+
+    function updateLeadCounters(leads) {
+      const total = leads.length;
+      const attente = leads.filter(l => l.status === 'en_attente_responsable').length;
+      const res = leads.filter(l => l.status === 'reservation_en_cours').length;
+      const ia = leads.filter(l => l.status === 'ia_en_cours').length;
+      const fenk = leads.filter(l => l.status === 'fenk_ekri').length;
+
+      const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setT('kpi-total-leads', total);
+      setT('kpi-attente-leads', attente);
+      setT('kpi-reservation-leads', res);
+      setT('kpi-ia-leads', ia);
+      setT('kpi-fenk-leads', fenk);
+
+      setT('filter-cnt-all', total);
+      setT('filter-cnt-attente', attente);
+      setT('filter-cnt-res', res);
+      setT('filter-cnt-ia', ia);
+      setT('filter-cnt-fenk', fenk);
+
+      setT('vcf-cnt-res', `${res} kliyan`);
+      setT('vcf-cnt-attente', `${attente} kliyan`);
+      setT('vcf-cnt-fenk', `${fenk} kliyan`);
+      setT('vcf-cnt-all', `${total} kliyan`);
+    }
+
+    function getFilteredLeads() {
+      const query = (document.getElementById('leads-search-input')?.value || '').toLowerCase().trim();
+      return currentLeads.filter(l => {
+        if (activeLeadFilter !== 'all' && l.status !== activeLeadFilter) {
+          return false;
+        }
+        if (query) {
+          const p = (l.phone || '').toLowerCase();
+          const n = (l.client_name || '').toLowerCase();
+          const m = (l.last_message || '').toLowerCase();
+          const r = (l.last_response || '').toLowerCase();
+          return p.includes(query) || n.includes(query) || m.includes(query) || r.includes(query);
+        }
+        return true;
+      });
+    }
+
+    function filterLeads(filterStatus) {
+      activeLeadFilter = filterStatus;
+      document.querySelectorAll('.lead-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filterStatus);
+      });
+      renderLeadsTable(getFilteredLeads());
+    }
+
+    function applyLeadsSearch() {
+      renderLeadsTable(getFilteredLeads());
+    }
+
+    function renderLeadsTable(leads) {
+      const tbody = document.getElementById('leads-table-body');
+      if (!tbody) return;
+
+      if (!leads.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="padding:2.5rem; text-align:center; color:var(--admin-text-muted);">
+              <div style="font-size:1.5rem; margin-bottom:0.5rem;"></div>
+              <div>Aucune conversation trouvée dans cette catégorie.</div>
+              <small style="font-size:0.75rem;">Les messages reçus sur la Ligne #3 Physio Balance apparaîtront ici automatiquement.</small>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = leads.map(l => {
+        const cleanPhone = String(l.phone || '').replace(/\D/g, '');
+        const formattedPhone = cleanPhone.length === 8 ? ('+509 ' + cleanPhone.slice(0, 4) + '-' + cleanPhone.slice(4)) : ('+' + cleanPhone);
+        const waLink = `https://wa.me/${cleanPhone.length === 8 ? '509' + cleanPhone : cleanPhone}`;
+
+        let badgeHtml = '';
+        if (l.status === 'en_attente_responsable') {
+          badgeHtml = `<span style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); color:#f87171; padding:0.25rem 0.6rem; border-radius:6px; font-weight:700; font-size:0.72rem; display:inline-flex; align-items:center; gap:0.3rem;"> En attente responsab</span>`;
+        } else if (l.status === 'reservation_en_cours') {
+          badgeHtml = `<span style="background:rgba(26,111,181,0.18); border:1px solid rgba(26,111,181,0.4); color:var(--admin-accent); padding:0.25rem 0.6rem; border-radius:6px; font-weight:700; font-size:0.72rem; display:inline-flex; align-items:center; gap:0.3rem;"> Rezèvasyon ap fèt</span>`;
+        } else if (l.status === 'fenk_ekri') {
+          badgeHtml = `<span style="background:rgba(74,222,128,0.18); border:1px solid rgba(74,222,128,0.4); color:#4ade80; padding:0.25rem 0.6rem; border-radius:6px; font-weight:700; font-size:0.72rem; display:inline-flex; align-items:center; gap:0.3rem;"> Fenk ekri</span>`;
+        } else if (l.status === 'traite') {
+          badgeHtml = `<span style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-muted); padding:0.25rem 0.6rem; border-radius:6px; font-weight:600; font-size:0.72rem;"> Trete / Fini</span>`;
+        } else {
+          badgeHtml = `<span style="background:rgba(59,130,246,0.18); border:1px solid rgba(59,130,246,0.4); color:#60a5fa; padding:0.25rem 0.6rem; border-radius:6px; font-weight:600; font-size:0.72rem;"> IA ap diskite</span>`;
+        }
+
+        const dateStr = l.updated_at ? new Date(l.updated_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Récemment';
+
+        return `
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.05); transition:background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+            <td style="padding:0.85rem 1rem;">
+              <div style="font-weight:700; color:#F6FAFD;">${escapeHtml(l.client_name || 'Client Physio Balance')}</div>
+              <div style="font-size:0.75rem; color:var(--admin-accent); font-family:monospace; margin-top:0.2rem;">
+                ${formattedPhone}
+              </div>
+            </td>
+            <td style="padding:0.85rem 1rem;">
+              <div style="margin-bottom:0.35rem;">${badgeHtml}</div>
+              <select onchange="updateLeadStatus('${cleanPhone}', this.value)" style="background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.12); color:#F6FAFD; font-size:0.7rem; border-radius:4px; padding:0.2rem 0.35rem; cursor:pointer;">
+                <option value="fenk_ekri" ${l.status==='fenk_ekri'?'selected':''}> Fenk ekri</option>
+                <option value="ia_en_cours" ${l.status==='ia_en_cours'?'selected':''}> IA ap diskite</option>
+                <option value="en_attente_responsable" ${l.status==='en_attente_responsable'?'selected':''}> En attente responsab</option>
+                <option value="reservation_en_cours" ${l.status==='reservation_en_cours'?'selected':''}> Rezèvasyon ap fèt</option>
+                <option value="traite" ${l.status==='traite'?'selected':''}> Trete / Fini</option>
+              </select>
+            </td>
+            <td style="padding:0.85rem 1rem; max-width:240px;">
+              <div style="color:#F6FAFD; font-size:0.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(l.last_message || '')}">
+                « ${escapeHtml(l.last_message || 'Aucun message')} »
+              </div>
+            </td>
+            <td style="padding:0.85rem 1rem; max-width:240px;">
+              <div style="color:var(--admin-text-muted); font-size:0.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(l.last_response || '')}">
+                ${escapeHtml(l.last_response || 'En attente')}
+              </div>
+            </td>
+            <td style="padding:0.85rem 1rem; color:var(--admin-text-muted); font-size:0.75rem; white-space:nowrap;">
+              ${dateStr}
+            </td>
+            <td style="padding:0.85rem 1rem; text-align:right; white-space:nowrap;">
+              <div style="display:inline-flex; gap:0.4rem; align-items:center;">
+                <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-sm" style="background:linear-gradient(135deg,#25D366,#128C7E); color:#fff; border:none; padding:0.35rem 0.75rem; font-size:0.74rem; font-weight:600; text-decoration:none; border-radius:6px; display:inline-flex; align-items:center; gap:0.3rem;">
+                  Pran Relè ↗
+                </a>
+                <button onclick="deleteLead('${cleanPhone}')" class="btn btn-sm btn-secondary" style="color:#f87171; padding:0.35rem 0.5rem; font-size:0.74rem;" title="Retirer">
+                  
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function updateLeadStatus(phone, newStatus) {
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+
+        const leads = currentLeads;
+        const index = leads.findIndex(l => l.phone === phone);
+        if (index >= 0) {
+          leads[index].status = newStatus;
+          leads[index].updated_at = new Date().toISOString();
+
+          await sb.from('physiobalance_settings').upsert({
+            id: 'concierge_leads',
+            key: 'concierge_leads',
+            value: leads,
+            description: 'Liste des clients & conversations WhatsApp Concierge IA',
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+
+          updateLeadCounters(leads);
+          renderLeadsTable(getFilteredLeads());
+        }
+      } catch(e) {
+        alert('Erreur: ' + e.message);
+      }
+    }
+
+    async function deleteLead(phone) {
+      if (!confirm('Voulez-vous retirer ce contact de la liste ?')) return;
+      try {
+        const sb = window.supabaseClient || window.physioBalanceAdminSupabase || window.adminCore?.supabase;
+        if (!sb) return;
+
+        const filtered = currentLeads.filter(l => l.phone !== phone);
+        currentLeads = filtered;
+
+        await sb.from('physiobalance_settings').upsert({
+          id: 'concierge_leads',
+          key: 'concierge_leads',
+          value: filtered,
+          description: 'Liste des clients & conversations WhatsApp Concierge IA',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+
+        updateLeadCounters(filtered);
+        renderLeadsTable(getFilteredLeads());
+      } catch(e) {
+        alert('Erreur: ' + e.message);
+      }
+    }
+
+    // ============================================
+    // SIMULATEUR WHATSAPP FORMATÉ & SANS MARQUEURS IA
+    // ============================================
+    function formatForWhatsAppBrowser(text) {
+      if (!text || typeof text !== 'string') return '';
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '*$1*')
+        .replace(/__(.*?)__/g, '_$1_')
+        .replace(/^#{1,6}\s*(.+)$/gm, '*$1*')
+        .replace(/```[a-z]*\n?/gi, '')
+        .replace(/`/g, '')
+        .replace(/^(\s*)[-*]\s+/gm, '$1• ')
+        .replace(/\*\*/g, '*')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('gemini-api-key-input');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function clearAiChat() {
+      document.getElementById('ai-chat-messages').innerHTML = `
+        <div style="display:flex; justify-content:center;">
+          <span style="font-size:0.72rem; padding:0.2rem 0.6rem; border-radius:6px; background:rgba(26,111,181,0.12); color:var(--admin-accent); font-weight:600;">
+            Conversation réinitialisée
+          </span>
+        </div>
+      `;
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('ai-chat-input').value = text;
+      sendAiChatMessage();
+    }
+
+    function playChimeSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      } catch(e){}
+    }
+
+    function detectBookingIntentBrowser(message) {
+      if (!message || typeof message !== 'string') return false;
+      const m = message.toLowerCase();
+      const keywords = [
+        'randevou', 'rdv', 'rezerve', 'rezève', 'rezèv', 'reserv', 'plas', 'disponib',
+        'vle vin', 'ta renmen vin', 'vin jodi', 'vin demen', 'ede m rezerve', 'pou demen', 'pou jodi',
+        'non mwen se', 'm rele', 'nom:', 'nom :', 'email', '@', 'samdi', 'dimanch', 'lendi', 'madi', 'mèkredi', 'jedi', 'vandredi'
+      ];
+      return keywords.some(k => m.includes(k));
+    }
+
+    let simulatorChatHistory = [];
+    let liveServicesCache = [];
+
+    async function loadLiveServicesForBrowser() {
+      try {
+        const sb = window.adminCore?.supabase || window.supabaseClient;
+        if (sb) {
+          const { data } = await sb.from('physiobalance_services').select('name,price_htg,price_usd,duration,category,description').eq('is_active', true).order('sort_order', { ascending: true });
+          if (data && data.length) liveServicesCache = data;
+
+          const { data: cfg } = await sb.from('physiobalance_settings').select('value').eq('key', 'gemini_config').maybeSingle();
+          if (cfg?.value?.api_key) {
+            window._physiobalanceGeminiKey = cfg.value.api_key;
+            const input = document.getElementById('gemini-api-key-input');
+            if (input && !input.value) input.value = cfg.value.api_key;
+          }
+        }
+      } catch(e) {
+        console.warn('Could not fetch live services in browser:', e);
+      }
+    }
+    loadLiveServicesForBrowser();
+
+    async function sendAiChatMessage() {
+      const input = document.getElementById('ai-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chatContainer = document.getElementById('ai-chat-messages');
+
+      // Append user bubble
+      const userBubble = document.createElement('div');
+      userBubble.style.cssText = "align-self:flex-end; max-width:85%; background:rgba(26,111,181,0.18); border:1px solid rgba(26,111,181,0.4); border-radius:12px 12px 2px 12px; padding:0.75rem 1rem; font-size:0.85rem; color:#F6FAFD; line-height:1.45;";
+      userBubble.textContent = text;
+      chatContainer.appendChild(userBubble);
+
+      input.value = '';
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      // Check booking intent
+      const isBooking = detectBookingIntentBrowser(text);
+      if (isBooking) {
+        const alertPill = document.createElement('div');
+        alertPill.style.cssText = "align-self:center; font-size:0.75rem; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:0.35rem 0.75rem; border-radius:8px; display:flex; align-items:center; gap:0.35rem;";
+        alertPill.innerHTML = `Intention de réservation détectée — Alerte instantanée Physio Balance (+509 4747-7221)`;
+        chatContainer.appendChild(alertPill);
+      }
+
+      // Loading bubble
+      const loadingBubble = document.createElement('div');
+      loadingBubble.style.cssText = "align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.6rem 1rem; font-size:0.82rem; color:var(--admin-text-muted);";
+      loadingBubble.innerHTML = '<span class="loading-spinner" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:0.4rem;"></span> Le Concierge Physio Balance formule sa réponse...';
+      chatContainer.appendChild(loadingBubble);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      try {
+        if (!liveServicesCache.length) await loadLiveServicesForBrowser();
+
+        let servicesMenu = "";
+        if (liveServicesCache.length) {
+          servicesMenu = liveServicesCache.map(s => {
+            const dur = s.duration ? (' (' + s.duration + (String(s.duration).includes('min') || String(s.duration).includes('h') ? '' : ' min') + ')') : '';
+            const price = s.price_htg ? (Number(s.price_htg).toLocaleString('fr-FR') + 'HTG') : '';
+            const desc = s.description ? (' — Inclus : ' + s.description.trim().replace(/\n+/g, ', ')) : '';
+            return '• *' + s.name + '*' + dur + ' : ' + price + desc;
+          }).join('\n\n');
+        } else {
+          servicesMenu = 
+            "• *Silver Package Physiothérapie* (60 min) : 5 000 HTG — Inclus : Analyse équilibre musculo-squelettique, massage crânien & nuque, coiffure protectrice, thé ou café.\n\n" +
+            "• *Golden Physiothérapie* (60 min) : 7 000 HTG — Inclus : Analyse équilibre musculo-squelettique, masque capillaire, massage relaxant corps entier, coiffure, vin/thé/café.\n\n" +
+            "• *Diamond Physiothérapie* (60 min) : 10 000 HTG — Inclus : Masque luxe, massage relaxant corps entier, coiffure extra, vin/thé/café.\n\n" +
+            "• *Massage relaxant Silver* (45 min) : 10 000 HTG — Inclus : Bain moussant, thé/café, massage relaxant complet.\n\n" +
+            "• *Massage relaxant Golden* (45 min) : 12 000 HTG — Inclus : Bain moussant, vin, plateau charcuterie, massage relaxant complet.";
+        }
+
+        const haitiHour = (new Date().getUTCHours() - 5 + 24) % 24;
+        const isMorning = haitiHour >= 5 && haitiHour < 12;
+        const greetingGuide = isMorning ? "Bonjou (créole) / Bonjour (français)" : "Bonswa (créole) / Bonsoir (français)";
+
+        const langChoice = document.getElementById('ai-language-preference')?.value || 'auto';
+        let langInstruction = '';
+        if (langChoice === 'ht') {
+          langInstruction = "RÈGLE LINGUISTIQUE STRICTE : Tu dois répondre EXCLUSIVEMENT en Créole Haïtien (Kreyòl).";
+        } else if (langChoice === 'fr') {
+          langInstruction = "RÈGLE LINGUISTIQUE STRICTE : Tu dois répondre EXCLUSIVEMENT en Français.";
+        } else {
+          langInstruction = "RÈGLE LINGUISTIQUE : Adapte-toi à la langue du client (Créole ou Français).";
+        }
+
+        const systemPrompt = `Tu es le Concierge d'accueil officiel et attentionné de 'Physio Balance' sur WhatsApp (ne donne AUCUN prénom comme Florence, tu représentes directement la maison Physio Balance).
+Sanctuaire de bien-être, Physiothérapie et Massages à Delmas 65, Rue Durandisse #10, Port-au-Prince, Haïti.
+HORAIRES : TOUS LES JOURS (7j/7) de 07h00 à 17h00.
+TÉLÉPHONE / MONCASH / NATCASH : +509 4747-7221.
+SALUTATION SELON L'HEURE LOCALE EN HAÏTI : Actuellement c'est le ${isMorning ? 'matin' : 'soir/après-midi'}. Utilise impérativement : ${greetingGuide}. Ne confonds jamais bonjour et bonsoir !
+
+${langInstruction}
+
+SERVICES & PRIX EN DIRECT DU SITE (AVEC DESCRIPTIONS) :
+${servicesMenu}
+
+DIRECTIVES DE LOGIQUE ET ROUTAGE DES SOINS :
+1. SI LE CLIENT PARLE DE MASSAGE ("masaj", "massage", "detant kò") :
+   -> Réponds UNIQUEMENT sur les MASSAGES (Silver 10 000 HTG, Golden 12 000 HTG, Diamond 15 000 HTG) ! Ne parle SURTOUT PAS de Physiothérapie !
+2. SI LE CLIENT PARLE DE HEAD SPA ("physiothérapie", "cheve", "tèt", "locks") :
+   -> Réponds UNIQUEMENT sur le HEAD SPA JAPONAIS (Silver 5 000 HTG, Golden 7 000 HTG, Diamond 10 000 HTG, Locks 6 000 HTG) !
+3. SI LE CLIENT PARLE DE COMBOS ("combo") :
+   -> Réponds UNIQUEMENT sur les COMBOS (Combo 1 à 12 000 HTG, Combo 2 à 12 000 HTG, Combo 3 à 15 000 HTG) !
+4. SI LE CLIENT POSE UNE QUESTION GÉNÉRALE ("ki sèvis nou genyen ?", "quels sont vos soins ?") :
+   -> Donne un aperçu concis des 3 univers (Physiothérapie dès 5 000 HTG, Massages dès 10 000 HTG, Combos dès 12 000 HTG).
+5. TON 100% HUMAIN, CHALEUREUX ET ÉLÉGANT : Prends le temps d'accueillir et de détailler les soins avec bienveillance.
+6. EN CAS DE QUESTION INCONNUE OU COMPLEXE : Dis poliment de patienter, le responsable va prendre le relais.
+7. FORMATAGE WHATSAPP : Gras avec une seule étoile (*gras*), JAMAIS de double étoile (**).`;
+
+        const apiKey = document.getElementById('gemini-api-key-input').value.trim() || window._physiobalanceGeminiKey || '';
+        let aiReply = "";
+
+        if (apiKey) {
+          const contents = [
+            ...simulatorChatHistory,
+            { role: 'user', parts: [{ text: text }] }
+          ];
+
+          const models = ['gemini-3-flash-preview', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+          for (const m of models) {
+            try {
+              const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + apiKey, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  system_instruction: { parts: [{ text: systemPrompt }] },
+                  contents: contents,
+                  generationConfig: { temperature: 0.35, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } }
+                })
+              });
+              if (res.ok) {
+                const data = await res.json();
+                aiReply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (aiReply) break;
+              }
+            } catch(e) {}
+          }
+        }
+
+        if (!aiReply) {
+          aiReply = generateSmartLocalResponseBrowser(text, liveServicesCache);
+        }
+
+        aiReply = formatForWhatsAppBrowser(aiReply);
+
+        // Record turn in browser history
+        simulatorChatHistory.push({ role: 'user', parts: [{ text: text }] });
+        simulatorChatHistory.push({ role: 'model', parts: [{ text: aiReply }] });
+        if (simulatorChatHistory.length > 12) simulatorChatHistory.splice(0, 2);
+
+        lastGeneratedAiReply = aiReply;
+
+        loadingBubble.style.cssText = "align-self:flex-start; max-width:85%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px 12px 12px 2px; padding:0.75rem 1rem; font-size:0.85rem; color:#F6FAFD; line-height:1.45; white-space:pre-wrap;";
+        loadingBubble.textContent = aiReply;
+
+        // Auto-save lead in test view
+        const testPhone = document.getElementById('ai-test-real-phone')?.value.trim() || '50938441234';
+        const cleanP = testPhone.replace(/\D/g, '');
+        const existingIdx = currentLeads.findIndex(l => l.phone === cleanP);
+        const newLeadObj = {
+          phone: cleanP,
+          client_name: 'Test Simulator (+' + cleanP + ')',
+          status: isBooking ? 'reservation_en_cours' : (aiReply.includes('patienter') ? 'en_attente_responsable' : 'ia_en_cours'),
+          last_message: text,
+          last_response: aiReply,
+          updated_at: new Date().toISOString()
+        };
+        if (existingIdx >= 0) currentLeads[existingIdx] = newLeadObj;
+        else currentLeads.unshift(newLeadObj);
+        updateLeadCounters(currentLeads);
+        renderLeadsTable(getFilteredLeads());
+
+      } catch (err) {
+        loadingBubble.textContent = formatForWhatsAppBrowser(generateSmartLocalResponseBrowser(text, liveServicesCache));
+        lastGeneratedAiReply = loadingBubble.textContent;
+      } finally {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+    }
+
+    function generateSmartLocalResponseBrowser(input, services = []) {
+      const text = (input || '').toLowerCase();
+      const isBonswa = text.includes('bonswa') || text.includes('bonsoir');
+      const isBonjou = text.includes('bonjou') || text.includes('bonjour');
+      const salut = isBonswa ? "Bonsoir !" : (isBonjou ? "Bonjour !" : "Bonjour et bienvenue chez Physio Balance !");
+
+      if (text.includes('kote') || text.includes('adrès') || text.includes('adres') || text.includes('adresse') || text.includes('situé') || text.includes('horaire') || text.includes('heure')) {
+        return formatForWhatsAppBrowser(
+          salut + "\n\n" +
+          "C'est un réel plaisir de vous renseigner sur *Physio Balance* :\n\n" +
+          " *Notre Adresse :*\n" +
+          "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti.\n" +
+          "*(Sanctuaire calme et sécurisé avec parking privé surveillé réservé à notre clientèle).*\n\n" +
+          " *Horaires d'Ouverture :*\n" +
+          "• *Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00* (7h du matin à 5h de l'après-midi).\n\n" +
+          "Quel jour et quelle heure vous conviendraient pour votre séance ?"
+        );
+      }
+
+      if (text.includes('pri') || text.includes('prix') || text.includes('konbyen') || text.includes('combien') || text.includes('tarif') || text.includes('physiothérapie') || text.includes('soin') || text.includes('massage')) {
+        if (text.includes('massage')) {
+          return formatForWhatsAppBrowser(
+            salut + "\n\n" +
+            "Voici les détails de nos soins pour les *Massages relaxants du corps* chez Physio Balance :\n\n" +
+            "• *Silver Package* (45 min) — *10 000 HTG* (Duo : 15 000 HTG)\n" +
+            "  _Inclus : Bain moussant chaud relaxant, thé ou café délicatement servi, massage relaxant complet du corps pour libérer le stress._\n\n" +
+            "• *Golden Package* (45 min) — *12 000 HTG* (Duo : 20 000 HTG)\n" +
+            "  _Inclus : Bain moussant parfumé, verre de vin fin, délicieux plateau de charcuterie, grand massage relaxant complet du corps._\n\n" +
+            "• *Diamond Package* (45 min) — *15 000 HTG* (Duo : 25 000 HTG)\n" +
+            "  _Inclus : Formule festive idéale pour anniversaire ou célébration avec gâteau gourmand, vin ou champagne, bain moussant, plateau de charcuterie et grand massage relaxant complet._\n\n" +
+            "Quel forfait aimeriez-vous découvrir ?"
+          );
+        }
+
+        return formatForWhatsAppBrowser(
+          salut + "\n\n" +
+          "Voici nos tarifs officiels et le contenu détaillé de nos rituels de *Physiothérapie &amp; Thérapie Manuelle* chez Physio Balance :\n\n" +
+          "• *Silver Package Physiothérapie* (60 min) — *5 000 HTG* (Duo : 9 000 HTG)\n" +
+          "  _Inclus : Thé ou Café offert, analyse personnalisée du équilibre musculo-squelettique, cascade d'hydrothérapie japonaise, massage crânien et de la nuque, coiffure protectrice simple ou mise en rouleaux._\n\n" +
+          "• *Golden Physiothérapie* (60 min) — *7 000 HTG* (Duo : 12 000 HTG)\n" +
+          "  _Inclus : Diagnostic équilibre musculo-squelettique, masque capillaire traitant en profondeur, grand massage relaxant du corps entier, coiffure protectrice, avec vin, thé ou café au choix._\n\n" +
+          "• *Diamond Physiothérapie* (60 min) — *10 000 HTG*\n" +
+          "  _Inclus : L'expérience suprême avec masque réparateur d'exception, grand massage relaxant du corps entier, coiffure extra au choix, avec vin fin, thé ou café._\n\n" +
+          "• *Silver Physiothérapie Posture &amp; Mobilité* (60 min) — *6 000 HTG* (Duo : 10 000 HTG)\n" +
+          "  _Inclus : Soin nettoyant et assainissant spécifique pour locks, massage crânien et séchage professionnel soigné._\n\n" +
+          " *Option Vidéo Souvenir 4K :* +500 HTG (réseaux sociaux) ou +1 000 HTG (usage privé exclusif WhatsApp).\n\n" +
+          "Lequel de ces soins vous intéresse ?"
+        );
+      }
+
+      return formatForWhatsAppBrowser(
+        salut + "\n\n" +
+        "Bienvenue chez *Physio Balance*, votre sanctuaire de bien-être à Delmas 65.\n\n" +
+        "Afin de vous donner la réponse la plus précise et personnalisée, je vous prie de patienter un court instant : je transmets votre message à notre responsable qui va prendre le relais et vous répondre directement ici même sur WhatsApp."
+      );
+    }
+
+    async function sendLastAiResponseToRealPhone() {
+      const phoneInput = document.getElementById('ai-test-real-phone');
+      const phone = phoneInput.value.trim().replace(/\D/g, '');
+      if (!phone) {
+        alert("Veuillez saisir un numéro de téléphone valide (ex: 509 3844-1234).");
+        return;
+      }
+      if (!lastGeneratedAiReply) {
+        alert("Veuillez d'abord générer une réponse dans le simulateur.");
+        return;
+      }
+
+      const formatted = phone.length === 8 ? ('509' + phone) : phone;
+
+      try {
+        const payload = {
+          to: formatted,
+          message: lastGeneratedAiReply,
+          kind: 'manual_direct',
+          mode: 'sync',
+          account_index: 3
+        };
+
+        if (currentConciergePdf && currentConciergePdf.pdf_base64 && currentConciergePdf.auto_send_on_pricing !== false) {
+          payload.pdf_base64 = currentConciergePdf.pdf_base64;
+          payload.pdf_file_name = currentConciergePdf.file_name || 'PhysioBalance_Grille_Tarifaire_Services.pdf';
+        }
+
+        const res = await fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/messages/send', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          alert('Message IA envoyé avec succès sur le numéro +' + formatted + ' via la Ligne #3 Physio Balance !');
+        } else {
+          alert("Erreur lors de l'envoi : HTTP " + res.status);
+        }
+      } catch(e) {
+        alert("Erreur réseau : " + e.message);
+      }
+    }
+
+    // ============================================
+    // GESTION DES LISTES & FICHES CONTACTS VCARD POUR LE TÉLÉPHONE
+    // ============================================
+    function generateVCardBrowser(name, phone, note = '', category = 'Physio Balance') {
+      const clean = String(phone || '').replace(/\D/g, '');
+      const formatted = clean.length === 8 ? ('+509' + clean) : ('+' + clean);
+      const displayName = name ? `[${category}] ${name}` : `[${category}] ${formatted}`;
+      return [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `FN:${displayName}`,
+        `N:;${displayName};;;`,
+        `TEL;TYPE=CELL:${formatted}`,
+        `CATEGORIES:${category}`,
+        `NOTE:${note || 'Enregistre otomatikman pa Concierge IA Physio Balance'}`,
+        'END:VCARD'
+      ].join('\r\n');
+    }
+
+    function generateMultiVcfBrowser(leads, categoryName = 'Physio Balance') {
+      if (!Array.isArray(leads) || !leads.length) return '';
+      return leads.map(l => {
+        const clean = String(l.phone || '').replace(/\D/g, '');
+        const formatted = clean.length === 8 ? ('+509' + clean) : ('+' + clean);
+        let cat = 'Physio Balance-KLIYAN';
+        if (l.status === 'reservation_en_cours') cat = 'Physio Balance-REZÈV';
+        else if (l.status === 'en_attente_responsable') cat = 'Physio Balance-ATTENTE';
+        else if (l.status === 'fenk_ekri') cat = 'Physio Balance-NOUVO';
+
+        const displayName = l.client_name ? `[${cat}] ${l.client_name}` : `[${cat}] ${formatted}`;
+        return [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${displayName}`,
+          `N:;${displayName};;;`,
+          `TEL;TYPE=CELL:${formatted}`,
+          `CATEGORIES:${categoryName || cat}`,
+          `NOTE:Dènye mesaj: ${(l.last_message || '').replace(/\r?\n/g, ' ')}`,
+          'END:VCARD'
+        ].join('\r\n');
+      }).join('\r\n');
+    }
+
+    async function sendContactListToWhatsAppPhone(listType = 'all') {
+      const physiobalancePhone = document.getElementById('ai-alert-phone')?.value.replace(/\D/g, '') || '50947477221';
+      let filtered = currentLeads;
+      let label = 'Tout Kontak yo';
+
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+        label = 'Rezèvasyon ki ap fèt';
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+        label = 'Kliyan En Attente';
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+        label = 'Nouvo Kliyan (Fenk Ekri)';
+      }
+
+      if (!filtered.length) {
+        alert('Pa gen kontak ki koresponn nan lis sa a kounye a.');
+        return;
+      }
+
+      if (!confirm(`Èske w vle voye fichye ${filtered.length} kontak pou lis "${label}" sa a sou WhatsApp salon an (+${physiobalancePhone}) ?`)) {
+        return;
+      }
+
+      try {
+        const vcfData = generateMultiVcfBrowser(filtered, 'Physio Balance');
+        const base64Vcf = btoa(unescape(encodeURIComponent(vcfData)));
+        const fileName = `Lis_${label.replace(/[\s\/]/g, '_')}_${filtered.length}_kontak.vcf`;
+
+        const messageText = 
+          ` *Physio Balance — LIS KONTAK WHATSAPP:* ${label}\n\n` +
+          ` *Total Kontak :* ${filtered.length} kliyan\n` +
+          ` *Dat / Lè :* ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}\n\n` +
+          ` *Kouman pou w sèvi avè l sou telefòn ou :*\n` +
+          `1. Klike sou fichye *.vcf* ki tache anba a.\n` +
+          `2. Telefòn ou ap mande w: « Enpòte tout kontak yo ? » Peze *Wi*.\n` +
+          `3. Nan WhatsApp, w ap jwenn tout kontak sa yo anrejistre ak tag yo pou w kreye yon *Liste de diffusion* rapidman !\n\n` +
+          `_Fichye prepare pa Concierge IA Physio Balance._`;
+
+        const res = await fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/messages/send', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            to: physiobalancePhone,
+            message: messageText,
+            kind: 'manual_direct',
+            mode: 'sync',
+            account_index: 3,
+            pdf_base64: base64Vcf,
+            pdf_file_name: fileName
+          })
+        });
+
+        if (res.ok) {
+          alert(`Succès ! Fichye ${filtered.length} kontak pou lis "${label}" la voye sou WhatsApp +${physiobalancePhone} !`);
+        } else {
+          alert(`Erè pandan voye a : HTTP ${res.status}`);
+        }
+      } catch(e) {
+        alert('Erè rezo : ' + e.message);
+      }
+    }
+
+    function downloadContactListVcf(listType = 'all') {
+      let filtered = currentLeads;
+      let label = 'Tout_Kontak';
+
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+        label = 'Rezèvasyon';
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+        label = 'En_Attente';
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+        label = 'Nouvo_Kliyan';
+      }
+
+      if (!filtered.length) {
+        alert('Pa gen kontak nan lis sa a.');
+        return;
+      }
+
+      const vcfData = generateMultiVcfBrowser(filtered, 'Physio Balance');
+      const blob = new Blob([vcfData], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PhysioBalance_${label}_${filtered.length}_kontak.vcf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function pushBroadcastFromBrowser() {
+      const listSelect = document.getElementById('broadcast-list-select');
+      const listType = listSelect ? listSelect.value : 'all';
+      const msgInput = document.getElementById('broadcast-message-text');
+      const text = msgInput ? msgInput.value.trim() : '';
+
+      if (!text) {
+        alert("Tanpri ekri mesaj ou vle pouse a anvan.");
+        return;
+      }
+
+      let filtered = currentLeads;
+      let label = 'Tout Kontak yo';
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+        label = 'Rezèvasyon ki ap Fèt';
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+        label = 'Kliyan En Attente';
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+        label = 'Nouvo Kliyan (Fenk Ekri)';
+      }
+
+      if (!filtered.length) {
+        alert(`Pa gen okenn kontak nan lis "${label}" la.`);
+        return;
+      }
+
+      if (!confirm(`Èske w vle POUSÉ (Push) mesaj sa a sou WhatsApp bay ${filtered.length} kliyan nan lis "${label}" la dirèkteman sou Liy #3 Physio Balance ?`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btn-push-broadcast');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Envoi an kou...';
+      }
+
+      try {
+        let sentCount = 0;
+        let failCount = 0;
+        const cleanMsg = formatForWhatsAppBrowser(text);
+
+        for (const lead of filtered) {
+          const rawPhone = String(lead.phone || '').replace(/\D/g, '');
+          const cleanPhone = rawPhone.length === 8 ? ('509' + rawPhone) : rawPhone;
+          if (cleanPhone.length < 8) continue;
+
+          const payload = {
+            account_index: 3,
+            to: cleanPhone,
+            message: cleanMsg,
+            kind: 'manual',
+            mode: 'async'
+          };
+
+          if (currentConciergePdf && currentConciergePdf.pdf_base64) {
+            payload.pdf_base64 = currentConciergePdf.pdf_base64;
+            payload.pdf_file_name = currentConciergePdf.file_name || 'PhysioBalance_Grille_Tarifaire_Services.pdf';
+          }
+
+          try {
+            const res = await fetch('https://cvisual-whatsapp-gateway-e79p.onrender.com/api/v1/messages/send', {
+              method: 'POST',
+              headers: {
+                'Authorization': 'Bearer cv_live_c49cffb16d81c93c65e3458349643294ada76c645b16e40c',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) sentCount++;
+            else failCount++;
+          } catch(e) {
+            failCount++;
+          }
+        }
+
+        alert(`Operasyon PUSH fini ! ${sentCount} mesaj mete nan file d'attente WhatsApp avèk siksè pou lis "${label}" la !`);
+        if (msgInput) msgInput.value = '';
+      } catch(err) {
+        alert('Erè pandan operasyon PUSH la : ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="zap"></i> Pouse Mesaj la Kounye a sou Tout Lis la';
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+    }
+
+    function copyBroadcastNumbers(listType = 'all') {
+      let filtered = currentLeads;
+      if (listType === 'reservation_en_cours') {
+        filtered = currentLeads.filter(l => l.status === 'reservation_en_cours');
+      } else if (listType === 'en_attente_responsable') {
+        filtered = currentLeads.filter(l => l.status === 'en_attente_responsable');
+      } else if (listType === 'fenk_ekri') {
+        filtered = currentLeads.filter(l => l.status === 'fenk_ekri');
+      }
+
+      if (!filtered.length) {
+        alert('Pa gen nimewo nan lis sa a.');
+        return;
+      }
+
+      const numbers = filtered.map(l => {
+        const clean = String(l.phone || '').replace(/\D/g, '');
+        return clean.length === 8 ? ('+509 ' + clean) : ('+' + clean);
+      }).join(', ');
+
+      navigator.clipboard.writeText(numbers).then(() => {
+        alert(`${filtered.length} nimewo telefòn kopye nan papye-près (clipboard) ou ! Ou ka kole yo nan WhatsApp.`);
+      }).catch(() => {
+        prompt('Kopye nimewo sa yo :', numbers);
+      });
+    }
+
+    async function triggerProcessUnreadMessages() {
+      const btn = document.getElementById('btn-process-unread');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:0.3rem;"></span> Analiz ap fèt sou WhatsApp...';
+      }
+
+      if (typeof showAdminToast === 'function') {
+        showAdminToast('info', 'Analiz ap fèt sou liy WhatsApp Physio Balance (#3)... Mesaj ki poko jwenn repons yo ap trete.');
+      }
+
+      try {
+        const GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
+        const API_KEY = 'cv_live_admin_6094ed1bf65bf0945706d3d7';
+
+        const res = await fetch(`${GATEWAY_URL}/api/v1/accounts/3/process-unread`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${API_KEY}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok) {
+          const results = data.results || {};
+          const repliesSent = results.repliesSent || 0;
+          const unreadFound = results.unreadFound || 0;
+
+          let msg = `Analiz fini ak siksè !`;
+          if (unreadFound === 0) {
+            msg += `Pa gen okenn mesaj an reta ki te bezwen repons (tout kliyan te deja jwenn repons).`;
+          } else {
+            msg += ` ${unreadFound} mesaj jwenn, ${repliesSent} repons voye otomatikman.`;
+          }
+
+          if (typeof showAdminToast === 'function') {
+            showAdminToast('success', msg);
+          } else {
+            alert(msg);
+          }
+
+          if (typeof fetchConciergeLeads === 'function') {
+            fetchConciergeLeads(true);
+          }
+        } else {
+          const err = data.error || 'Erè pandan analiz mesaj yo sou sèvè a.';
+          if (typeof showAdminToast === 'function') {
+            showAdminToast('error', ` ${err}`);
+          } else {
+            alert(`Erè: ${err}`);
+          }
+        }
+      } catch (err) {
+        console.error('Trigger unread error:', err);
+        if (typeof showAdminToast === 'function') {
+          showAdminToast('error', `Erè koneksyon ak sèvè: ${err.message}`);
+        } else {
+          alert(`Erè koneksyon: ${err.message}`);
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    }
+
+    // Expose handlers to global window for HTML inline event handlers
+    window.saveGeminiConfig = saveGeminiConfig;
+    window.toggleApiKeyVisibility = toggleApiKeyVisibility;
+    window.loadConciergePdfConfig = loadConciergePdfConfig;
+    window.saveConciergePdfConfig = saveConciergePdfConfig;
+    window.previewCurrentPdf = previewCurrentPdf;
+    window.deleteConciergePdf = deleteConciergePdf;
+    window.fetchConciergeLeads = fetchConciergeLeads;
+    window.triggerProcessUnreadMessages = triggerProcessUnreadMessages;
+    window.filterLeads = filterLeads;
+    window.applyLeadsSearch = applyLeadsSearch;
+    window.updateLeadStatus = updateLeadStatus;
+    window.deleteLead = deleteLead;
+    window.clearAiChat = clearAiChat;
+    window.sendQuickPrompt = sendQuickPrompt;
+    window.sendAiChatMessage = sendAiChatMessage;
+    window.sendLastAiResponseToRealPhone = sendLastAiResponseToRealPhone;
+    window.sendContactListToWhatsAppPhone = sendContactListToWhatsAppPhone;
+    window.downloadContactListVcf = downloadContactListVcf;
+    window.copyBroadcastNumbers = copyBroadcastNumbers;
+    window.pushBroadcastFromBrowser = pushBroadcastFromBrowser;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadGeminiConfig();
+      loadConciergePdfConfig();
+      fetchConciergeLeads();
+      // Auto-refresh leads every 10 seconds
+      if (window._conciergeLeadsInterval) clearInterval(window._conciergeLeadsInterval);
+      window._conciergeLeadsInterval = setInterval(() => fetchConciergeLeads(false), 10000);
+    });
+
+</script>
+</body>
+</html>

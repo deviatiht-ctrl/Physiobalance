@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services - Physio Balance Admin</title>
+  
+  <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <script src="../vendor/supabase/supabase.min.js">
+    // ————————— PDF SERVICE CATALOGUE EXPORT —————————
+    window.openPdfCatalogueModal = function() {
+      const modal = document.getElementById('pdf-catalogue-modal');
+      if (modal) {
+        modal.style.display = 'flex';
+        renderPdfCatalogue();
+      }
+    };
+
+    window.closePdfCatalogueModal = function() {
+      const modal = document.getElementById('pdf-catalogue-modal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.switchPdfTheme = function(theme) {
+      const container = document.getElementById('pdf-modal-container');
+      if (container) {
+        if (theme === 'light') {
+          container.classList.remove('pdf-theme-dark');
+          container.classList.add('pdf-theme-light');
+        } else {
+          container.classList.remove('pdf-theme-light');
+          container.classList.add('pdf-theme-dark');
+        }
+      }
+    };
+
+    window.triggerPrintCatalogue = function() {
+      window.print();
+    };
+
+    window.copyWhatsappCatalogue = function() {
+      if (!allServices || !allServices.length) return;
+
+      let msg = ' *PHYSIO BALANCE & BIEN-ÊTRE* \n';
+      msg += 'Delmas 65, Rue Durandisse #10\n';
+      msg += ' +509 4747-7221 · www.physiobalance.ht\n\n';
+      msg += ' *CARTE OFFICIELLE DES SOINS & TARIFS* \n\n';
+
+      const groups = {};
+      allServices.filter(s => s.is_active !== false).forEach(s => {
+        const cat = CATEGORY_LABELS[s.category] || s.category || 'Nos Soins';
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(s);
+      });
+
+      Object.keys(groups).forEach(cat => {
+        msg += '────────────\n';
+        msg += ' *' + cat.toUpperCase() + '*\n';
+        msg += '────────────\n';
+        groups[cat].forEach(s => {
+          msg += '• *' + s.name + '* (' + (s.duration || '60 min') + ')\n';
+          if (s.description) msg += '  _' + s.description.trim() + '_\n';
+          msg += '   *' + Number(s.price_htg || 0).toLocaleString() + 'HTG*\n\n';
+        });
+      });
+
+      msg += ' *Horaires :* Mar-Sam 08h-20h | Dim-Lun 08h-18h\n';
+      msg += ' _Réservez directement sur WhatsApp ou en ligne !_';
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => {
+          alert('Le menu complet des soins a été copié au format WhatsApp ! Vous pouvez le coller directement dans votre conversation avec le client.');
+        }).catch(() => prompt('Copiez le texte WhatsApp ci-dessous :', msg));
+      } else {
+        prompt('Copiez le texte WhatsApp ci-dessous :', msg);
+      }
+    };
+
+    function renderPdfCatalogue() {
+      const container = document.getElementById('catalogue-services-body');
+      if (!container) return;
+
+      if (!allServices || !allServices.length) {
+        container.innerHTML = '<div class="text-center text-muted" style="padding:2rem;">Aucun service disponible pour l\'instant.</div>';
+        return;
+      }
+
+      // Group active services by category
+      const activeServices = allServices.filter(s => s.is_active !== false && !s.is_extra);
+      const groups = {};
+
+      activeServices.forEach(s => {
+        const catKey = s.category || 'autre';
+        const catTitle = CATEGORY_LABELS[catKey] || catKey;
+        if (!groups[catTitle]) groups[catTitle] = [];
+        groups[catTitle].push(s);
+      });
+
+      let htmlContent = '';
+
+      Object.keys(groups).forEach(catTitle => {
+        const services = groups[catTitle];
+        htmlContent += `
+          <div class="pdf-cat-block" style="margin-bottom:1.5rem;">
+            <div class="pdf-cat-header" style="font-family:'Plus Jakarta Sans',serif;font-size:1.3rem;letter-spacing:0.12em;text-transform:uppercase;color:#1A6FB5;border-bottom:1px solid rgba(26,111,181,0.35);padding-bottom:0.4rem;margin-bottom:0.9rem;display:flex;align-items:center;justify-content:space-between;">
+              <span style="display:inline-flex;align-items:center;gap:0.45rem;"><i data-lucide="sparkles" style="width:16px;height:16px;color:#1A6FB5;"></i> ${esc(catTitle)}</span>
+              <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:0.75rem;letter-spacing:0.04em;opacity:0.7;font-weight:400;">${services.length} soin${services.length > 1 ? 's' : ''}</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));gap:0.85rem;">
+              ${services.map(s => {
+                const priceHtg = Number(s.price_htg || 0).toLocaleString() + 'HTG';
+                return `
+                  <div class="pdf-card-box" style="background:rgba(255,255,255,0.03);border:1px solid rgba(26,111,181,0.18);border-radius:10px;padding:0.9rem 1.1rem;display:flex;flex-direction:column;justify-content:space-between;gap:0.5rem;">
+                    <div>
+                      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:0.5rem;">
+                        <h4 style="margin:0;font-size:0.98rem;font-weight:700;color:#F6FAFD;" class="pdf-card-title">${esc(s.name)}</h4>
+                        <span class="pdf-meta-pill" style="font-size:0.72rem;background:rgba(26,111,181,0.15);color:#1A6FB5;padding:0.15rem 0.5rem;border-radius:12px;font-weight:600;white-space:nowrap;">
+                          ${esc(s.duration || '60 MIN')}
+                        </span>
+                      </div>
+                      ${s.description ? `<p style="margin:0.35rem 0 0;font-size:0.79rem;line-height:1.45;color:rgba(245,245,240,0.7);" class="pdf-card-desc">${esc(s.description)}</p>` : ''}
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px dashed rgba(255,255,255,0.08);padding-top:0.4rem;margin-top:0.2rem;" class="pdf-divider">
+                      <span style="font-size:0.72rem;color:rgba(245,245,240,0.5);">Tarif par séance</span>
+                      <strong class="pdf-gold-text" style="font-size:1.05rem;font-weight:800;color:#1A6FB5;">${priceHtg}</strong>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = htmlContent;
+      if (window.lucide) lucide.createIcons(); // pdf catalogue
+    }
+
+</script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <style>
+    .toggle-switch{position:relative;width:44px;height:24px;display:inline-block;vertical-align:middle}
+    .toggle-switch input{opacity:0;width:0;height:0}
+    .toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.12);border-radius:24px;cursor:pointer;transition:.25s}
+    .toggle-slider::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.25s}
+    .toggle-switch input:checked+.toggle-slider{background:var(--admin-success)}
+    .toggle-switch input:checked+.toggle-slider::before{transform:translateX(20px)}
+  </style>
+
+  <style>
+    /* PDF Catalogue Modal & Print Styles */
+    .pdf-modal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 1.25rem;
+    }
+    .pdf-theme-dark #physiobalance-printable-catalogue {
+      background: #121B12;
+      color: #F6FAFD;
+      border: 1px solid rgba(26, 111, 181, 0.4);
+    }
+    .pdf-theme-light #physiobalance-printable-catalogue {
+      background: #ffffff;
+      color: #1a1a1a;
+      border: 1px solid #d1d5db;
+    }
+    .pdf-theme-light .pdf-gold-text {
+      color: #92400e !important;
+    }
+    .pdf-theme-light .pdf-card-box {
+      background: #f9fafb !important;
+      border: 1px solid #e5e7eb !important;
+    }
+    .pdf-theme-light .pdf-meta-pill {
+      background: #e5e7eb !important;
+      color: #374151 !important;
+    }
+    .pdf-theme-light .pdf-divider {
+      border-color: #e5e7eb !important;
+    }
+    .pdf-theme-light .pdf-cat-header {
+      border-bottom: 2px solid #b45309 !important;
+      color: #92400e !important;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #pdf-catalogue-modal,
+      #pdf-catalogue-modal .modal,
+      #physiobalance-printable-catalogue,
+      #physiobalance-printable-catalogue * {
+        visibility: visible !important;
+      }
+      #pdf-catalogue-modal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        overflow: visible !important;
+        z-index: 99999 !important;
+      }
+      #pdf-catalogue-modal .modal {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+      .pdf-modal-toolbar, .modal-close, .modal-header {
+        display: none !important;
+      }
+      #physiobalance-printable-catalogue {
+        margin: 0 auto !important;
+        padding: 10mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      .pdf-card-box {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .pdf-cat-block {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="sidebar-logo">
+        <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">Physio Balance<span>Administration</span></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a href="reservations.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Réservations
+          <span class="badge" id="pending-count">0</span>
+        </a>
+        <a href="pos.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>Caisse / POS</a>
+        <a href="retraits.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Retraits & Revenus</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Contenu</div>
+        <a href="posts.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Posts & Vidéos
+        </a>
+        <a href="formations.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Formations</a>
+        <a href="services.html" class="nav-item active">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Services
+        </a>
+        <a href="products.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Produits
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Utilisateurs</div>
+        <a href="clients.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Clients
+        </a>
+        <a href="emails.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          Templates Email
+        </a>
+                <a href="contenu-video.html" class="nav-item">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>Contenu Vidéo
+          </a>
+          <a href="whatsapp.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          WhatsApp Gateway
+        </a>
+<a href="messages.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          Messages
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Système</div>
+        <a href="settings.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Paramètres
+        </a>
+        <a href="../index.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          Voir le site
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="user-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name">Admin</div>
+          <div class="sidebar-user-role">Administrateur</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="page-title">Services</h1>
+      </div>
+      <div class="header-right">
+        <div class="header-search">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text" placeholder="Rechercher..." id="search-input">
+        </div>
+        <a href="reservations.html#availability" class="btn btn-secondary" style="text-decoration: none;">
+          <i data-lucide="calendar" style="width:16px;height:16px;vertical-align:-3px;"></i> Gestion des disponibilités
+        </a>
+        <button class="btn btn-secondary" id="export-pdf-btn" onclick="openPdfCatalogueModal()" style="display:inline-flex;align-items:center;gap:0.45rem;border:1px solid rgba(26,111,181,0.4);color:#1A6FB5;background:rgba(26,111,181,0.08);font-weight:600;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Exporter Carte PDF
+        </button>
+        <button class="btn btn-primary" id="add-service-btn">+ Ajouter un service</button>
+        <button class="header-btn" id="logout-btn" title="Déconnexion">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="glass-card stat-card">
+          <div class="stat-icon gold">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total services</div>
+          </div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-icon green">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-active">0</div>
+            <div class="stat-label">Actifs</div>
+          </div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-icon blue">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-categories">0</div>
+            <div class="stat-label">Catégories</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Manager -->
+      <div class="glass-card" id="cat-section">
+        <div class="card-header" style="cursor:pointer;" onclick="toggleCatSection()">
+          <div>
+            <h3 class="card-title">Gestion des catégories</h3>
+            <p class="card-subtitle">Créez, modifiez ou supprimez les types de services</p>
+          </div>
+          <span id="cat-toggle-icon" style="font-size:1.2rem;transition:.25s;"></span>
+        </div>
+        <div id="cat-body" style="display:none;padding:0 1.5rem 1.5rem;">
+          <div style="display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap;align-items:flex-end;">
+            <div class="form-group" style="flex:1;min-width:120px;margin-bottom:0;">
+              <label class="form-label" style="font-size:.78rem;">Slug (clé)</label>
+              <input class="form-input" id="cat-slug" placeholder="orthopedie" style="font-size:.85rem;">
+            </div>
+            <div class="form-group" style="flex:1;min-width:120px;margin-bottom:0;">
+              <label class="form-label" style="font-size:.78rem;">Libellé</label>
+              <input class="form-input" id="cat-label" placeholder="Physiothérapie" style="font-size:.85rem;">
+            </div>
+            <div class="form-group" style="width:80px;margin-bottom:0;">
+              <label class="form-label" style="font-size:.78rem;">Ordre</label>
+              <input class="form-input" id="cat-order" type="number" value="0" min="0" style="font-size:.85rem;">
+            </div>
+            <button class="btn btn-primary btn-sm" id="cat-add-btn" style="height:38px;">+ Ajouter</button>
+          </div>
+          <div class="table-responsive" style="overflow-x:auto;">
+            <table class="admin-table" style="font-size:.85rem;">
+              <thead>
+                <tr><th>Slug</th><th>Libellé</th><th>Ordre</th><th>Statut</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="cat-table">
+                <tr><td colspan="5" class="text-center text-muted" style="padding:1rem;">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-muted" style="font-size:.75rem;margin-top:.5rem;">Exécutez <code>service_categories.sql</code> dans Supabase si cette table n'existe pas.</p>
+        </div>
+      </div>
+
+      <!-- Physiothérapie Pricing Manager -->
+      <div class="glass-card" id="orthopedie-pricing-section">
+        <div class="card-header" style="cursor:pointer;" onclick="toggleHeadSpaPricing()">
+          <div>
+            <h3 class="card-title">Prix Physiothérapie par Type de Cheveux</h3>
+            <p class="card-subtitle">Ajoutez, modifiez ou supprimez n'importe quel type — contrôle total</p>
+          </div>
+          <span id="orthopedie-toggle-icon" style="font-size:1.2rem;transition:.25s;"></span>
+        </div>
+        <div id="orthopedie-pricing-body" style="display:none;padding:0 1.5rem 1.5rem;">
+
+          <!-- Formulaire Ajouter / Modifier -->
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1rem;margin-bottom:1.25rem;">
+            <div style="font-size:.8rem;font-weight:600;margin-bottom:.75rem;color:rgba(255,255,255,.6);" id="orthopedie-form-title">Ajouter un type de cheveux</div>
+            <input type="hidden" id="orthopedie-edit-id">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:.6rem;align-items:flex-end;flex-wrap:wrap;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:.75rem;">Type de cheveux * <span style="opacity:.5;">(ex: posture)</span></label>
+                <select class="form-select" id="orthopedie-type" style="font-size:.83rem;">
+                  <option value="">Sélectionner...</option>
+                  <option value="posture">Posture &amp; Mobilité</option>
+                  <option value="defrises">Cheveux Défrisés</option>
+                  <option value="naturels">Cheveux Naturels (Adulte)</option>
+                  <option value="enfant">Physiothérapie Enfant</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:.75rem;">Libellé *</label>
+                <input class="form-input" id="orthopedie-label" placeholder="ex: Adulte, Enfant..." style="font-size:.83rem;">
+              </div>
+              <input type="hidden" id="orthopedie-length" value="Toutes longueurs">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" style="font-size:.75rem;">Prix HTG *</label>
+                <input class="form-input" id="orthopedie-price-htg" type="number" placeholder="5000" style="font-size:.83rem;" min="0">
+              </div>
+              <input type="hidden" id="orthopedie-price-usd" value="0">
+              <div style="display:flex;gap:.4rem;">
+                <button class="btn btn-primary btn-sm" id="orthopedie-update-btn" onclick="saveHeadSpaPricing()" style="white-space:nowrap;">Enregistrer</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetHeadSpaForm()" title="Annuler l'édition">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table des types groupés par type de cheveux -->
+          <div class="table-responsive" style="overflow-x:auto;">
+            <table class="admin-table" style="font-size:.85rem;">
+              <thead>
+                <tr>
+                  <th>Type de cheveux</th>
+                  <th>Libellé</th>
+                  <th>Prix HTG</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orthopedie-pricing-table">
+                <tr><td colspan="5" class="text-center text-muted" style="padding:1rem;">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-muted" style="font-size:.73rem;margin-top:.5rem;">Exécutez <code>05_head_spa_pricing.sql</code> dans Supabase si cette table n'existe pas encore.</p>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Catalogue des services</h3>
+            <p class="card-subtitle">Gérez les expériences proposées par Physio Balance</p>
+          </div>
+        </div>
+        <div class="table-responsive" style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Service</th>
+                <th>Catégorie</th>
+                <th>Durée</th>
+                <th>Prix HTG</th>
+                <th>Statut</th>
+                <th>Vedette</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="services-table">
+              <tr>
+                <td colspan="8" class="text-center text-muted" style="padding: 2rem;">
+                  <div class="loading-spinner"></div>
+                  Chargement...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Specials Section -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Spécials & Promos</h3>
+            <p class="card-subtitle">Créez des offres spéciales avec flyers et réductions</p>
+          </div>
+          <button class="btn btn-primary" id="add-special-btn">+ Nouveau Special</button>
+        </div>
+        <div id="specials-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;">
+          <div class="text-center text-muted" style="grid-column:1/-1;padding:2rem;">
+            <div class="loading-spinner"></div>
+            Chargement...
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Service Modal -->
+  <div class="modal-overlay" id="service-modal">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Ajouter un service</h3>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="service-form">
+          <input type="hidden" id="svc-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Nom du service *</label>
+              <input class="form-input" id="svc-name" required placeholder="Physiothérapie Signature">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Catégorie *</label>
+              <select class="form-select" id="svc-category" required>
+                <option value="orthopedie">Physiothérapie</option>
+                <option value="package">Package</option>
+                <option value="cure">Cure</option>
+                <option value="soin">Soin</option>
+                <option value="autre">Autre</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Durée *</label>
+              <input class="form-input" id="svc-duration" required placeholder="60 min">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ordre d'affichage</label>
+              <input class="form-input" id="svc-sort" type="number" value="0" min="0">
+            </div>
+            <input type="hidden" id="svc-price-usd" value="0">
+            <div class="form-group">
+              <label class="form-label">Prix HTG *</label>
+              <input class="form-input" id="svc-price-htg" type="number" step="0.01" min="0" required placeholder="10000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="svc-description" rows="3" placeholder="Description du service..."></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="form-group" style="display:flex;align-items:center;gap:.75rem;">
+              <label class="toggle-switch">
+                <input type="checkbox" id="svc-active" checked>
+                <span class="toggle-slider"></span>
+              </label>
+              <span style="font-size:.9rem;">Actif</span>
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:.75rem;">
+              <label class="toggle-switch">
+                <input type="checkbox" id="svc-featured">
+                <span class="toggle-slider"></span>
+              </label>
+              <span style="font-size:.9rem;">Vedette</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="modal-cancel">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="modal-save">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Supprimer ce service ?</h3>
+        <button class="modal-close" id="delete-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Cette action est irréversible. Le service <strong id="delete-name"></strong> sera définitivement supprimé.</p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="delete-cancel">Annuler</button>
+          <button class="btn btn-danger" id="delete-confirm">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Special Modal -->
+  <div class="modal-overlay" id="special-modal">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="special-modal-title">Nouveau Special</h3>
+        <button class="modal-close" id="special-modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="special-form">
+          <input type="hidden" id="special-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Titre *</label>
+              <input class="form-input" id="special-title" required placeholder="Ex: Mois de la beauté">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date début *</label>
+              <input class="form-input" id="special-start-date" type="date" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date fin (optionnel)</label>
+              <input class="form-input" id="special-end-date" type="date">
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:.75rem;padding-top:1.5rem;">
+              <label class="toggle-switch">
+                <input type="checkbox" id="special-active" checked>
+                <span class="toggle-slider"></span>
+              </label>
+              <span style="font-size:.9rem;">Actif</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="special-description" rows="2" placeholder="Description de l'offre..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Flyer (image)</label>
+            <input class="form-input" id="special-flyer" type="file" accept="image/*">
+            <div id="special-flyer-preview" style="margin-top:.5rem;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Services inclus (avec réductions)</label>
+            <div id="special-services-container" style="border:1px solid var(--admin-border);border-radius:10px;padding:1rem;background:var(--admin-muted-bg);">
+              <div class="text-muted" style="font-size:.85rem;">Chargement des services...</div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="special-modal-cancel">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="special-modal-save">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin-core.js?v=202607081600"></script>
+  <script src="js/specials.js?v=202607081600"></script>
+  <script>
+    // Dynamic categories from DB (fallback to defaults)
+    let CATEGORY_LABELS = {
+      orthopedie: 'Physiothérapie',
+      package: 'Package',
+      cure: 'Cure',
+      soin: 'Soin',
+      autre: 'Autre',
+    };
+    let allCategories = [];
+
+    let allServices = [];
+    let editingId = null;
+    let deletingId = null;
+
+    // DOM refs
+    const tbody = document.getElementById('services-table');
+    const modal = document.getElementById('service-modal');
+    const deleteModal = document.getElementById('delete-modal');
+
+    // ———— Init ————
+    document.addEventListener('DOMContentLoaded', async () => {
+      await new Promise(r => setTimeout(r, 100));
+      const session = await window.adminCore?.checkAdminAuth();
+      if (!session) return;
+      await loadCategories();
+      loadServices();
+      wireUI();
+    });
+
+    function wireUI() {
+      document.getElementById('add-service-btn').addEventListener('click', () => openModal());
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('delete-close').addEventListener('click', closeDelete);
+      document.getElementById('delete-cancel').addEventListener('click', closeDelete);
+      document.getElementById('delete-confirm').addEventListener('click', confirmDelete);
+      document.getElementById('service-form').addEventListener('submit', handleSave);
+      document.getElementById('cat-add-btn').addEventListener('click', addCategory);
+
+      // close modals on overlay click
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDelete(); });
+
+      // Initialize global var for physiothérapie editing
+      window.currentEditingHeadSpaId = null;
+    }
+
+    // ———— Categories ————
+    function toggleCatSection() {
+      const body = document.getElementById('cat-body');
+      const icon = document.getElementById('cat-toggle-icon');
+      if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.textContent = '';
+      } else {
+        body.style.display = 'none';
+        icon.textContent = '';
+      }
+    }
+
+    async function loadCategories() {
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('physiobalance_service_categories')
+          .select('*')
+          .order('sort_order', { ascending: true });
+        if (error) throw error;
+        if (data && data.length > 0) {
+          allCategories = data;
+          CATEGORY_LABELS = {};
+          data.forEach(c => { CATEGORY_LABELS[c.slug] = c.label; });
+          populateCategorySelect();
+          renderCatTable();
+        } else {
+          renderCatTable();
+        }
+      } catch (err) {
+        console.warn('Categories table not found, using defaults:', err.message);
+        document.getElementById('cat-table').innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:1rem;">Table non trouvée. Exécutez <code>service_categories.sql</code>.</td></tr>';
+      }
+    }
+
+    function populateCategorySelect() {
+      const select = document.getElementById('svc-category');
+      const slugs = Object.keys(CATEGORY_LABELS);
+
+      if (slugs.length === 0) {
+        // Keep original HTML if no categories loaded
+        return;
+      }
+
+      select.innerHTML = '';
+      Object.entries(CATEGORY_LABELS).forEach(([slug, label]) => {
+        const opt = document.createElement('option');
+        opt.value = slug;
+        opt.textContent = label;
+        select.appendChild(opt);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCatTable() {
+      const catTbody = document.getElementById('cat-table');
+      if (allCategories.length === 0) {
+        catTbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:1rem;">Aucune catégorie.</td></tr>';
+        return;
+      }
+      catTbody.innerHTML = allCategories.map(c => `
+        <tr>
+          <td><code>${esc(c.slug)}</code></td>
+          <td>${esc(c.label)}</td>
+          <td>${c.sort_order}</td>
+          <td><span class="status-badge ${c.is_active ? 'completed' : 'cancelled'}">${c.is_active ? 'Actif' : 'Inactif'}</span></td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-secondary btn-sm btn-icon" title="Toggle" onclick="toggleCategory('${c.id}', ${!c.is_active})">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="${c.is_active ? 'M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z' : 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z'}"/>
+                </svg>
+              </button>
+              <button class="btn btn-danger btn-sm btn-icon" title="Supprimer" onclick="deleteCategory('${c.id}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function addCategory() {
+      const slug = document.getElementById('cat-slug').value.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '');
+      const label = document.getElementById('cat-label').value.trim();
+      const order = parseInt(document.getElementById('cat-order').value) || 0;
+      if (!slug || !label) { alert('Slug et libellé requis'); return; }
+      try {
+        const { error } = await window.supabaseClient
+          .from('physiobalance_service_categories').insert({ slug, label, sort_order: order });
+        if (error) throw error;
+        document.getElementById('cat-slug').value = '';
+        document.getElementById('cat-label').value = '';
+        document.getElementById('cat-order').value = '0';
+        await loadCategories();
+        window.adminCore?.showToast('Catégorie ajoutée');
+      } catch (err) {
+        alert('Erreur: ' + (err.message || 'Impossible d\'ajouter'));
+      }
+    }
+
+    async function toggleCategory(id, newState) {
+      try {
+        const { error } = await window.supabaseClient
+          .from('physiobalance_service_categories').update({ is_active: newState }).eq('id', id);
+        if (error) throw error;
+        await loadCategories();
+      } catch (err) { alert('Erreur: ' + err.message); }
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('Supprimer cette catégorie ?')) return;
+      try {
+        const { error } = await window.supabaseClient
+          .from('physiobalance_service_categories').delete().eq('id', id);
+        if (error) throw error;
+        await loadCategories();
+        window.adminCore?.showToast('Catégorie supprimée');
+      } catch (err) { alert('Erreur: ' + err.message); }
+    }
+
+    // ———— Physiothérapie Pricing — FULL CRUD ————
+    let headSpaPricing = [];
+
+    function toggleHeadSpaPricing() {
+      const body = document.getElementById('orthopedie-pricing-body');
+      const icon = document.getElementById('orthopedie-toggle-icon');
+      if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.textContent = '';
+        loadHeadSpaPricing();
+      } else {
+        body.style.display = 'none';
+        icon.textContent = '';
+      }
+    }
+
+    async function loadHeadSpaPricing() {
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('physiobalance_session_pricing')
+          .select('*')
+          .order('sort_order', { ascending: true });
+        if (error) throw error;
+        headSpaPricing = data || [];
+        renderHeadSpaPricingTable();
+      } catch (err) {
+        console.error('Error loading physiothérapie pricing:', err);
+        document.getElementById('orthopedie-pricing-table').innerHTML =
+          '<tr><td colspan="7" class="text-center text-muted" style="padding:1rem;">Table non trouvée — exécutez <code>05_head_spa_pricing.sql</code>.</td></tr>';
+      }
+    }
+
+    function renderHeadSpaPricingTable() {
+      const tbody = document.getElementById('orthopedie-pricing-table');
+      if (!headSpaPricing.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:1rem;">Aucun type configuré. Utilisez le formulaire ci-dessus.</td></tr>';
+        return;
+      }
+      
+      const hairTypeLabels = {
+        enfant: 'Physiothérapie Enfant',
+        posture: 'Posture &amp; Mobilité',
+        defrises: 'Cheveux Défrisés',
+        naturels: 'Cheveux Naturels'
+      };
+      
+      tbody.innerHTML = headSpaPricing.map(p => `
+        <tr>
+          <td><span class="status-badge confirmed">${hairTypeLabels[p.type] || p.type}</span></td>
+          <td><strong>${esc(p.label)}</strong></td>
+          <td><strong>${Number(p.price_htg).toLocaleString()} Gds</strong></td>
+          <td>
+            <label class="toggle-switch">
+              <input type="checkbox" ${p.is_active ? 'checked' : ''} onchange="toggleHeadSpaPricingStatus('${p.id}', this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-secondary btn-sm btn-icon" title="Modifier" onclick="editHeadSpaPricing('${p.id}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button class="btn btn-danger btn-sm btn-icon" title="Supprimer" onclick="deleteHeadSpaPricing('${p.id}', '${esc(p.label)}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function editHeadSpaPricing(id) {
+      const p = headSpaPricing.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('orthopedie-edit-id').value = p.id;
+      document.getElementById('orthopedie-type').value = p.type;
+      document.getElementById('orthopedie-type').disabled = true;
+      document.getElementById('orthopedie-label').value = p.label;
+      const hl = document.getElementById('orthopedie-length'); if (hl) hl.value = 'Toutes longueurs';
+      document.getElementById('orthopedie-price-htg').value = p.price_htg;
+      document.getElementById('orthopedie-price-usd').value = p.price_usd || '';
+      document.getElementById('orthopedie-form-title').textContent = 'Modifier: ' + p.label;
+      document.getElementById('orthopedie-update-btn').textContent = 'Modifier';
+      document.getElementById('orthopedie-pricing-body').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetHeadSpaForm() {
+      document.getElementById('orthopedie-edit-id').value = '';
+      document.getElementById('orthopedie-type').value = '';
+      document.getElementById('orthopedie-type').disabled = false;
+      document.getElementById('orthopedie-label').value = '';
+      const hl = document.getElementById('orthopedie-length'); if (hl) hl.value = 'Toutes longueurs';
+      document.getElementById('orthopedie-price-htg').value = '';
+      document.getElementById('orthopedie-price-usd').value = '';
+      document.getElementById('orthopedie-form-title').textContent = 'Ajouter un type de cheveux';
+      document.getElementById('orthopedie-update-btn').textContent = 'Enregistrer';
+    }
+
+    async function saveHeadSpaPricing() {
+      const editId    = document.getElementById('orthopedie-edit-id').value;
+      const type      = document.getElementById('orthopedie-type').value;
+      const label     = document.getElementById('orthopedie-label').value.trim();
+      const hairLen   = document.getElementById('orthopedie-length').value.trim() || 'Toutes longueurs';
+      const priceHtg  = parseFloat(document.getElementById('orthopedie-price-htg').value);
+      const priceUsd  = 0;
+
+      if (!type)              { alert('Type de cheveux requis'); return; }
+      if (!label)              { alert('Libellé requis'); return; }
+      if (!priceHtg || priceHtg < 0) { alert('Prix HTG requis'); return; }
+
+      try {
+        if (editId) {
+          const { error } = await window.supabaseClient
+            .from('physiobalance_session_pricing')
+            .update({ type, label, hair_length: hairLen, price_htg: priceHtg, price_usd: priceUsd })
+            .eq('id', editId);
+          if (error) throw error;
+          window.adminCore?.showToast('Type mis à jour');
+        } else {
+          const nextOrder = headSpaPricing.length ? Math.max(...headSpaPricing.map(p => p.sort_order || 0)) + 1 : 1;
+          const { error } = await window.supabaseClient
+            .from('physiobalance_session_pricing')
+            .insert({ type, label, hair_length: hairLen, price_htg: priceHtg, price_usd: priceUsd, sort_order: nextOrder });
+          if (error) throw error;
+          window.adminCore?.showToast('Type ajouté');
+        }
+        resetHeadSpaForm();
+        await loadHeadSpaPricing();
+      } catch (err) {
+        alert('Erreur: ' + (err.message || 'Impossible d\'enregistrer'));
+      }
+    }
+
+    async function deleteHeadSpaPricing(id, label) {
+      if (!confirm(`Supprimer le type "${label}" ?`)) return;
+      try {
+        const { error } = await window.supabaseClient
+          .from('physiobalance_session_pricing').delete().eq('id', id);
+        if (error) throw error;
+        window.adminCore?.showToast('Type supprimé');
+        await loadHeadSpaPricing();
+      } catch (err) { alert('Erreur: ' + err.message); }
+    }
+
+    async function toggleHeadSpaPricingStatus(id, newState) {
+      try {
+        const { error } = await window.supabaseClient
+          .from('physiobalance_session_pricing').update({ is_active: newState }).eq('id', id);
+        if (error) throw error;
+        await loadHeadSpaPricing();
+      } catch (err) { alert('Erreur: ' + err.message); }
+    }
+
+    // ———— CRUD ————
+    async function loadServices() {
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('physiobalance_services')
+          .select('*')
+          .order('sort_order', { ascending: true });
+
+        if (error) throw error;
+        allServices = data || [];
+        renderTable();
+        updateStats();
+      } catch (err) {
+        console.error('Error loading services:', err);
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Erreur de chargement</td></tr>';
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total').textContent = allServices.length;
+      document.getElementById('stat-active').textContent = allServices.filter(s => s.is_active).length;
+      const cats = new Set(allServices.map(s => s.category));
+      document.getElementById('stat-categories').textContent = cats.size;
+    }
+
+    function renderTable() {
+      if (allServices.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted" style="padding:2rem;">Aucun service. Cliquez « + Ajouter un service » pour commencer.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = allServices.map(s => `
+        <tr>
+          <td class="text-muted">${s.sort_order}</td>
+          <td>
+            <div style="font-weight:600;">${esc(s.name)} ${(s.is_extra || s.is_visible === false) ? '<span style="background:#ECF4FB;color:#92400e;font-size:.68rem;font-weight:700;padding:.1rem .45rem;border-radius:10px;">EXTRA · caché du site</span>' : ''}</div>
+            ${s.description ? `<div class="text-muted" style="font-size:.8rem;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.description)}</div>` : ''}
+          </td>
+          <td><span class="status-badge confirmed">${CATEGORY_LABELS[s.category] || s.category}</span></td>
+          <td>${esc(s.duration)}</td>
+          <td>${Number(s.price_htg).toLocaleString()} HTG</td>
+          <td>
+            <span class="status-badge ${s.is_active ? 'completed' : 'cancelled'}">
+              ${s.is_active ? 'Actif' : 'Inactif'}
+            </span>
+          </td>
+          <td>${s.is_featured ? '<span class="text-accent"><i data-lucide="star" style="width:16px;height:16px;vertical-align:-3px;"></i></span>' : '—'}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-secondary btn-sm btn-icon" title="Modifier" onclick="openModal('${s.id}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button class="btn btn-danger btn-sm btn-icon" title="Supprimer" onclick="openDelete('${s.id}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ———— Modal ————
+    function openModal(id) {
+      editingId = id || null;
+      document.getElementById('modal-title').textContent = id ? 'Modifier le service' : 'Ajouter un service';
+
+      if (id) {
+        const s = allServices.find(x => x.id === id);
+        if (!s) return;
+        document.getElementById('svc-id').value = s.id;
+        document.getElementById('svc-name').value = s.name;
+        document.getElementById('svc-category').value = s.category;
+        document.getElementById('svc-duration').value = s.duration;
+        document.getElementById('svc-sort').value = s.sort_order;
+        document.getElementById('svc-price-usd').value = s.price_usd;
+        document.getElementById('svc-price-htg').value = s.price_htg;
+        document.getElementById('svc-description').value = s.description || '';
+        document.getElementById('svc-active').checked = s.is_active;
+        document.getElementById('svc-featured').checked = s.is_featured;
+      } else {
+        document.getElementById('service-form').reset();
+        document.getElementById('svc-active').checked = true;
+        document.getElementById('svc-sort').value = allServices.length + 1;
+      }
+
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      editingId = null;
+    }
+
+    async function handleSave(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('svc-name').value.trim(),
+        category: document.getElementById('svc-category').value,
+        duration: document.getElementById('svc-duration').value.trim(),
+        sort_order: parseInt(document.getElementById('svc-sort').value) || 0,
+        price_usd: parseFloat(document.getElementById('svc-price-usd').value) || 0,
+        price_htg: parseFloat(document.getElementById('svc-price-htg').value) || 0,
+        description: document.getElementById('svc-description').value.trim(),
+        is_active: document.getElementById('svc-active').checked,
+        is_featured: document.getElementById('svc-featured').checked,
+      };
+
+      try {
+        if (editingId) {
+          const { error } = await window.supabaseClient
+            .from('physiobalance_services').update(payload).eq('id', editingId);
+          if (error) throw error;
+        } else {
+          const { error } = await window.supabaseClient
+            .from('physiobalance_services').insert(payload);
+          if (error) throw error;
+        }
+        closeModal();
+        await loadServices();
+      } catch (err) {
+        console.error('Save error:', err);
+        alert('Erreur : ' + (err.message || 'Impossible de sauvegarder'));
+      }
+    }
+
+    // ———— Delete ————
+    function openDelete(id) {
+      deletingId = id;
+      const s = allServices.find(x => x.id === id);
+      document.getElementById('delete-name').textContent = s?.name || '';
+      deleteModal.classList.add('active');
+    }
+
+    function closeDelete() {
+      deleteModal.classList.remove('active');
+      deletingId = null;
+    }
+
+    async function confirmDelete() {
+      if (!deletingId) return;
+      try {
+        const { error } = await window.supabaseClient
+          .from('physiobalance_services').delete().eq('id', deletingId);
+        if (error) throw error;
+        closeDelete();
+        await loadServices();
+      } catch (err) {
+        console.error('Delete error:', err);
+        alert('Erreur : ' + (err.message || 'Impossible de supprimer'));
+      }
+    }
+
+    function esc(str) {
+      const d = document.createElement('div');
+      d.textContent = str || '';
+      return d.innerHTML;
+    }
+  </script>
+
+  <!-- PDF Service Catalogue Export Modal -->
+  <div class="modal-overlay" id="pdf-catalogue-modal" style="display:none;">
+    <div class="modal pdf-theme-dark" id="pdf-modal-container" style="max-width:920px;width:95%;max-height:92vh;display:flex;flex-direction:column;padding:1.5rem;overflow:hidden;">
+      <div class="modal-header" style="padding-bottom:0.75rem;">
+        <h3 class="modal-title" style="display:flex;align-items:center;gap:0.5rem;">
+          <span><i data-lucide="book-open" style="width:18px;height:18px;color:#1A6FB5;vertical-align:-3px;margin-right:0.4rem;"></i> Carte des Soins Physio Balance</span>
+          <span style="font-size:0.75rem;padding:0.2rem 0.6rem;background:rgba(26,111,181,0.2);color:#1A6FB5;border-radius:20px;font-weight:700;">Format PDF & Impression</span>
+        </h3>
+        <button class="modal-close" onclick="closePdfCatalogueModal()">&times;</button>
+      </div>
+
+      <!-- Action Toolbar (hidden during print) -->
+      <div class="pdf-modal-toolbar">
+        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="triggerPrintCatalogue()" style="background:linear-gradient(135deg, #1A6FB5, #e2c974);color:#0f1d15;font-weight:700;display:inline-flex;align-items:center;gap:0.4rem;box-shadow:0 4px 14px rgba(26,111,181,0.35);">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Télécharger en PDF (Print)
+          </button>
+          <button class="btn btn-secondary" onclick="copyWhatsappCatalogue()" style="font-size:0.82rem;display:inline-flex;align-items:center;gap:0.4rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            Copier Menu WhatsApp
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="font-size:0.78rem;color:rgba(255,255,255,0.7);">Thème :</span>
+          <select id="pdf-theme-select" onchange="switchPdfTheme(this.value)" class="form-select" style="font-size:0.8rem;padding:0.25rem 0.6rem;background:rgba(255,255,255,0.08);color:#fff;border-radius:6px;border:1px solid rgba(255,255,255,0.2);">
+            <option value="dark">Luxe Noir & Or (Site officiel)</option>
+            <option value="light">Fond Blanc Épuré (Économie d'encre)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Printable Area -->
+      <div style="overflow-y:auto;flex:1;padding-right:0.5rem;" id="pdf-scroll-container">
+        <div id="physiobalance-printable-catalogue" style="border-radius:14px;padding:2.5rem 2.2rem;box-shadow:0 15px 40px rgba(0,0,0,0.4);font-family:'Plus Jakarta Sans',-apple-system,sans-serif;">
+          
+          <!-- Catalogue Brand Header -->
+          <div style="text-align:center;margin-bottom:2.2rem;border-bottom:1px solid rgba(26,111,181,0.3);padding-bottom:1.5rem;" class="pdf-divider">
+            <div style="width:72px;height:72px;margin:0 auto 0.75rem;background:radial-gradient(circle, rgba(26,111,181,0.2) 0%, rgba(0,0,0,0) 70%);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(26,111,181,0.5);">
+              <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" style="width:54px;height:54px;object-fit:contain;">
+            </div>
+            <h1 style="font-family:'Plus Jakarta Sans',serif;font-size:2rem;letter-spacing:0.18em;margin:0;font-weight:700;" class="pdf-gold-text">D A L I G H T</h1>
+            <div style="font-size:0.82rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(26,111,181,0.9);margin-top:0.25rem;font-weight:600;" class="pdf-gold-text">Physiothérapie &amp; Thérapie Manuelle &amp; Bien-Être Privé</div>
+            <div style="font-size:0.78rem;color:rgba(245,245,240,0.65);margin-top:0.6rem;line-height:1.4;">
+              Delmas 65, Rue Durandisse #10, Port-au-Prince, Haïti · Téléphone &amp; WhatsApp : +509 4747-7221<br>
+              Site officiel : <strong>www.physiobalance.ht</strong> · Instagram : <strong>@physiobalancebeauty</strong>
+            </div>
+          </div>
+
+          <!-- Dynamic Service Categories Section -->
+          <div id="catalogue-services-body" style="display:flex;flex-direction:column;gap:1.8rem;">
+            <div class="text-center text-muted" style="padding:2rem;">Génération de la carte des soins...</div>
+          </div>
+
+          <!-- Etiquette & Booking Policy Footer -->
+          <div style="margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid rgba(26,111,181,0.3);font-size:0.75rem;line-height:1.5;color:rgba(245,245,240,0.65);text-align:center;" class="pdf-divider">
+            <div style="font-weight:700;letter-spacing:0.05em;color:var(--spa-gold, #1A6FB5);margin-bottom:0.35rem;" class="pdf-gold-text">HORAIRES &amp; RÉSERVATIONS</div>
+            <div>Mardi au Samedi : 08h00 – 20h00 · Dimanche &amp; Lundi : 08h00 – 18h00</div>
+            <div style="margin-top:0.3rem;">Les soins sont dispensés sur réservation préalable. Un acompte confirme votre créneau horaire personnalisé.</div>
+            <div style="margin-top:0.5rem;font-size:0.7rem;opacity:0.6;">© Physio Balance Beauty &amp; Spa Suite · Document officiel généré par l'administration</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+

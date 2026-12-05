@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Mon Espace &amp; Réservations · Physio Balance</title>
+    <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png" />
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css?v=5.2.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=5.2.0" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=2.6.0">
+    <script src="../vendor/lucide/lucide.min.js"></script>
+    <script src="../vendor/supabase/supabase.min.js"></script>
+    <script src="../js/toast.js?v=5.0.0"></script>
+    <script type="module" src="../js/main.js?v=5.3.0"></script>
+    <script type="module" src="../js/chat-widget.js?v=6.0.0" defer></script>
+    <script type="module" src="../js/orders.js?v=202607311500" defer></script>
+    
+    <style>
+      :root {
+        --orders-bg-card: rgba(18, 27, 18, 0.78);
+        --orders-border-card: rgba(26, 111, 181, 0.22);
+        --orders-gold: #1A6FB5;
+        --orders-cream: #F6FAFD;
+        --orders-muted: #D5CEBF;
+      }
+
+      body {
+        background-color: #121B12 !important;
+        color: var(--orders-cream) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+      }
+
+      .orders-main-wrapper {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 5rem;
+      }
+
+      /* ── Luxury Profile Card ── */
+      .user-profile-summary-card {
+        background: linear-gradient(135deg, rgba(28, 40, 24, 0.85) 0%, rgba(18, 27, 18, 0.95) 100%);
+        border: 1.5px solid var(--orders-border-card);
+        border-radius: 24px;
+        padding: 2rem;
+        margin-bottom: 2.5rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .user-profile-summary-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--orders-gold), transparent);
+      }
+
+      .profile-header-flex {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .profile-avatar-large {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(26, 111, 181, 0.2) 0%, rgba(18, 27, 18, 0.8) 100%);
+        border: 2px solid var(--orders-gold);
+        color: var(--orders-gold);
+        font-family: 'Plus Jakarta Sans', serif;
+        font-size: 2.2rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 20px rgba(26, 111, 181, 0.25);
+        flex-shrink: 0;
+      }
+
+      .profile-main-name {
+        font-family: 'Plus Jakarta Sans', serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: var(--orders-cream);
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .profile-tier-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        background: rgba(26, 111, 181, 0.15);
+        border: 1px solid rgba(26, 111, 181, 0.35);
+        color: var(--orders-gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      .profile-main-meta {
+        font-size: 0.9rem;
+        color: var(--orders-muted);
+        margin: 0.35rem 0 0 0;
+      }
+
+      .profile-card-actions {
+        display: flex;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 1.25rem;
+      }
+
+      .btn-prof-action {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--orders-cream);
+        border-radius: 12px;
+        padding: 0.65rem 1.15rem;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.25s ease;
+      }
+
+      .btn-prof-action:hover {
+        background: rgba(26, 111, 181, 0.15);
+        border-color: var(--orders-gold);
+        color: var(--orders-gold);
+        transform: translateY(-1px);
+      }
+
+      .btn-prof-action.danger {
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.3);
+        background: rgba(239, 68, 68, 0.08);
+        margin-left: auto;
+      }
+
+      .btn-prof-action.danger:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: #ef4444;
+      }
+
+      /* ── Metrics Strip ── */
+      .orders-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+      }
+
+      .metric-card {
+        background: var(--orders-bg-card);
+        border: 1px solid var(--orders-border-card);
+        border-radius: 18px;
+        padding: 1.25rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .metric-val {
+        display: block;
+        font-family: 'Plus Jakarta Sans', serif;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--orders-gold);
+        line-height: 1.1;
+      }
+
+      .metric-lbl {
+        font-size: 0.8rem;
+        color: var(--orders-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 0.35rem;
+        display: block;
+      }
+
+      /* ── Filter Buttons ── */
+      .orders-filters {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 2rem;
+      }
+
+      .orders-filters button {
+        padding: 0.6rem 1.2rem;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--orders-muted);
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .orders-filters button:hover {
+        background: rgba(26, 111, 181, 0.12);
+        border-color: var(--orders-gold);
+        color: var(--orders-gold);
+      }
+
+      .orders-filters button.active {
+        background: linear-gradient(135deg, var(--orders-gold) 0%, #B89327 100%);
+        color: #111a0f;
+        border-color: var(--orders-gold);
+        font-weight: 700;
+        box-shadow: 0 4px 15px rgba(26, 111, 181, 0.25);
+      }
+
+      /* ── Reservation Glass Cards ── */
+      .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .reservation-card {
+        background: var(--orders-bg-card);
+        border: 1.5px solid var(--orders-border-card);
+        border-radius: 20px;
+        padding: 1.75rem;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        transition: transform 0.25s ease, border-color 0.25s ease;
+      }
+
+      .reservation-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--orders-gold);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+      }
+
+      .rc-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 0.85rem;
+        flex-wrap: wrap;
+      }
+
+      .rc-service {
+        font-family: 'Plus Jakarta Sans', serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--orders-cream);
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .rc-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.88rem;
+        color: var(--orders-muted);
+        margin-bottom: 1rem;
+      }
+
+      .rc-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .rc-meta span i,
+      .rc-meta span svg {
+        color: var(--orders-gold);
+      }
+
+      .rc-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .rc-status-pill.confirmed {
+        background: rgba(34, 197, 94, 0.18);
+        border: 1px solid rgba(34, 197, 94, 0.45);
+        color: #4ade80;
+      }
+
+      .rc-status-pill.pending {
+        background: rgba(234, 179, 8, 0.18);
+        border: 1px solid rgba(234, 179, 8, 0.45);
+        color: #facc15;
+      }
+
+      .rc-status-pill.completed {
+        background: rgba(59, 130, 246, 0.18);
+        border: 1px solid rgba(59, 130, 246, 0.45);
+        color: #60a5fa;
+      }
+
+      .rc-status-pill.cancelled {
+        background: rgba(239, 68, 68, 0.18);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #f87171;
+      }
+
+      .rc-notes-box {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px dashed rgba(26, 111, 181, 0.3);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        font-size: 0.86rem;
+        color: var(--orders-cream);
+        margin-bottom: 1.25rem;
+        line-height: 1.5;
+        white-space: pre-line;
+      }
+
+      .rc-pay-detail {
+        background: rgba(14, 20, 12, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+        font-size: 0.84rem;
+      }
+
+      .rc-pay-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.55rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: var(--orders-muted);
+      }
+
+      .rc-pay-row:last-child {
+        border-bottom: none;
+      }
+
+      .rc-pay-row strong {
+        color: var(--orders-gold);
+        font-size: 0.92rem;
+      }
+
+      .rc-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 1.15rem;
+      }
+
+      .rc-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.65rem 1.15rem;
+        border-radius: 10px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+      }
+
+      .rc-btn-wa {
+        background: rgba(37, 211, 102, 0.15);
+        border-color: rgba(37, 211, 102, 0.4);
+        color: #4ade80;
+      }
+
+      .rc-btn-wa:hover {
+        background: #25D366;
+        color: #fff;
+      }
+
+      .rc-btn-modify {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: var(--orders-cream);
+      }
+
+      .rc-btn-modify:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: var(--orders-gold);
+      }
+
+      .rc-btn-balance {
+        background: linear-gradient(135deg, var(--orders-gold) 0%, #B89327 100%);
+        color: #111a0f;
+        font-weight: 700;
+      }
+
+      .rc-btn-balance:hover {
+        background: linear-gradient(135deg, #e5c365 0%, var(--orders-gold) 100%);
+      }
+
+      .rc-section-label {
+        font-family: 'Plus Jakarta Sans', serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--orders-gold);
+        margin: 2rem 0 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-bottom: 1px solid rgba(26, 111, 181, 0.2);
+        padding-bottom: 0.45rem;
+      }
+
+      /* ── Loyalty Cards Luxury Theme ── */
+      .lc-section {
+        margin: 2.5rem 0;
+      }
+
+      .lc-card {
+        background: linear-gradient(135deg, #172415 0%, #10190e 100%) !important;
+        border: 1.5px solid var(--orders-gold) !important;
+        border-radius: 20px !important;
+        padding: 1.75rem !important;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5) !important;
+      }
+
+      .lc-stamp-on {
+        background: linear-gradient(135deg, var(--orders-gold), #e5c365) !important;
+        color: #111a0f !important;
+      }
+
+      /* ── Empty State ── */
+      .orders-empty-state {
+        text-align: center;
+        padding: 4rem 1.5rem;
+        background: var(--orders-bg-card);
+        border: 1px dashed var(--orders-border-card);
+        border-radius: 24px;
+        margin: 2rem 0;
+      }
+
+      .empty-icon {
+        width: 70px;
+        height: 70px;
+        background: rgba(26, 111, 181, 0.12);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--orders-gold);
+        margin: 0 auto 1.25rem;
+      }
+
+      @media (max-width: 768px) {
+        .orders-metrics-grid {
+          grid-template-columns: 1fr;
+        }
+        .btn-prof-action.danger {
+          margin-left: 0;
+          width: 100%;
+        }
+        .btn-prof-action {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body data-page="orders">
+    <!-- Modern Luxury Navbar -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+    <main class="orders-main-wrapper fade-in">
+      <!-- ══════ ON-PAGE PROFILE CARD ══════ -->
+      <div class="user-profile-summary-card" id="user-profile-box">
+        <div class="profile-header-flex">
+          <div class="profile-avatar-large" id="page-profile-avatar">D</div>
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+              <h1 id="page-profile-name" class="profile-main-name">Mon Espace Membre</h1>
+              <span class="profile-tier-badge" id="page-profile-tier">
+                <i data-lucide="sparkles" style="width:12px;height:12px;"></i> Membre Privilège
+              </span>
+            </div>
+            <p id="page-profile-meta" class="profile-main-meta">Chargement de votre compte...</p>
+          </div>
+        </div>
+
+        <div class="profile-card-actions">
+          <button type="button" class="btn-prof-action" onclick="window.openPhysioBalanceProfile ? window.openPhysioBalanceProfile() : null">
+            <i data-lucide="user-check"></i> Modifier mes informations
+          </button>
+          <a href="./services.html" class="btn-prof-action">
+            <i data-lucide="calendar-plus"></i> Nouveau Rendez-vous
+          </a>
+          <button type="button" class="btn-prof-action" id="page-direct-logout">
+            <i data-lucide="log-out"></i> Déconnexion
+          </button>
+          <button type="button" class="btn-prof-action danger" id="page-direct-delete">
+            <i data-lucide="trash-2"></i> Supprimer mon compte
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════ METRICS KPI STRIP ══════ -->
+      <div class="orders-metrics-grid">
+        <div class="metric-card">
+          <span class="metric-val" id="orders-count">0</span>
+          <span class="metric-lbl">Total Rendez-vous</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val" id="orders-next" style="font-size:1.6rem;">—</span>
+          <span class="metric-lbl">Prochain Soin</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val" style="color:#4ade80;" id="orders-status-pill">Actif</span>
+          <span class="metric-lbl">Compte Vérifié</span>
+        </div>
+      </div>
+
+      <!-- ══════ FILTER TABS ══════ -->
+      <div class="orders-filters" id="orders-filters">
+        <button class="active" data-filter="ALL">Tous</button>
+        <button data-filter="PENDING">En attente</button>
+        <button data-filter="CONFIRMED">Confirmé</button>
+        <button data-filter="COMPLETED">Terminé</button>
+        <button data-filter="CANCELLED">Annulé</button>
+      </div>
+
+      <!-- ══════ EMPTY STATE ══════ -->
+      <section id="orders-empty" class="orders-empty-state" hidden>
+        <div class="empty-icon">
+          <i data-lucide="calendar-x" style="width:32px;height:32px;"></i>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',serif;font-size:1.8rem;color:var(--orders-gold);margin:0 0 0.5rem 0;">Aucune réservation pour le moment</h3>
+        <p style="color:var(--orders-muted);font-size:0.95rem;max-width:440px;margin:0 auto 1.5rem;">
+          Profitez de notre carte de physiothérapie &amp; thérapie manuelle et soins exclusifs à Delmas 65.
+        </p>
+        <a class="btn-prof-action" href="./services.html" style="background:var(--orders-gold);color:#111a0f;font-weight:700;">
+          <i data-lucide="sparkles"></i> Découvrir nos soins
+        </a>
+      </section>
+
+      <!-- Loyalty cards section -->
+      <div id="loyalty-section"></div>
+
+      <!-- ══════ RESERVATIONS LIST ══════ -->
+      <div id="orders-list" class="orders-list">
+        <!-- Rendered by js/orders.js -->
+      </div>
+    </main>
+
+    <!-- Minimalist Luxury Footer -->
+        <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget" id="chat-widget">
+      <button class="chat-bubble" id="chat-bubble">
+        <i data-lucide="message-circle"></i>
+      </button>
+      <div class="chat-window" id="chat-window" style="display:none;">
+        <div class="chat-header">
+          <h4>Assistant Physio Balance</h4>
+          <span class="chat-status">En ligne</span>
+          <button class="chat-close" id="chat-close">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="Écrivez votre message...">
+          <button id="chat-send">
+            <i data-lucide="send"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

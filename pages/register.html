@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Créer un compte — Adhésion Prestige Physio Balance</title>
+    <meta name="description" content="Créez votre compte Physio Balance pour réserver vos soins de détente Physiothérapie, massages crâniens et soins botaniques à Port-au-Prince." />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png" />
+    <meta name="theme-color" content="#1A6FB5" />
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="../vendor/fonts/google-fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/style.css?v=5.2.0" />
+    <link rel="stylesheet" href="../css/responsive.css?v=5.2.0" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0" />
+    
+    <script src="../vendor/lucide/lucide.min.js"></script>
+    <script src="../vendor/supabase/supabase.min.js"></script>
+    <script src="../js/toast.js?v=5.0.0"></script>
+    <script type="module" src="../js/main.js?v=5.2.0"></script>
+    <script type="module" src="../js/auth.js?v=5.0.0" defer></script>
+  </head>
+  <body data-page="register">
+    <!-- Subtle Background Monogram Pattern & Glow -->
+    <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+    <!-- ==========================================================================
+         SCULPTURAL LUXURY AUTH PRESENTATION (ARCHED SANCTUARY & CAPSULE)
+         ========================================================================== -->
+    <main class="spa-auth-section fade-in">
+      <div class="spa-auth-header">
+        <div class="spa-auth-kicker">
+          <i data-lucide="crown"></i>
+          <span>Adhésion Prestige Physio Balance</span>
+        </div>
+        <h1 class="spa-auth-title">
+          Rejoignez le <em>Cercle des Initiés</em>
+        </h1>
+        <p class="spa-auth-subtitle">
+          Composez votre profil sur-mesure pour vivre des soins de relaxation capillaires et corporels d'exception au cœur de Port-au-Prince.
+        </p>
+      </div>
+
+      <div class="spa-auth-showcase">
+        <!-- 1. Left Side: Architectural Arched Sanctuary Window -->
+        <aside class="spa-auth-arch-window" aria-label="Ambiance Physio Balance">
+          <div class="spa-auth-arch-bg" style="background-image: url('../assets/images/pb-hero.jpg');"></div>
+          <div class="spa-auth-arch-overlay"></div>
+
+          <div class="spa-auth-arch-content">
+            <!-- Top Seal Badge -->
+            <div class="spa-auth-seal-pill">
+              <img src="../assets/images/logo-physiobalance.png?v=2" alt="Physio Balance Logo" />
+              <span>Delmas 65</span>
+            </div>
+
+            <!-- Center Perks List -->
+            <ul class="spa-auth-perks-list">
+              <li class="spa-auth-perk-item">
+                <i data-lucide="droplet"></i>
+                <span>Soins &amp; huiles botaniques 100% naturels</span>
+              </li>
+              <li class="spa-auth-perk-item">
+                <i data-lucide="award"></i>
+                <span>Programme fidélité avec remises exclusives</span>
+              </li>
+              <li class="spa-auth-perk-item">
+                <i data-lucide="clock"></i>
+                <span>Réservation prioritaire 7 jours sur 7</span>
+              </li>
+            </ul>
+
+            <!-- Stat Counters -->
+            <div class="stat-grid" style="margin: 1.5rem 0 1rem;">
+              <article style="background:rgba(255,255,255,0.06); backdrop-filter:blur(10px); border:1px solid rgba(194,164,144,0.25); border-radius:18px; padding:0.9rem; text-align:center;">
+                <strong style="font-family:var(--spa-font-serif); font-size:1.8rem; color:#090D16;">100%</strong>
+                <span style="font-size:0.75rem; color:var(--spa-text-muted); display:block;">Mains expertes</span>
+              </article>
+              <article style="background:rgba(255,255,255,0.06); backdrop-filter:blur(10px); border:1px solid rgba(194,164,144,0.25); border-radius:18px; padding:0.9rem; text-align:center;">
+                <strong style="font-family:var(--spa-font-serif); font-size:1.8rem; color:#090D16;">4.9</strong>
+                <span style="font-size:0.75rem; color:var(--spa-text-muted); display:block;">Clientes comblées</span>
+              </article>
+            </div>
+
+            <!-- Floating Testimonial Frosted Card -->
+            <div class="spa-auth-testimonial-card">
+              <div class="spa-auth-stars"></div>
+              <p class="spa-auth-quote">
+                « Rejoindre Physio Balance a transformé mes soins en soins de détente sacrés. L'équipe anticipe mes besoins avec une bienveillance rare. »
+              </p>
+              <span class="spa-auth-author">— Marvens &amp; Nathalie · Membres Physio Balance</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 2. Right Side: Sculptural Form Capsule ("Forme Diferan") -->
+        <section class="spa-auth-form-capsule register-curve">
+          <!-- Segmented Capsule Tab Switcher -->
+          <div class="spa-auth-tabs">
+            <a href="./login.html" class="spa-auth-tab">
+              <i data-lucide="log-in"></i>
+              <span>Connexion</span>
+            </a>
+            <a href="./register.html" class="spa-auth-tab active">
+              <i data-lucide="user-plus"></i>
+              <span>Créer un Compte</span>
+            </a>
+          </div>
+
+          <!-- Form Header -->
+          <div class="spa-form-heading">
+            <h2>Démarrez votre aventure</h2>
+            <p>Renseignez vos coordonnées pour activer votre accès exclusif.</p>
+          </div>
+
+          <!-- The Real Supabase Register Form -->
+          <form id="register-form">
+            <div class="spa-input-group">
+              <label for="register-name">Nom complet</label>
+              <div class="spa-input-capsule">
+                <div class="spa-input-icon">
+                  <i data-lucide="user"></i>
+                </div>
+                <input 
+                  type="text" 
+                  id="register-name" 
+                  name="full_name" 
+                  placeholder="Sarah Jean" 
+                  required 
+                  autocomplete="name"
+                />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.9rem;">
+              <div class="spa-input-group">
+                <label for="register-email">Email</label>
+                <div class="spa-input-capsule">
+                  <div class="spa-input-icon">
+                    <i data-lucide="mail"></i>
+                  </div>
+                  <input 
+                    type="email" 
+                    id="register-email" 
+                    name="email" 
+                    placeholder="sarah@email.com" 
+                    required 
+                    autocomplete="email"
+                  />
+                </div>
+              </div>
+
+              <div class="spa-input-group">
+                <label for="register-phone">Téléphone / WhatsApp</label>
+                <div class="spa-input-capsule">
+                  <div class="spa-input-icon">
+                    <i data-lucide="phone"></i>
+                  </div>
+                  <input 
+                    type="tel" 
+                    id="register-phone" 
+                    name="phone" 
+                    placeholder="+509 4747-7221" 
+                    autocomplete="tel"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="spa-input-group">
+              <label for="register-password">Mot de passe</label>
+              <div class="spa-input-capsule">
+                <div class="spa-input-icon">
+                  <i data-lucide="lock"></i>
+                </div>
+                <input 
+                  type="password" 
+                  id="register-password" 
+                  name="password" 
+                  minlength="6" 
+                  placeholder="Minimum 6 caractères" 
+                  required 
+                  autocomplete="new-password"
+                />
+                <button type="button" class="spa-password-toggle" aria-label="Afficher le mot de passe">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Tier Chips -->
+            <div class="spa-input-group">
+              <label>Statut de Fidélité Souhaité</label>
+              <div class="spa-tier-chips">
+                <div class="spa-tier-chip active" data-tier="bronze">
+                  <span class="spa-tier-chip-name"> Bronze</span>
+                  <span class="spa-tier-chip-desc">Découverte</span>
+                </div>
+                <div class="spa-tier-chip" data-tier="argent">
+                  <span class="spa-tier-chip-name"> Argent</span>
+                  <span class="spa-tier-chip-desc">Cliente Fidèle</span>
+                </div>
+                <div class="spa-tier-chip" data-tier="premium">
+                  <span class="spa-tier-chip-name"><i data-lucide="award" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Premium</span>
+                  <span class="spa-tier-chip-desc">Accès Élite</span>
+                </div>
+              </div>
+              <select id="register-loyalty-tier" name="loyalty_tier" style="display:none;">
+                <option value="bronze" selected>Bronze · Débuter mon parcours</option>
+                <option value="argent">Argent · Cliente fidèle</option>
+                <option value="premium">Premium · Accès Élite</option>
+              </select>
+            </div>
+
+            <!-- Sanctuary Location -->
+            <div class="spa-input-group">
+              <label for="register-location">Espace Principal</label>
+              <div class="spa-input-capsule">
+                <div class="spa-input-icon">
+                  <i data-lucide="map-pin"></i>
+                </div>
+                <select id="register-location" name="location">
+                  <option value="delmas">Delmas 65, Rue Durandisse #10 (Port-au-Prince)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin: 1rem 0.25rem;">
+              <label style="display:inline-flex; align-items:flex-start; gap:0.6rem; cursor:pointer; color:var(--spa-cream-light); font-size:0.84rem; line-height:1.4;">
+                <input type="checkbox" required style="accent-color:var(--spa-taupe-rose); margin-top:2px; width:16px; height:16px;" />
+                <span>J’accepte les rappels de séances de détente &amp; les conseils bien-être Physio Balance.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="spa-auth-submit-btn">
+              <span>Créer Mon Profil Privilège</span>
+              <i data-lucide="sparkles"></i>
+            </button>
+
+            <div id="register-message" role="status" style="margin-top: 1rem;"></div>
+
+            <p class="spa-auth-footer-note">
+              Vous possédez déjà un compte ? <a href="./login.html">Connectez-vous</a>.
+            </p>
+
+            <div class="spa-auth-security-badge">
+              <span class="status-dot"></span>
+              <span>Données protégées · Confidentialité garantie</span>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==========================================================================
+         MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+         ========================================================================== -->
+        <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+    <nav class="mobile-nav" aria-label="Navigation mobile"></nav>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

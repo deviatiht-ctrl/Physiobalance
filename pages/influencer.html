@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace Influenceur &amp; Affiliation — Physio Balance</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png">
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+  <meta name="theme-color" content="#1A6FB5" />
+  <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/responsive.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/modern-theme.css?v=2.6.0">
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <script type="module" src="../js/main.js?v=5.2.0"></script>
+  
+  <style>
+    body {
+      background-color: #121B12 !important;
+      color: #F6FAFD !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .inf-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+    .inf-header {
+      text-align: center;
+      margin-bottom: 2.8rem;
+    }
+    .inf-title {
+      font-family: 'Plus Jakarta Sans', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #1A6FB5;
+      margin-bottom: 0.6rem;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .inf-subtitle {
+      color: #D5CEBF;
+      font-size: 1rem;
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .inf-user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 1.15rem;
+      background: rgba(26, 111, 181, 0.15);
+      border: 1.5px solid rgba(26, 111, 181, 0.35);
+      border-radius: 9999px;
+      margin-top: 1.2rem;
+      font-size: 0.85rem;
+      color: #1A6FB5;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    .inf-logout-btn {
+      background: none;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding-left: 0.5rem;
+      border-left: 1px solid rgba(26, 111, 181, 0.3);
+      transition: color 0.15s ease;
+    }
+    .inf-logout-btn:hover {
+      color: #ef4444;
+      text-decoration: underline;
+    }
+
+    .inf-card {
+      background: linear-gradient(135deg, rgba(28, 40, 24, 0.85) 0%, rgba(18, 27, 18, 0.95) 100%);
+      border: 1.5px solid rgba(26, 111, 181, 0.25);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
+      color: #F6FAFD;
+      position: relative;
+    }
+    .inf-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.4rem;
+      border-bottom: 1px solid rgba(26, 111, 181, 0.18);
+      padding-bottom: 1rem;
+    }
+    .inf-card-title {
+      font-family: 'Plus Jakarta Sans', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1A6FB5;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .inf-card-title i {
+      width: 22px;
+      height: 22px;
+      color: #1A6FB5;
+    }
+
+    /* Stats Grid */
+    .inf-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.3rem;
+      margin-bottom: 2rem;
+    }
+    .inf-stat-box {
+      background: linear-gradient(145deg, rgba(28, 40, 24, 0.9), rgba(18, 27, 18, 0.95));
+      border: 1.5px solid rgba(26, 111, 181, 0.25);
+      border-radius: 16px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .inf-stat-box:hover {
+      transform: translateY(-3px);
+      border-color: rgba(26, 111, 181, 0.55);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+    }
+    .inf-stat-box.highlight {
+      background: linear-gradient(135deg, rgba(26, 111, 181, 0.18), rgba(28, 40, 24, 0.95));
+      border: 1.5px solid #1A6FB5;
+      box-shadow: 0 12px 35px rgba(26, 111, 181, 0.2);
+    }
+    .inf-stat-icon {
+      position: absolute;
+      right: 1.25rem;
+      top: 1.25rem;
+      color: rgba(26, 111, 181, 0.35);
+      width: 32px;
+      height: 32px;
+    }
+    .inf-stat-box.highlight .inf-stat-icon {
+      color: #1A6FB5;
+    }
+    .inf-stat-val {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #F6FAFD;
+      margin-top: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+    .inf-stat-box.highlight .inf-stat-val {
+      color: #1A6FB5;
+    }
+    .inf-stat-lbl {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #D5CEBF;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Codes list */
+    .inf-code-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.1rem 1.25rem;
+      border-radius: 14px;
+      background: rgba(14, 22, 14, 0.7);
+      border: 1.5px solid rgba(26, 111, 181, 0.25);
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      transition: all 0.2s ease;
+    }
+    .inf-code-row:hover {
+      border-color: rgba(26, 111, 181, 0.5);
+    }
+    .inf-code-tag {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #1A6FB5;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(26, 111, 181, 0.15);
+      border: 1px solid rgba(26, 111, 181, 0.35);
+      display: inline-block;
+    }
+
+    /* Form controls */
+    .inf-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .inf-form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #D5CEBF;
+      margin-bottom: 0.45rem;
+    }
+    .inf-input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid rgba(26, 111, 181, 0.3);
+      background: rgba(14, 22, 14, 0.85);
+      color: #F6FAFD;
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+    .inf-input:focus {
+      outline: none;
+      border-color: #1A6FB5;
+      box-shadow: 0 0 15px rgba(26, 111, 181, 0.3);
+    }
+
+    /* Luxury Table */
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(26, 111, 181, 0.15);
+    }
+    .inf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .inf-table th {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      background: rgba(14, 22, 14, 0.85);
+      border-bottom: 1.5px solid rgba(26, 111, 181, 0.3);
+      color: #1A6FB5;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+    .inf-table td {
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: #F6FAFD;
+    }
+    .inf-table tr:hover td {
+      background: rgba(26, 111, 181, 0.05);
+    }
+
+    /* Status Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .pill-pending { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill-approved { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .pill-paid { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .pill-rejected { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #1A6FB5, #0F4C81);
+      color: #121B12;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 20px rgba(26, 111, 181, 0.35);
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(26, 111, 181, 0.5);
+      filter: brightness(1.05);
+    }
+    .btn-gold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: 1.5px solid rgba(26, 111, 181, 0.4);
+      background: rgba(26, 111, 181, 0.12);
+      color: #1A6FB5;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-outline-gold:hover {
+      background: #1A6FB5;
+      color: #121B12;
+      box-shadow: 0 4px 15px rgba(26, 111, 181, 0.35);
+    }
+
+    /* Floating Toast notification */
+    .inf-toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(20, 32, 20, 0.96);
+      border: 1.5px solid #1A6FB5;
+      color: #F6FAFD;
+      padding: 0.85rem 1.4rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      animation: infToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes infToastIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+      border-radius: 14px;
+      padding: 1.4rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .inf-stat-box:hover {
+      transform: translateY(-2px);
+      border-color: rgba(26, 111, 181, 0.5);
+    }
+    .inf-stat-box.highlight {
+      background: linear-gradient(135deg, rgba(26, 111, 181, 0.2), rgba(22, 41, 30, 0.95));
+      border: 1px solid var(--spa-gold, #1A6FB5);
+      box-shadow: 0 8px 25px rgba(26, 111, 181, 0.15);
+    }
+    .inf-stat-icon {
+      position: absolute;
+      right: 1.25rem;
+      top: 1.25rem;
+      color: rgba(26, 111, 181, 0.3);
+      width: 28px;
+      height: 28px;
+    }
+    .inf-stat-box.highlight .inf-stat-icon {
+      color: var(--spa-gold, #1A6FB5);
+    }
+    .inf-stat-val {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+    .inf-stat-box.highlight .inf-stat-val {
+      color: var(--spa-gold, #1A6FB5);
+    }
+    .inf-stat-lbl {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(245, 245, 240, 0.65);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Codes list */
+    .inf-code-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(15, 29, 21, 0.6);
+      border: 1px solid rgba(26, 111, 181, 0.2);
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .inf-code-tag {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--spa-gold, #1A6FB5);
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      background: rgba(26, 111, 181, 0.12);
+      border: 1px solid rgba(26, 111, 181, 0.3);
+    }
+
+    /* Form controls */
+    .inf-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .inf-form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(245, 245, 240, 0.8);
+      margin-bottom: 0.4rem;
+    }
+    .inf-input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(26, 111, 181, 0.3);
+      background: rgba(15, 29, 21, 0.8);
+      color: #fff;
+      font-size: 0.9rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .inf-input:focus {
+      outline: none;
+      border-color: var(--spa-gold, #1A6FB5);
+      box-shadow: 0 0 10px rgba(26, 111, 181, 0.25);
+    }
+
+    /* Luxury Table */
+    .inf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .inf-table th {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid rgba(26, 111, 181, 0.25);
+      color: var(--spa-gold, #1A6FB5);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+    .inf-table td {
+      padding: 0.85rem 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: rgba(245, 245, 240, 0.85);
+    }
+    .inf-table tr:hover td {
+      background: rgba(26, 111, 181, 0.04);
+    }
+
+    /* Status Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill-approved { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .pill-paid { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .pill-rejected { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #1A6FB5, #e2c974);
+      color: #0f1d15;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.8rem 1.6rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 18px rgba(26, 111, 181, 0.3);
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(26, 111, 181, 0.45);
+    }
+    .btn-gold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(26, 111, 181, 0.4);
+      background: rgba(26, 111, 181, 0.1);
+      color: var(--spa-gold, #1A6FB5);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-outline-gold:hover {
+      background: var(--spa-gold, #1A6FB5);
+      color: #0f1d15;
+    }
+
+    #inf-msg {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    #inf-msg.success { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; display: block; }
+    #inf-msg.error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; display: block; }
+  </style>
+</head>
+<body data-page="influencer">
+  <!-- Subtle Background Pattern & Glow -->
+  <!-- MODERN LUXURY NAVBAR -->
+      <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+  <main class="page-shell fade-in">
+    <div class="inf-shell">
+      
+      <!-- Top Title Header -->
+      <div class="inf-header">
+        <h1 class="inf-title">Espace Influenceur &amp; Partenaire</h1>
+        <p class="inf-subtitle">Suivez les réservations apportées par votre communauté, consultez vos gains en direct et formulez vos demandes de retrait.</p>
+        <div id="inf-badge-container" style="display:none;">
+          <div class="inf-user-badge">
+            <i data-lucide="award" style="width:16px;height:16px;"></i>
+            <span id="inf-user-name">Influenceur Physio Balance</span>
+            <span style="opacity:0.6;">·</span>
+            <span id="inf-user-email">email@exemple.com</span>
+            <button class="inf-logout-btn" onclick="influencerLogout()">Déconnexion</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Required State -->
+      <div id="inf-login-prompt" class="inf-card" style="text-align:center;padding:3rem 1.5rem;display:none;">
+        <i data-lucide="lock" style="width:48px;height:48px;color:var(--spa-gold, #1A6FB5);margin-bottom:1rem;"></i>
+        <h2 style="font-size:1.6rem;margin-bottom:0.6rem;color:#fff;">Connexion requise</h2>
+        <p style="color:rgba(245,245,240,0.7);max-width:440px;margin:0 auto 1.75rem;font-size:0.95rem;">
+          Veuillez vous connecter avec l'adresse email et le mot de passe attribués par l'administration Physio Balance pour accéder à votre tableau de bord affilié.
+        </p>
+        <a href="./login.html" class="btn-gold" style="text-decoration:none;">
+          <i data-lucide="log-in" style="width:16px;height:16px;"></i>
+          Se connecter à l'espace membre
+        </a>
+      </div>
+
+      <!-- Dashboard View (Authenticated) -->
+      <div id="inf-dashboard" style="display:none;">
+        
+        <!-- Stats Summary Grid -->
+        <div class="inf-stats-grid">
+          <div class="inf-stat-box">
+            <i data-lucide="users" class="inf-stat-icon"></i>
+            <div class="inf-stat-lbl">Utilisations de vos codes</div>
+            <div class="inf-stat-val" id="stat-uses">0</div>
+          </div>
+          <div class="inf-stat-box">
+            <i data-lucide="trending-up" class="inf-stat-icon"></i>
+            <div class="inf-stat-lbl">Commission cumulée</div>
+            <div class="inf-stat-val" id="stat-total">0 HTG</div>
+          </div>
+          <div class="inf-stat-box">
+            <i data-lucide="check-circle-2" class="inf-stat-icon"></i>
+            <div class="inf-stat-lbl">Déjà versé</div>
+            <div class="inf-stat-val" id="stat-paid">0 HTG</div>
+          </div>
+          <div class="inf-stat-box highlight">
+            <i data-lucide="wallet" class="inf-stat-icon"></i>
+            <div class="inf-stat-lbl">Disponible pour retrait</div>
+            <div class="inf-stat-val" id="stat-available">0 HTG</div>
+          </div>
+        </div>
+
+        <!-- Section: Codes Promo Affiliés -->
+        <div class="inf-card">
+          <div class="inf-card-header">
+            <h3 class="inf-card-title">
+              <i data-lucide="tag"></i> Vos Codes Promo Actifs
+            </h3>
+          </div>
+          <div id="inf-codes-list">
+            <p style="color:rgba(245,245,240,0.6);font-size:0.9rem;">Chargement de vos codes...</p>
+          </div>
+        </div>
+
+        <!-- Section: Demande de Retrait -->
+        <div class="inf-card" id="inf-withdraw-card">
+          <div class="inf-card-header">
+            <h3 class="inf-card-title">
+              <i data-lucide="banknote"></i> Demander un Virement de Commission
+            </h3>
+          </div>
+          <p style="font-size:0.88rem;color:rgba(245,245,240,0.7);margin-bottom:1.25rem;line-height:1.6;">
+            À la fin de chaque mois, formulez votre demande de retrait du solde disponible. Les paiements sont traités par l'administration sous 24h à 48h selon la méthode de votre choix.
+          </p>
+
+          <div id="inf-msg"></div>
+
+          <div class="inf-form-grid">
+            <div class="inf-form-group">
+              <label for="wd-month">Mois concerné</label>
+              <input type="month" id="wd-month" class="inf-input">
+            </div>
+            <div class="inf-form-group">
+              <label for="wd-amount">Montant à retirer (HTG)</label>
+              <input type="number" id="wd-amount" class="inf-input" min="1" step="100" placeholder="Ex: 5000">
+            </div>
+            <div class="inf-form-group">
+              <label for="wd-method">Mode de réception</label>
+              <select id="wd-method" class="inf-input">
+                <option value="moncash">MonCash</option>
+                <option value="natcash">NatCash</option>
+                <option value="bank_transfer">Virement bancaire (SOGEBANK / UNIBANK / BUH)</option>
+                <option value="cash">Paiement en espèces au Spa</option>
+              </select>
+            </div>
+            <div class="inf-form-group">
+              <label for="wd-account">Numéro de téléphone / Coordonnées</label>
+              <input type="text" id="wd-account" class="inf-input" placeholder="+509 XXXX-XXXX ou N° de compte">
+            </div>
+          </div>
+
+          <button class="btn-gold" id="wd-submit" onclick="requestPayout()">
+            <i data-lucide="send" style="width:16px;height:16px;"></i>
+            Envoyer la demande de retrait
+          </button>
+        </div>
+
+        <!-- Section: Historique des Demandes de Retrait -->
+        <div class="inf-card">
+          <div class="inf-card-header">
+            <h3 class="inf-card-title">
+              <i data-lucide="clock"></i> Historique de vos Demandes de Retrait
+            </h3>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="inf-table">
+              <thead>
+                <tr>
+                  <th>Date demande</th>
+                  <th>Mois</th>
+                  <th>Montant</th>
+                  <th>Méthode</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="inf-payouts-table">
+                <tr><td colspan="5" style="color:rgba(245,245,240,0.6);text-align:center;padding:1.5rem;">Chargement des demandes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section: Détail des Ventes & Commissions -->
+        <div class="inf-card">
+          <div class="inf-card-header">
+            <h3 class="inf-card-title">
+              <i data-lucide="bar-chart-2"></i> Performance Mensuelle
+            </h3>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="inf-table">
+              <thead>
+                <tr>
+                  <th>Mois</th>
+                  <th>Code</th>
+                  <th>Rendez-vous apportés</th>
+                  <th>Chiffre d'affaires</th>
+                  <th>Votre commission</th>
+                </tr>
+              </thead>
+              <tbody id="inf-monthly-table">
+                <tr><td colspan="5" style="color:rgba(245,245,240,0.6);text-align:center;padding:1.5rem;">Chargement des statistiques...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- LUXURY FOOTER -->
+      <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+  <script type="module">
+    import { getSupabase } from '../js/main.js?v=5.2.0';
+
+    let supabase = getSupabase();
+    let currentInfluencer = null;
+    let influencerCodes = [];
+
+    const fmt = n => Number(n || 0).toLocaleString() + 'HTG';
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const pillClass = { pending: 'pill-pending', approved: 'pill-approved', paid: 'pill-paid', rejected: 'pill-rejected' };
+    const pillTxt = { pending: 'En attente', approved: 'Approuvée', paid: 'Payée', rejected: 'Rejetée' };
+
+    async function waitSB() {
+      let n = 0;
+      while (!supabase && n < 50) {
+        await new Promise(r => setTimeout(r, 100));
+        supabase = getSupabase();
+        n++;
+      }
+      return !!supabase;
+    }
+
+    async function init() {
+      const yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      if (!await waitSB()) {
+        showLoginPrompt();
+        return;
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session || !session.user) {
+        showLoginPrompt();
+        return;
+      }
+
+      currentInfluencer = session.user;
+      showDashboard();
+
+      document.getElementById('inf-user-email').textContent = currentInfluencer.email;
+      document.getElementById('wd-month').value = new Date().toISOString().substring(0, 7);
+
+      await Promise.all([
+        loadCodes(),
+        loadSummaryAndStats(),
+        loadPayouts()
+      ]);
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showLoginPrompt() {
+      document.getElementById('inf-login-prompt').style.display = 'block';
+      document.getElementById('inf-dashboard').style.display = 'none';
+      document.getElementById('inf-badge-container').style.display = 'none';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showDashboard() {
+      document.getElementById('inf-login-prompt').style.display = 'none';
+      document.getElementById('inf-dashboard').style.display = 'block';
+      document.getElementById('inf-badge-container').style.display = 'inline-block';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.influencerLogout = async function() {
+      if (supabase) await supabase.auth.signOut();
+      window.location.href = './login.html';
+    };
+
+    // ─── CHARGER CODES PROMO ───────────────────────────────────────
+    async function loadCodes() {
+      const el = document.getElementById('inf-codes-list');
+      try {
+        const { data, error } = await supabase
+          .from('physiobalance_promo_codes')
+          .select('*')
+          .eq('owner_type', 'influencer')
+          .ilike('owner_email', currentInfluencer.email)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        influencerCodes = data || [];
+
+        if (influencerCodes.length > 0 && influencerCodes[0].owner_name) {
+          document.getElementById('inf-user-name').textContent = influencerCodes[0].owner_name;
+        }
+
+        if (!influencerCodes.length) {
+          el.innerHTML = '<p style="color:rgba(245,245,240,0.6);font-size:0.9rem;">Aucun code promo affilié actif pour l\'instant. Contactez la direction Physio Balance pour activer votre lien d\'affiliation.</p>';
+          return;
+        }
+
+        el.innerHTML = influencerCodes.map(c => `
+          <div class="inf-code-row">
+            <div>
+              <span class="inf-code-tag">${esc(c.code)}</span>
+              <span style="font-size:0.85rem;color:rgba(245,245,240,0.8);margin-left:0.75rem;">
+                ${c.discount_type === 'percentage' ? c.discount_value + '% de rabais client' : fmt(c.discount_value) + ' de rabais'}
+                · <strong>${c.commission_pct}% de commission pour vous</strong>
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <span class="pill ${c.is_active ? 'pill-paid' : 'pill-rejected'}">${c.is_active ? 'Actif' : 'Inactif'}</span>
+              <button class="btn-outline-gold" onclick="copyCode('${esc(c.code)}')">
+                <i data-lucide="copy" style="width:13px;height:13px;"></i> Copier le code
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        el.innerHTML = '<p style="color:#f87171;font-size:0.9rem;">Erreur: ' + esc(err.message) + '</p>';
+      }
+    }
+
+    function showToast(text) {
+      let toast = document.getElementById('inf-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'inf-toast';
+        toast.className = 'inf-toast';
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = '<i data-lucide="check-circle" style="width:16px;height:16px;color:#1A6FB5;"></i> ' + text;
+      toast.classList.add('show');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+    window.copyCode = function(code) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast('Code promo <strong>' + esc(code) + '</strong> copié avec succès !');
+        }).catch(() => fallbackCopy(code));
+      } else {
+        fallbackCopy(code);
+      }
+    };
+
+    function fallbackCopy(code) {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Code promo <strong>' + esc(code) + '</strong> copié !');
+      } catch(e) {
+        prompt('Copiez votre code promo :', code);
+      }
+      document.body.removeChild(ta);
+    };
+
+    // ─── CHARGER STATS & PERFORMANCE ──────────────────────────────
+    async function loadSummaryAndStats() {
+      try {
+        const codes = influencerCodes.map(c => c.code.toUpperCase());
+
+        let allUses = [];
+        try {
+          const { data } = await supabase.from('physiobalance_promo_code_uses').select('*');
+          if (data) allUses = data.filter(u => u.code && codes.includes(u.code.toUpperCase()));
+        } catch(e) {}
+
+        let allRes = [];
+        try {
+          const { data } = await supabase.from('physiobalance_reservations').select('id,promo_code,total_amount,status,created_at');
+          if (data) allRes = data.filter(r => r.promo_code && codes.includes(r.promo_code.toUpperCase()));
+        } catch(e) {}
+
+        const totalUses = Math.max(allUses.length, allRes.length);
+
+        let totalRevenue = 0;
+        allRes.forEach(r => totalRevenue += Number(r.total_amount || 0));
+        allUses.forEach(u => {
+          if (!allRes.some(r => r.id === u.reservation_id)) {
+            totalRevenue += Number(u.revenue_amount || 0);
+          }
+        });
+
+        // Taux de commission
+        const commPct = influencerCodes.length > 0 ? Number(influencerCodes[0].commission_pct || 10) : 10;
+        const totalCommission = (totalRevenue * commPct) / 100;
+
+        let paidCommission = 0;
+        allUses.filter(u => u.commission_paid).forEach(u => paidCommission += Number(u.commission_amount || 0));
+
+        const available = Math.max(0, totalCommission - paidCommission);
+
+        document.getElementById('stat-uses').textContent = totalUses;
+        document.getElementById('stat-total').textContent = fmt(totalCommission);
+        document.getElementById('stat-paid').textContent = fmt(paidCommission);
+        document.getElementById('stat-available').textContent = fmt(available);
+
+        document.getElementById('wd-amount').placeholder = 'Disponible: ' + fmt(available);
+        document.getElementById('wd-amount').max = available;
+
+        // Détail par mois
+        const tbMonthly = document.getElementById('inf-monthly-table');
+        if (!allRes.length && !allUses.length) {
+          tbMonthly.innerHTML = '<tr><td colspan="5" style="color:rgba(245,245,240,0.6);text-align:center;padding:1.5rem;">Aucune utilisation pour l\'instant. Partagez votre code sur vos réseaux !</td></tr>';
+        } else {
+          const monthlyMap = {};
+          allRes.forEach(r => {
+            const m = r.created_at ? r.created_at.substring(0, 7) : '2026-11';
+            if (!monthlyMap[m]) monthlyMap[m] = { uses: 0, revenue: 0, code: r.promo_code };
+            monthlyMap[m].uses++;
+            monthlyMap[m].revenue += Number(r.total_amount || 0);
+          });
+
+          tbMonthly.innerHTML = Object.keys(monthlyMap).sort().reverse().map(m => {
+            const data = monthlyMap[m];
+            const comm = (data.revenue * commPct) / 100;
+            return `<tr>
+              <td><strong>${esc(m)}</strong></td>
+              <td><span class="inf-code-tag" style="font-size:0.85rem;padding:0.15rem 0.5rem;">${esc(data.code)}</span></td>
+              <td>${data.uses}</td>
+              <td>${fmt(data.revenue)}</td>
+              <td><strong style="color:var(--spa-gold, #1A6FB5);">${fmt(comm)}</strong></td>
+            </tr>`;
+          }).join('');
+        }
+
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        console.warn('loadSummaryAndStats error:', err);
+      }
+    }
+
+    // ─── CHARGER HISTORIQUE DEMANDES DE RETRAIT ────────────────────
+    async function loadPayouts() {
+      const tb = document.getElementById('inf-payouts-table');
+      try {
+        let rows = [];
+
+        try {
+          const { data } = await supabase
+            .from('physiobalance_payout_requests')
+            .select('*')
+            .ilike('owner_email', currentInfluencer.email)
+            .order('created_at', { ascending: false });
+          if (data?.length) rows = data;
+        } catch(e) {}
+
+        if (!rows.length) {
+          try {
+            const { data } = await supabase
+              .from('physiobalance_influencer_payouts')
+              .select('*')
+              .ilike('owner_email', currentInfluencer.email)
+              .order('created_at', { ascending: false });
+            if (data?.length) rows = data;
+          } catch(e) {}
+        }
+
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="5" style="color:rgba(245,245,240,0.6);text-align:center;padding:1.5rem;">Aucune demande de retrait formulée à ce jour.</td></tr>';
+          return;
+        }
+
+        tb.innerHTML = rows.map(r => `<tr>
+          <td>${new Date(r.created_at).toLocaleDateString('fr-FR')}</td>
+          <td><strong>${esc(r.month)}</strong></td>
+          <td><strong style="color:var(--spa-gold, #1A6FB5);">${fmt(r.amount_htg)}</strong></td>
+          <td>${esc(r.payment_method || '—')}<div style="font-size:0.75rem;opacity:0.6;">${esc(r.account_info || '')}</div></td>
+          <td><span class="pill ${pillClass[r.status] || 'pill-pending'}">${pillTxt[r.status] || r.status}</span></td>
+        </tr>`).join('');
+
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        tb.innerHTML = '<tr><td colspan="5" style="color:#f87171;text-align:center;">' + esc(err.message) + '</td></tr>';
+      }
+    }
+
+    // ─── FORMULER UNE DEMANDE DE RETRAIT ──────────────────────────
+    window.requestPayout = async function() {
+      const month = document.getElementById('wd-month').value;
+      const amount = parseFloat(document.getElementById('wd-amount').value);
+      const method = document.getElementById('wd-method').value;
+      const account = document.getElementById('wd-account').value.trim();
+      const msg = document.getElementById('inf-msg');
+
+      const setMsg = (ok, t) => {
+        msg.className = ok ? 'success' : 'error';
+        msg.textContent = t;
+      };
+
+      if (!month) { setMsg(false, 'Veuillez sélectionner le mois concerné.'); return; }
+      if (!amount || amount <= 0) { setMsg(false, 'Veuillez entrer un montant valide.'); return; }
+      if (!account) { setMsg(false, 'Veuillez indiquer vos coordonnées de paiement (MonCash, NatCash ou compte bancaire).'); return; }
+
+      const btn = document.getElementById('wd-submit');
+      btn.disabled = true;
+      btn.textContent = 'Envoi en cours...';
+
+      try {
+        const payload = {
+          owner_email: currentInfluencer.email.toLowerCase(),
+          month,
+          amount_htg: amount,
+          payment_method: method,
+          account_info: account,
+          status: 'pending',
+          created_at: new Date().toISOString()
+        };
+
+        // Sauvegarde dans payout_requests et physiobalance_influencer_payouts pour cohérence totale
+        let saved = false;
+        try {
+          const { error: err1 } = await supabase.from('physiobalance_payout_requests').insert([payload]);
+          if (!err1) saved = true;
+        } catch(e) {}
+
+        try {
+          const { error: err2 } = await supabase.from('physiobalance_influencer_payouts').insert([payload]);
+          if (!err2) saved = true;
+        } catch(e) {}
+
+        if (!saved) throw new Error('Impossible d\'enregistrer la demande pour l\'instant.');
+
+        setMsg(true, 'Votre demande de retrait de ' + fmt(amount) + ' a été transmise à l\'administration avec succès !');
+        document.getElementById('wd-amount').value = '';
+        document.getElementById('wd-account').value = '';
+        await Promise.all([loadSummaryAndStats(), loadPayouts()]);
+      } catch (err) {
+        setMsg(false, 'Erreur: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="send" style="width:16px;height:16px;"></i> Envoyer la demande de retrait';
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

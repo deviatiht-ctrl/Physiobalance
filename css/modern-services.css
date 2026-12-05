@@ -1,0 +1,192 @@
+/* ==========================================================================
+   PHYSIO BALANCE — SERVICES & BOOKING DESIGN SYSTEM
+   Airy White · Ocean Blue · Obsidian Black
+   ========================================================================== */
+
+body[data-page="services"] {
+  background-color: var(--pb-ice) !important;
+  color: var(--pb-obsidian) !important;
+}
+
+body[data-page="services"] main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 2.75rem);
+}
+
+/* Header Banner */
+.services-hero-header,
+.pb-services-hero {
+  background: var(--pb-white);
+  border: 1px solid var(--pb-border);
+  border-radius: 24px;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  margin-bottom: 2.25rem;
+  box-shadow: var(--pb-shadow-xs);
+}
+
+/* Filter Pills */
+.service-filters,
+.category-filters,
+.pb-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 2rem;
+}
+
+.filter-pill,
+.category-pill,
+.category-btn,
+.service-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.25rem;
+  border-radius: 999px;
+  background: var(--pb-white) !important;
+  color: var(--pb-ink) !important;
+  border: 1.5px solid var(--pb-border) !important;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--pb-transition);
+}
+
+.filter-pill:hover,
+.category-pill:hover,
+.category-btn:hover,
+.service-filter-btn:hover {
+  border-color: var(--pb-blue) !important;
+  color: var(--pb-blue) !important;
+  background: var(--pb-mist) !important;
+}
+
+.filter-pill.active,
+.category-pill.active,
+.category-btn.active,
+.service-filter-btn.active {
+  background: var(--pb-blue) !important;
+  color: var(--pb-white) !important;
+  border-color: var(--pb-blue) !important;
+  box-shadow: 0 8px 20px rgba(26, 111, 181, 0.22);
+}
+
+/* Services Grid & Cards */
+.services-grid,
+.rituals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1.5rem;
+}
+
+.service-card,
+.ritual-card {
+  background: var(--pb-white) !important;
+  border: 1px solid var(--pb-border) !important;
+  border-radius: 20px !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--pb-transition);
+  box-shadow: var(--pb-shadow-xs) !important;
+}
+
+.service-card:hover,
+.ritual-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--pb-blue) !important;
+  box-shadow: var(--pb-shadow-md) !important;
+}
+
+.service-card-image,
+.service-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--pb-mist);
+}
+
+.service-card-body {
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.service-card-title,
+.service-card h3 {
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  color: var(--pb-obsidian) !important;
+  margin-bottom: 0.45rem;
+}
+
+.service-card-desc,
+.service-card p {
+  font-size: 0.88rem;
+  color: var(--pb-muted) !important;
+  line-height: 1.6;
+  flex: 1;
+  margin-bottom: 1.1rem;
+}
+
+.service-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--pb-border);
+  border-bottom: 1px solid var(--pb-border);
+  margin-bottom: 1rem;
+}
+
+.service-price {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--pb-blue-deep);
+}
+
+.service-duration {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pb-muted);
+  background: var(--pb-mist);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+
+/* Booking Modal / Drawer */
+.booking-modal,
+.service-modal,
+.modal-content {
+  background: var(--pb-white) !important;
+  color: var(--pb-obsidian) !important;
+  border: 1px solid var(--pb-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--pb-shadow-lg) !important;
+}
+
+.time-slot-btn,
+.slot-btn {
+  background: var(--pb-white) !important;
+  color: var(--pb-obsidian) !important;
+  border: 1.5px solid var(--pb-border) !important;
+  border-radius: 12px !important;
+  font-weight: 600;
+  transition: var(--pb-transition);
+}
+
+.time-slot-btn:hover,
+.slot-btn:hover {
+  border-color: var(--pb-blue) !important;
+  background: var(--pb-mist) !important;
+}
+
+.time-slot-btn.selected,
+.slot-btn.selected {
+  background: var(--pb-blue) !important;
+  color: var(--pb-white) !important;
+  border-color: var(--pb-blue) !important;
+}

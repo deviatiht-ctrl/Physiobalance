@@ -1,0 +1,635 @@
+/* ==========================================================================
+   PHYSIO BALANCE — SERENE CLINICAL HOMEPAGE ARCHITECTURE
+   Blue (#1A6FB5 / #0F4C81) · Pure White (#FFFFFF) · Obsidian Black (#090D16)
+   Completely distinct from legacy spa layout: Split Hero, 4-Pillar Strip,
+   Clean 16:10 Editorial Cards, Obsidian Recovery Journey Band, Clinic Hub
+   ========================================================================== */
+
+body[data-page="home"] main {
+  padding: 0 !important;
+  max-width: 100% !important;
+}
+
+.pb-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 2.75rem);
+}
+
+/* ==========================================================================
+   1. SPLIT ARCHITECTURAL HERO (AIRY WHITE + OCEAN BLUE + OBSIDIAN)
+   ========================================================================== */
+
+.pb-hero {
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(3rem, 6vw, 5rem);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F6FAFD 100%);
+  border-bottom: 1px solid var(--pb-border);
+}
+
+.pb-hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.pb-hero-title {
+  font-size: clamp(2.35rem, 4.4vw, 3.85rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.03em !important;
+  color: var(--pb-obsidian) !important;
+  margin-bottom: 1.25rem;
+}
+
+.pb-hero-desc {
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: var(--pb-muted);
+  max-width: 540px;
+  margin-bottom: 2rem;
+}
+
+.pb-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 2.25rem;
+}
+
+.pb-hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--pb-border);
+}
+
+.pb-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pb-ink);
+}
+
+.pb-trust-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--pb-mist);
+  color: var(--pb-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pb-trust-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Right Media Frame */
+.pb-hero-visual {
+  position: relative;
+}
+
+.pb-hero-frame {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid var(--pb-border);
+  box-shadow: var(--pb-shadow-lg);
+  background: var(--pb-mist);
+  aspect-ratio: 4 / 3;
+}
+
+.pb-hero-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+}
+
+.pb-hero-float-card {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--pb-border);
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 12px 30px rgba(9, 13, 22, 0.12);
+}
+
+.pb-float-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.pb-float-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--pb-blue);
+  color: var(--pb-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pb-float-left strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--pb-obsidian);
+}
+
+.pb-float-left span {
+  font-size: 0.78rem;
+  color: var(--pb-muted);
+}
+
+.pb-float-hours {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--pb-blue-deep);
+  background: var(--pb-mist);
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   2. 4-PILLAR CLINICAL APPROACH STRIP
+   ========================================================================== */
+
+.pb-pillars {
+  padding: 2.5rem 0;
+  background: var(--pb-white);
+  border-bottom: 1px solid var(--pb-border);
+}
+
+.pb-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+.pb-pillar-card {
+  padding: 1.35rem;
+  border-radius: 18px;
+  background: var(--pb-ice);
+  border: 1px solid var(--pb-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  transition: var(--pb-transition);
+}
+
+.pb-pillar-card:hover {
+  background: var(--pb-white);
+  border-color: var(--pb-blue);
+  box-shadow: var(--pb-shadow-sm);
+  transform: translateY(-2px);
+}
+
+.pb-pillar-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--pb-mist);
+  color: var(--pb-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pb-pillar-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pb-pillar-card h3 {
+  font-size: 0.98rem;
+  margin-bottom: 0.25rem;
+}
+
+.pb-pillar-card p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ==========================================================================
+   3. SPECIALTIES EDITORIAL GRID (16:10 CLEAN CARDS)
+   ========================================================================== */
+
+.pb-specialties {
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+  background: var(--pb-ice);
+}
+
+.pb-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.75rem;
+}
+
+.pb-section-title {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem) !important;
+  font-weight: 800 !important;
+  margin-bottom: 0.65rem;
+}
+
+.pb-section-desc {
+  max-width: 580px;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.pb-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.pb-specialty-card {
+  background: var(--pb-white);
+  border: 1px solid var(--pb-border);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: var(--pb-transition);
+  box-shadow: var(--pb-shadow-xs);
+}
+
+.pb-specialty-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--pb-blue);
+  box-shadow: var(--pb-shadow-md);
+}
+
+.pb-card-media {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  background: var(--pb-mist);
+}
+
+.pb-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform 0.5s ease;
+}
+
+.pb-specialty-card:hover .pb-card-media img {
+  transform: scale(1.04);
+}
+
+.pb-card-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(9, 13, 22, 0.82);
+  backdrop-filter: blur(8px);
+  color: var(--pb-white);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+
+.pb-card-body {
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.pb-card-body h3 {
+  font-size: 1.12rem;
+  margin-bottom: 0.5rem;
+}
+
+.pb-card-body p {
+  font-size: 0.87rem;
+  line-height: 1.6;
+  flex: 1;
+  margin-bottom: 1.15rem;
+}
+
+.pb-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--pb-border);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pb-blue);
+}
+
+.pb-card-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pb-card-footer svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ==========================================================================
+   4. OBSIDIAN & MIDNIGHT-BLUE RECOVERY JOURNEY BAND
+   ========================================================================== */
+
+.pb-journey {
+  padding: clamp(4rem, 7vw, 6rem) 0;
+  background: linear-gradient(135deg, #090D16 0%, #0A2540 60%, #0F4C81 100%);
+  color: var(--pb-white);
+  position: relative;
+  overflow: hidden;
+}
+
+.pb-journey-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.pb-journey .pb-kicker {
+  background: rgba(26, 111, 181, 0.25);
+  border-color: rgba(191, 224, 247, 0.3);
+  color: #BFE0F7 !important;
+}
+
+.pb-journey h2 {
+  color: var(--pb-white) !important;
+  font-size: clamp(2rem, 3.6vw, 2.9rem) !important;
+  margin-bottom: 1rem;
+}
+
+.pb-journey-lead {
+  color: #CBD9E8 !important;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  margin-bottom: 2rem;
+}
+
+.pb-journey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pb-btn-white {
+  background: var(--pb-white) !important;
+  color: var(--pb-obsidian) !important;
+  border-color: var(--pb-white) !important;
+}
+
+.pb-btn-white:hover {
+  background: var(--pb-sky) !important;
+  border-color: var(--pb-sky) !important;
+}
+
+.pb-video-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(191, 224, 247, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--pb-white);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: var(--pb-transition);
+}
+
+.pb-video-trigger:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pb-steps-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.pb-step-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(191, 224, 247, 0.18);
+  border-radius: 18px;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.15rem;
+  transition: var(--pb-transition);
+}
+
+.pb-step-card:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+.pb-step-num {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #60A5FA;
+  background: rgba(26, 111, 181, 0.25);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.pb-step-card h3 {
+  color: var(--pb-white) !important;
+  font-size: 1.08rem;
+  margin-bottom: 0.3rem;
+}
+
+.pb-step-card p {
+  color: #CBD9E8 !important;
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+/* ==========================================================================
+   5. CLINIC INFO & COMMUNITY HUB
+   ========================================================================== */
+
+.pb-clinic-hub {
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0 1.5rem;
+  background: var(--pb-white);
+}
+
+.pb-hub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: stretch;
+}
+
+.pb-clinic-card {
+  background: var(--pb-ice);
+  border: 1px solid var(--pb-border);
+  border-radius: 24px;
+  padding: clamp(1.75rem, 3.5vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pb-info-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 2rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.pb-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.pb-info-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--pb-white);
+  border: 1px solid var(--pb-border);
+  color: var(--pb-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pb-info-item strong {
+  display: block;
+  color: var(--pb-obsidian);
+  font-size: 0.95rem;
+}
+
+.pb-info-item span {
+  font-size: 0.85rem;
+  color: var(--pb-muted);
+}
+
+.pb-community-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.15rem;
+}
+
+.pb-community-card {
+  background: var(--pb-white);
+  border: 1px solid var(--pb-border);
+  border-radius: 20px;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: var(--pb-transition);
+}
+
+.pb-community-card:hover {
+  border-color: var(--pb-blue);
+  background: var(--pb-ice);
+  transform: translateY(-3px);
+  box-shadow: var(--pb-shadow-sm);
+}
+
+.pb-community-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.75rem;
+}
+
+.pb-community-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--pb-mist);
+  color: var(--pb-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pb-community-title {
+  font-weight: 700;
+  color: var(--pb-obsidian);
+  font-size: 0.95rem;
+}
+
+.pb-community-card p {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin-bottom: 1rem;
+}
+
+.pb-community-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pb-blue);
+}
+
+@media (max-width: 1100px) {
+  .pb-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pb-pillars-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .pb-hero-grid,
+  .pb-journey-grid,
+  .pb-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .pb-pillars-grid,
+  .pb-cards-grid,
+  .pb-community-grid {
+    grid-template-columns: 1fr;
+  }
+  .pb-hero-float-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

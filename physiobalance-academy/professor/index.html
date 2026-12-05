@@ -1,0 +1,209 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Espace Professeur — PHYSIO BALANCE ACADÉMIE</title>
+  
+  <link href="../../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/school.css">
+  <script src="../../vendor/supabase/supabase.min.js"></script>
+  <script src="../../vendor/lucide/lucide.min.js"></script>
+</head>
+<body>
+<div class="school-shell">
+
+  <!-- Header -->
+  <header class="school-header">
+    <div class="header-left">
+      <button class="mobile-menu-btn" onclick="toggleSidebar()">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <div class="school-header-logo"><img src="../../assets/images/logo-physiobalance.png" alt="PHYSIO BALANCE ACADÉMIE" class="logo-img" onerror="this.style.display='none'">PHYSIO BALANCE ACADÉMIE</div>
+    </div>
+    <div class="header-right">
+      <div class="header-avatar" id="header-avatar">?</div>
+      <button class="sc-btn sc-btn-secondary sc-btn-sm" onclick="schoolLogout()">Déconnexion</button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="school-sidebar" id="sidebar">
+    <div class="school-sidebar-section">
+      <div class="school-sidebar-section-title">Mon cours</div>
+      <a href="index.html" class="sc-nav-item active">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Tableau de bord
+      </a>
+      <a href="materials.html" class="sc-nav-item">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        Documents
+      </a>
+      <a href="assignments.html" class="sc-nav-item">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+        Devoirs
+      </a>
+      <a href="exams.html" class="sc-nav-item">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Examens
+      </a>
+      <a href="grades.html" class="sc-nav-item">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Notes
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="school-main">
+    <div id="main-content">
+      <div class="sc-skeleton" style="height:120px;margin-bottom:1.5rem;"></div>
+      <div class="sc-skeleton" style="height:300px;"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Assignment Modal -->
+<div class="sc-modal-overlay" id="modal-assignment">
+  <div class="sc-modal">
+    <div class="sc-modal-header">
+      <div class="sc-modal-title">Nouveau devoir</div>
+      <button class="sc-modal-close" onclick="closeModal('modal-assignment')">×</button>
+    </div>
+    <div class="sc-modal-body">
+      <div class="sc-form-group">
+        <label class="sc-label">Titre <span>*</span></label>
+        <input class="sc-input" id="assign-title" placeholder="Titre du devoir">
+      </div>
+      <div class="sc-form-group">
+        <label class="sc-label">Instructions</label>
+        <textarea class="sc-textarea" id="assign-instructions" placeholder="Décrivez le devoir…"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="sc-form-group">
+          <label class="sc-label">Date limite</label>
+          <input class="sc-input" id="assign-due" type="datetime-local">
+        </div>
+        <div class="sc-form-group">
+          <label class="sc-label">Note max</label>
+          <input class="sc-input" id="assign-max" type="number" value="100" min="1">
+        </div>
+      </div>
+    </div>
+    <div class="sc-modal-footer">
+      <button class="sc-btn sc-btn-secondary" onclick="closeModal('modal-assignment')">Annuler</button>
+      <button class="sc-btn sc-btn-primary" onclick="saveAssignment()">Créer le devoir</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/school-core.js"></script>
+<script>
+  const session = requireSchoolSession('professor');
+  if (!session) throw new Error('Not logged in');
+  const sb = window.schoolSb;
+
+  document.getElementById('header-avatar').textContent  = schoolInitials(session.name);
+
+  function toggleSidebar() {
+    document.querySelector('.school-sidebar').classList.toggle('open');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  async function loadDashboard() {
+    const main = document.getElementById('main-content');
+
+    if (!session.course_id) {
+      main.innerHTML = `<div class="sc-empty"><svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/></svg><h3>Aucun cours assigné</h3><p>Contactez l'administrateur pour être assigné à un cours.</p></div>`;
+      return;
+    }
+
+    const course = session.course;
+
+    // Load data in parallel
+    const [{ data: enrollments }, { data: docs }, { data: assignments }, { data: exams }, { data: submissions }] = await Promise.all([
+      sb.from('physiobalance_school_enrollments').select('*, student:physiobalance_school_students(*)').eq('course_id', session.course_id),
+      sb.from('physiobalance_school_documents').select('*').eq('course_id', session.course_id).order('created_at', { ascending: false }),
+      sb.from('physiobalance_school_assignments').select('*').eq('course_id', session.course_id).eq('is_active', true).order('due_date'),
+      sb.from('physiobalance_school_exams').select('*').eq('course_id', session.course_id).order('created_at', { ascending: false }),
+      sb.from('physiobalance_school_submissions').select('*').not('grade', 'is', null),
+    ]);
+
+    const students  = (enrollments || []).map(e => e.student).filter(Boolean);
+    const pendingSubs = (await sb.from('physiobalance_school_submissions').select('*').in('assignment_id', (assignments||[]).map(a=>a.id)).is('grade', null)).data || [];
+
+    const studentRows = students.slice(0,5).map(s => `
+      <tr>
+        <td><div style="display:flex;align-items:center;gap:.6rem;">${schoolAvatarHTML(s.name, s.avatar_url, 30, course?.color||'#4f46e5')}<span style="font-weight:500;">${s.name}</span></div></td>
+        <td><code style="font-size:.78rem;background:var(--sc-bg);padding:.15rem .4rem;border-radius:4px;">${s.code_acces}</code></td>
+        <td><span class="sc-badge sc-badge-green">Actif</span></td>
+      </tr>`).join('');
+
+    main.innerHTML = `
+      <!-- Course Banner -->
+      <div style="background:linear-gradient(135deg,${course?.color||'#4f46e5'},${course?.color||'#4f46e5'}cc);border-radius:20px;padding:1.75rem 2rem;color:#fff;margin-bottom:2rem;animation:slideUp .3s ease;">
+        <div style="font-size:.8rem;opacity:.7;">Votre cours</div>
+        <div style="font-size:1.6rem;font-weight:800;">${course?.name||'—'}</div>
+        <div style="font-size:.9rem;opacity:.8;">${course?.description||''}</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;">
+          <span style="background:rgba(255,255,255,.2);padding:.2rem .7rem;border-radius:99px;font-size:.75rem;display:inline-flex;align-items:center;gap:.3rem;"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>${students.length} étudiants</span>
+          <span style="background:rgba(255,255,255,.2);padding:.2rem .7rem;border-radius:99px;font-size:.75rem;display:inline-flex;align-items:center;gap:.3rem;"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>${(docs||[]).length} documents</span>
+          <span style="background:rgba(255,255,255,.2);padding:.2rem .7rem;border-radius:99px;font-size:.75rem;display:inline-flex;align-items:center;gap:.3rem;"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>${(assignments||[]).length} devoirs</span>
+          <span style="background:rgba(255,255,255,.2);padding:.2rem .7rem;border-radius:99px;font-size:.75rem;display:inline-flex;align-items:center;gap:.3rem;"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>${(exams||[]).length} examens</span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="sc-stats">
+        <div class="sc-stat"><div class="sc-stat-icon" style="background:#e0e7ff;"><svg width="22" height="22" fill="none" stroke="#4f46e5" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><div><div class="sc-stat-value">${students.length}</div><div class="sc-stat-label">Étudiants</div></div></div>
+        <div class="sc-stat" style="animation-delay:.05s"><div class="sc-stat-icon" style="background:#ECF4FB;"><svg width="22" height="22" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="sc-stat-value">${pendingSubs.length}</div><div class="sc-stat-label">Devoirs à noter</div></div></div>
+        <div class="sc-stat" style="animation-delay:.1s"><div class="sc-stat-icon" style="background:#dcfce7;"><svg width="22" height="22" fill="none" stroke="#10b981" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div><div><div class="sc-stat-value">${(docs||[]).length}</div><div class="sc-stat-label">Documents</div></div></div>
+        <div class="sc-stat" style="animation-delay:.15s"><div class="sc-stat-icon" style="background:#ede9fe;"><svg width="22" height="22" fill="none" stroke="#8b5cf6" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg></div><div><div class="sc-stat-value">${(assignments||[]).length}</div><div class="sc-stat-label">Devoirs actifs</div></div></div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="sc-section-title"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Actions rapides</div>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:2rem;">
+        <a href="materials.html" class="sc-btn sc-btn-secondary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;vertical-align:text-bottom;margin-right:.3rem;"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Gérer les documents</a>
+        <a href="assignments.html" class="sc-btn sc-btn-secondary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;vertical-align:text-bottom;margin-right:.3rem;"><path d="M9 12h6M9 16h6M9 8h6M5 3h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>Corriger les devoirs</a>
+        <a href="exams.html" class="sc-btn sc-btn-secondary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;vertical-align:text-bottom;margin-right:.3rem;"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Gérer les examens</a>
+        <a href="grades.html" class="sc-btn sc-btn-secondary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:inline;vertical-align:text-bottom;margin-right:.3rem;"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Saisir des notes</a>
+        <button class="sc-btn sc-btn-primary" onclick="document.getElementById('modal-assignment').classList.add('open')">+ Nouveau devoir</button>
+      </div>
+
+      <!-- Students -->
+      <div class="sc-section-title"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Mes étudiants (${students.length})</div>
+      <div class="sc-table-wrap" style="margin-bottom:2rem;">
+        <table class="sc-table">
+          <thead><tr><th>Nom</th><th>Code d'accès</th><th>Statut</th></tr></thead>
+          <tbody>${studentRows || '<tr><td colspan="3" style="text-align:center;color:var(--sc-muted);padding:2rem;">Aucun étudiant inscrit</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${students.length > 5 ? `<a href="grades.html" style="font-size:.85rem;color:var(--sc-primary);">Voir tous les étudiants →</a>` : ''}
+    `;
+  }
+
+  async function saveAssignment() {
+    const title = document.getElementById('assign-title').value.trim();
+    if (!title) { showSchoolToast('Le titre est requis.', 'warning'); return; }
+
+    const { error } = await sb.from('physiobalance_school_assignments').insert({
+      course_id:    session.course_id,
+      title,
+      instructions: document.getElementById('assign-instructions').value.trim() || null,
+      due_date:     document.getElementById('assign-due').value || null,
+      max_score:    parseInt(document.getElementById('assign-max').value) || 100,
+      is_active:    true,
+    });
+
+    if (error) { showSchoolToast('Erreur: ' + error.message, 'error'); return; }
+    showSchoolToast('Devoir créé avec succès !', 'success');
+    closeModal('modal-assignment');
+    loadDashboard();
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

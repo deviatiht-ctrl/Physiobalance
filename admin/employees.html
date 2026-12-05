@@ -1,0 +1,1171 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employés & Présence - Physio Balance Admin</title>
+  
+  <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=202611201120">
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../vendor/qrcode/qrcode-generator.min.js"></script>
+  <script src="../vendor/html5-qrcode/html5-qrcode.min.js"></script>
+  <link rel="stylesheet" href="../vendor/cropperjs/cropper.min.css">
+  <script src="../vendor/cropperjs/cropper.min.js"></script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <style>
+    .emp-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      padding: 1.25rem;
+      border: 1px solid rgba(26, 111, 181, 0.22);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(20, 28, 20, 0.92), rgba(12, 16, 12, 0.97));
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .emp-card:hover {
+      border-color: rgba(26, 111, 181, 0.55);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(26, 111, 181, 0.15);
+      transform: translateY(-2px);
+    }
+    .emp-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+    .emp-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: rgba(26, 111, 181, 0.15);
+      border: 2px solid rgba(26, 111, 181, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #F6FAFD;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .emp-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .emp-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .emp-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #F6FAFD;
+      line-height: 1.3;
+      margin-bottom: 0.25rem;
+      word-break: break-word;
+    }
+    .emp-meta {
+      font-size: 0.76rem;
+      color: var(--admin-text-muted);
+    }
+    .emp-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 0.75rem;
+    }
+    .emp-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      color: var(--admin-text-muted);
+    }
+    .emp-meta-item strong {
+      color: #F6FAFD;
+    }
+    .emp-meta-item svg {
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .emp-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+    .btn-presence-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      border: 1px solid;
+    }
+    .btn-presence-toggle.online {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+    }
+    .btn-presence-toggle.online:hover {
+      background: rgba(34, 197, 94, 0.25);
+    }
+    .btn-presence-toggle.offline {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #94a3b8;
+    }
+    .btn-presence-toggle.offline:hover {
+      background: rgba(148, 163, 184, 0.2);
+    }
+    .emp-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .scan-container { width: 100%; max-width: 480px; margin: 0 auto; border: 2px dashed var(--admin-border); border-radius: 16px; overflow: hidden; background: #000; min-height: 300px; display: flex; align-items: center; justify-content: center; }
+    #qr-reader { width: 100%; }
+    .badge-print { width: 210mm; max-width: 85mm; padding: 8mm; border: 1px solid #ddd; border-radius: 12px; text-align: center; background: #fff; margin: 0 auto; }
+    .badge-logo { font-family: 'Plus Jakarta Sans', serif; font-size: 1.4rem; font-weight: 700; color: #0F4C81; margin-bottom: 4px; }
+    .badge-sub { font-size: .6rem; letter-spacing: 1.5px; text-transform: uppercase; color: #7a7068; margin-bottom: 8px; }
+    .badge-photo { width: 24mm; height: 24mm; border-radius: 50%; object-fit: cover; margin: 0 auto 6px; border: 2px solid #0F4C81; }
+    .attendance-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 1rem; }
+    .calendar-header { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; font-weight: 600; font-size: .75rem; text-align: center; color: #6b7280; padding: .5rem 0; border-bottom: 1px solid var(--admin-border); margin-bottom: .5rem; }
+    .calendar-day { min-height: 90px; border: 1px solid var(--admin-border); border-radius: 12px; padding: .5rem; background: rgba(18, 27, 18, 0.7); border-color: var(--admin-border); cursor: pointer; transition: all .15s; position: relative; }
+    .calendar-day:hover { border-color: var(--admin-accent); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .calendar-day.selected { border-color: var(--admin-accent); background: #eef2ff; }
+    .calendar-day.today { background: rgba(26, 111, 181, 0.15); border-color: var(--admin-accent); box-shadow: 0 0 14px rgba(26, 111, 181, 0.2); }
+    .calendar-day.other-month { opacity: .45; background: #fafafa; }
+    .calendar-day-number { font-weight: 600; font-size: .85rem; margin-bottom: .35rem; color: #1f2937; }
+    .calendar-day.today .calendar-day-number { color: #f59e0b; }
+    .calendar-day-dots { display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-start; }
+    .calendar-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .calendar-dot.entry { background: #22c55e; }
+    .calendar-dot.exit { background: #3b82f6; }
+    .calendar-dot.completed { background: #8b5cf6; }
+    .calendar-summary { font-size: .65rem; color: #6b7280; margin-top: .35rem; }
+    .attendance-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: .75rem; }
+    .attendance-legend span { display: flex; align-items: center; gap: .35rem; }
+    .admin-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+    .filter-group { display: flex; flex-direction: column; gap: .35rem; }
+    .filter-group label { font-size: .75rem; font-weight: 600; color: #6b7280; }
+    .qr-style-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; text-align: left; }
+    .qr-style-controls input[type="color"] { height: 38px; padding: 2px; cursor: pointer; }
+    .alert { padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid transparent; }
+    .alert-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .alert-warning { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35); color: #fbbf24; border-radius: var(--radius-pill); }
+    .alert-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .live-status-dot { width:9px; height:9px; border-radius:50%; display:inline-block; vertical-align:middle; }
+    .live-status-dot.online { background:#22c55e; box-shadow:0 0 8px #22c55e; animation:pulse 1.4s infinite; }
+    .live-status-dot.offline { background:#94a3b8; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* Responsive Employees Layout */
+    @media (max-width: 1024px) {
+      .attendance-calendar {
+        grid-template-columns: repeat(7, minmax(42px, 1fr)) !important;
+        overflow-x: auto !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .header-right {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+      }
+      .header-right .btn {
+        flex: 1 1 calc(50% - 0.5rem) !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+      }
+      .emp-grid, #employees-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .attendance-calendar {
+        grid-template-columns: repeat(7, minmax(36px, 1fr)) !important;
+      }
+      .calendar-day {
+        min-height: 60px !important;
+        padding: 0.25rem !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="sidebar-logo">
+        <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">
+          Physio Balance
+          <span>Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Dashboard
+        </a>
+        <a href="reservations.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Réservations
+        </a>
+        <a href="pos.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Caisse / POS
+        </a>
+        <a href="employees.html" class="nav-item active">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Employés & Présence
+        </a>
+        <a href="staff-management.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Gestion Personnel
+        </a>
+        <a href="retraits.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Retraits & Revenus
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Contenu</div>
+        <a href="contenu-video.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Contenu Vidéo (CVISUAL)
+          <span style="margin-left:auto; background:rgba(26,111,181,0.25); color:#1A6FB5; font-size:0.65rem; padding:0.12rem 0.45rem; border-radius:9999px; font-weight:700; border:1px solid rgba(26,111,181,0.4);">4K IA</span>
+        </a>
+        <a href="posts.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+          Posts & Actualités
+        </a>
+        <a href="formations.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Formations</a>
+        <a href="services.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Services
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Utilisateurs</div>
+        <a href="clients.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Clients
+        </a>
+        <a href="emails.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          Templates Email
+        </a>
+          <a href="whatsapp.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          WhatsApp Gateway
+        </a>
+<a href="messages.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          Messages
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Système</div>
+        <a href="settings.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Paramètres
+        </a>
+        <a href="../index.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          Voir le site
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="user-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name">Admin</div>
+          <div class="sidebar-user-role">Administrateur</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="page-title">Employés & Présence</h1>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-secondary btn-sm" onclick="openPostesModal()" style="display:inline-flex; align-items:center; gap:0.35rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          Gérer les Postes
+        </button>
+        <a href="staff-management.html" class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:0.35rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Assignations RDV (IA)
+        </a>
+        <button class="btn btn-primary btn-sm" onclick="openEmployeeModal()" style="display:inline-flex; align-items:center; gap:0.35rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Nouvel employé
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total employés</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Présents aujourd'hui</div>
+          <div class="stat-value" id="stat-present">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Entrées</div>
+          <div class="stat-value" id="stat-entries">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sorties</div>
+          <div class="stat-value" id="stat-exits">0</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="glass-card mb-3">
+        <div class="tab-nav">
+          <button class="tab-btn active" data-tab="employees" onclick="switchTab('employees')">Employés</button>
+          <button class="tab-btn" data-tab="scanner" onclick="switchTab('scanner')">Scanner QR</button>
+          <button class="tab-btn" data-tab="attendance" onclick="switchTab('attendance')">Historique présences</button>
+          <button class="tab-btn" data-tab="audit" onclick="switchTab('audit')">Historique d'audit</button>
+        </div>
+      </div>
+
+      <!-- Employees Tab -->
+      <div id="tab-employees" class="tab-content active">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Liste des employés</h3>
+              <p class="card-subtitle" id="employees-count">0 employés</p>
+            </div>
+            <div class="d-flex gap-1">
+              <input type="text" class="form-input" id="emp-search" placeholder="Rechercher..." style="width:220px;" oninput="renderEmployees()">
+            </div>
+          </div>
+          <div id="employees-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem;">
+            <!-- Loaded dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Scanner Tab -->
+      <div id="tab-scanner" class="tab-content">
+        <div class="glass-card" style="text-align:center;">
+          <h3 class="card-title mb-2">Scanner un badge employé</h3>
+          <p class="card-subtitle mb-2">Pointez la caméra sur le code QR du badge pour enregistrer l'entrée ou la sortie.</p>
+          <div class="scan-container mb-2">
+            <div id="qr-reader"></div>
+          </div>
+          <div class="d-flex gap-1 justify-center" style="flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-start-scan" onclick="startScanner()">Démarrer scanner</button>
+            <button class="btn btn-secondary" id="btn-stop-scan" onclick="stopScanner()" style="display:none;">Arrêter scanner</button>
+          </div>
+          <div id="scan-result" style="margin-top:1rem;min-height:80px;"></div>
+        </div>
+
+        <!-- QR Assignment Form -->
+        <div class="glass-card" style="margin-top:1.5rem;">
+          <h3 class="card-title mb-2">Attribuer un code QR</h3>
+          <p class="card-subtitle mb-2">Scannez un badge pour l'attribuer à un employé. Permet de partager le même QR entre plusieurs employés.</p>
+          <div class="d-flex gap-1 justify-center" style="flex-wrap:wrap;margin-bottom:1rem;">
+            <button class="btn btn-primary" id="btn-start-assign-scan" onclick="startAssignScanner()">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Scanner pour attribuer
+            </button>
+            <button class="btn btn-secondary" id="btn-stop-assign-scan" onclick="stopAssignScanner()" style="display:none;">Annuler</button>
+          </div>
+          <div id="assign-scan-result" style="min-height:60px;"></div>
+        </div>
+
+        <!-- QR Reassignment Form -->
+        <div class="glass-card" style="margin-top:1.5rem;">
+          <h3 class="card-title mb-2">Réattribuer un code QR</h3>
+          <p class="card-subtitle mb-2">Scannez un badge déjà imprimé pour le réattribuer à un autre employé.</p>
+          <div class="d-flex gap-1 justify-center" style="flex-wrap:wrap;margin-bottom:1rem;">
+            <button class="btn btn-warning" id="btn-start-reassign-scan" onclick="startReassignScanner()">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              Scanner pour réattribuer
+            </button>
+            <button class="btn btn-secondary" id="btn-stop-reassign-scan" onclick="stopReassignScanner()" style="display:none;">Annuler</button>
+          </div>
+          <div id="reassign-scan-result" style="min-height:60px;"></div>
+        </div>
+
+        <!-- Manual Entry Form -->
+        <div class="glass-card" style="margin-top:1.5rem;">
+          <h3 class="card-title mb-2">Entrée manuelle (badge perdu)</h3>
+          <p class="card-subtitle mb-2">Si l'employé a oublié son badge, enregistrez manuellement l'entrée ou la sortie.</p>
+          <div class="admin-filters" style="margin-bottom:1rem;">
+            <div class="filter-group" style="flex:1;">
+              <label>Rechercher employé</label>
+              <input type="text" id="manual-employee-search" class="form-input" placeholder="Nom, numéro ou NIF..." oninput="searchEmployeeForManualEntry()">
+            </div>
+            <div class="filter-group">
+              <label>Action</label>
+              <select id="manual-action" class="form-input">
+                <option value="entry">Entrée</option>
+                <option value="exit">Sortie</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-filters" style="margin-bottom:1rem;">
+            <div class="filter-group">
+              <label>Date <span style="color:red;">*</span></label>
+              <input type="date" id="manual-date" class="form-input" required>
+            </div>
+            <div class="filter-group">
+              <label>Heure <span style="color:red;">*</span></label>
+              <input type="time" id="manual-time" class="form-input" required>
+            </div>
+          </div>
+          <div id="manual-employee-results" style="margin-bottom:1rem;max-height:200px;overflow-y:auto;"></div>
+          <button class="btn btn-primary" id="btn-manual-entry" onclick="submitManualEntry()" disabled>Enregistrer</button>
+        </div>
+      </div>
+
+      <!-- Attendance Tab -->
+      <div id="tab-attendance" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Historique des présences</h3>
+              <p class="card-subtitle">Entrées et sorties enregistrées</p>
+            </div>
+            <div class="d-flex gap-1">
+              <button class="btn btn-secondary" onclick="exportAttendance()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Exporter
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="admin-filters" style="margin-bottom:1.5rem;">
+            <div class="filter-group">
+              <label>Rechercher employé</label>
+              <input type="text" id="attendance-search" class="form-input" placeholder="Nom ou poste..." oninput="renderAttendance()">
+            </div>
+            <div class="filter-group">
+              <label>Date début</label>
+              <input type="date" id="attendance-start" class="form-input" onchange="onAttendanceRangeChange()">
+            </div>
+            <div class="filter-group">
+              <label>Date fin</label>
+              <input type="date" id="attendance-end" class="form-input" onchange="onAttendanceRangeChange()">
+            </div>
+            <div class="filter-group">
+              <label>Mois</label>
+              <div class="d-flex gap-1">
+                <button class="btn btn-secondary" onclick="changeMonth(-1)"></button>
+                <input type="month" id="attendance-month" class="form-input" style="text-align:center;" onchange="renderAttendanceCalendar()">
+                <button class="btn btn-secondary" onclick="changeMonth(1)"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="attendance-legend">
+            <span><span class="calendar-dot entry"></span> Entrée</span>
+            <span><span class="calendar-dot exit"></span> Sortie</span>
+            <span><span class="calendar-dot completed"></span> Journée complète</span>
+          </div>
+
+          <!-- Modern Calendar -->
+          <div class="attendance-calendar" id="attendance-calendar">
+            <!-- Calendar rendered by JS -->
+          </div>
+
+          <!-- Selected day summary -->
+          <div id="attendance-day-detail" style="margin-top:1.5rem;">
+            <h4 class="card-title" id="attendance-day-title" style="margin-bottom:1rem;">Sélectionnez un jour</h4>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Employé</th>
+                    <th>Entrée</th>
+                    <th>Sortie</th>
+                    <th>Durée</th>
+                    <th>Statut</th>
+                    <th style="width:80px;text-align:center;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-table">
+                  <tr><td colspan="5" class="text-center text-muted" style="padding:2rem;">Sélectionnez une date dans le calendrier</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit History Tab -->
+      <div id="tab-audit" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Historique des suppressions</h3>
+              <p class="card-subtitle">Traçabilité complète des modifications et suppressions</p>
+            </div>
+            <button class="btn btn-secondary" onclick="exportAuditReport()">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Exporter rapport
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="admin-filters" style="margin-bottom:1.5rem;">
+            <div class="filter-group">
+              <label>Date début</label>
+              <input type="date" id="audit-start-date" class="form-input" onchange="loadAuditLogs()">
+            </div>
+            <div class="filter-group">
+              <label>Date fin</label>
+              <input type="date" id="audit-end-date" class="form-input" onchange="loadAuditLogs()">
+            </div>
+            <div class="filter-group">
+              <label>Rechercher</label>
+              <input type="text" id="audit-search" class="form-input" placeholder="Nom employé, supprimé par..." oninput="filterAuditLogs()">
+            </div>
+          </div>
+
+          <!-- Audit Logs Table -->
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date suppression</th>
+                  <th>Employé</th>
+                  <th>Date présence</th>
+                  <th>Entrée</th>
+                  <th>Sortie</th>
+                  <th>Supprimé par</th>
+                  <th>Motif</th>
+                  <th style="width:80px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="audit-logs-table">
+                <tr><td colspan="8" class="text-center text-muted" style="padding:2rem;">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Employee Attendance Detail Modal -->
+  <div class="modal-overlay" id="employee-attendance-modal" style="display:none;">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="employee-attendance-title">Détails employé</h3>
+        <button class="modal-close" onclick="closeEmployeeAttendanceModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="employee-attendance-body">
+        <div class="emp-card" id="employee-attendance-card" style="margin-bottom:1rem;">
+          <div class="emp-avatar" id="employee-attendance-avatar" style="width:64px;height:64px;font-size:1.5rem;"></div>
+          <div class="emp-info">
+            <div class="emp-name" id="employee-attendance-name"></div>
+            <div class="emp-meta" id="employee-attendance-meta"></div>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Entrée</th>
+                <th>Sortie</th>
+                <th>Durée</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="employee-attendance-table">
+              <tr><td colspan="5" class="text-center text-muted" style="padding:2rem;">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="exportEmployeeAttendanceReport()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Exporter rapport
+        </button>
+        <button class="btn btn-secondary" onclick="closeEmployeeAttendanceModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee Modal -->
+  <div class="modal-overlay" id="employee-modal" style="display:none;">
+    <div class="modal" style="max-width:680px; width:95%; max-height:90vh; display:flex; flex-direction:column;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="emp-modal-title">Fiche Employé &amp; Horaires</h3>
+        <button class="modal-close" onclick="closeEmployeeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="overflow-y:auto; flex:1; padding-right:0.5rem; display:grid; gap:1.2rem;">
+        <input type="hidden" id="emp-id">
+
+        <!-- 1. Identité & Contact -->
+        <div style="background:rgba(255,255,255,0.02); border:1px solid var(--admin-border); border-radius:12px; padding:1rem;">
+          <div style="font-weight:600; font-size:0.88rem; color:var(--admin-accent); margin-bottom:0.75rem; display:flex; align-items:center; gap:0.45rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+            Informations Personnelles &amp; Contact
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Numéro employé</label>
+              <input type="text" id="emp-number" class="form-input" placeholder="EMP-001">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Nom complet *</label>
+              <input type="text" id="emp-name" class="form-input" placeholder="Marie Jean" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Téléphone WhatsApp *</label>
+              <input type="tel" id="emp-phone" class="form-input" placeholder="+509 3844-1234" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Email professionnel</label>
+              <input type="email" id="emp-email" class="form-input" placeholder="marie@physiobalance.com">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">NIF</label>
+              <input type="text" id="emp-nif" class="form-input" placeholder="000-000-000-0">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Poste / Spécialité -->
+        <div style="background:rgba(26,111,181,0.05); border:1px solid rgba(26,111,181,0.25); border-radius:12px; padding:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+            <div style="font-weight:600; font-size:0.88rem; color:var(--admin-accent); display:flex; align-items:center; gap:0.45rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+              Poste &amp; Spécialité (Pour l'assignation intelligente)
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openPostesModal()" style="font-size:0.7rem; padding:0.15rem 0.45rem;">
+              + Gérer les postes
+            </button>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr auto; gap:0.5rem; align-items:center;">
+            <select id="emp-position-select" class="form-input" onchange="onPositionSelectChange(this)" style="font-size:0.85rem;">
+              <option value="">Sélectionner un poste...</option>
+            </select>
+            <input type="text" id="emp-position" class="form-input" placeholder="Ou saisir intitulé..." style="max-width:200px; font-size:0.85rem;">
+          </div>
+          <small style="color:var(--admin-text-muted); font-size:0.73rem; display:block; margin-top:0.35rem;">
+            Le poste permet à l'IA d'assigner automatiquement les soins compatibles (Physiothérapie &amp; Thérapie Manuelle, Massothérapie, Esthétique...).
+          </small>
+        </div>
+
+        <!-- 3. Horaires & Planning Hebdomadaire -->
+        <div style="background:rgba(255,255,255,0.02); border:1px solid var(--admin-border); border-radius:12px; padding:1rem;">
+          <div style="font-weight:600; font-size:0.88rem; color:var(--admin-accent); margin-bottom:0.75rem; display:flex; align-items:center; gap:0.45rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Horaires Habituels &amp; Jours de Repos Hebdomadaires
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem; margin-bottom:0.85rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Heure début shift</label>
+              <input type="time" id="emp-work-start" class="form-input" value="08:00">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Heure fin shift</label>
+              <input type="time" id="emp-work-end" class="form-input" value="18:00">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Pause déjeuner</label>
+              <input type="text" id="emp-lunch-break" class="form-input" placeholder="12:00 - 13:00" value="12:00 - 13:00">
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:0.78rem; font-weight:600; color:#F6FAFD; display:block; margin-bottom:0.4rem;">
+              Jours de Congé / Repos Réguliers (Cocher les jours NON travaillés) :
+            </label>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <label class="day-off-pill" style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.06); padding:0.35rem 0.65rem; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" name="emp-day-off" value="dimanche" checked> Dimanche
+              </label>
+              <label class="day-off-pill" style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.06); padding:0.35rem 0.65rem; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" name="emp-day-off" value="lundi"> Lundi
+              </label>
+              <label class="day-off-pill" style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.06); padding:0.35rem 0.65rem; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" name="emp-day-off" value="mardi"> Mardi
+              </label>
+              <label class="day-off-pill" style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.06); padding:0.35rem 0.65rem; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" name="emp-day-off" value="mercredi"> Mercredi
+              </label>
+              <label class="day-off-pill" style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.06); padding:0.35rem 0.65rem; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" name="emp-day-off" value="jeudi"> Jeudi
+              </label>
+              <label class="day-off-pill" style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.06); padding:0.35rem 0.65rem; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" name="emp-day-off" value="vendredi"> Vendredi
+              </label>
+              <label class="day-off-pill" style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.06); padding:0.35rem 0.65rem; border-radius:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" name="emp-day-off" value="samedi"> Samedi
+              </label>
+            </div>
+            <small style="color:var(--admin-text-muted); font-size:0.72rem; display:block; margin-top:0.35rem;">
+              L'IA ne planifiera jamais de client sur un jour de repos de l'employé(e).
+            </small>
+          </div>
+        </div>
+
+        <!-- 4. Congés Exceptionnels & Vacances -->
+        <div style="background:rgba(239,68,68,0.04); border:1px solid rgba(239,68,68,0.25); border-radius:12px; padding:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+            <div style="font-weight:600; font-size:0.88rem; color:#f87171; display:flex; align-items:center; gap:0.45rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h11Z"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-8.5"/><path d="M5.8 14a8 8 0 0 0 6.2 6"/><path d="M11 11v10"/></svg>
+              Congés Exceptionnels &amp; Absences Planifiées
+            </div>
+            <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.78rem; color:#F6FAFD; cursor:pointer;">
+              <input type="checkbox" id="emp-is-on-leave"> En congé actuellement
+            </label>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Du (Date début)</label>
+              <input type="date" id="emp-leave-start" class="form-input">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Au (Date fin)</label>
+              <input type="date" id="emp-leave-end" class="form-input">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Motif du congé</label>
+              <input type="text" id="emp-leave-reason" class="form-input" placeholder="Ex: Vacances annuelles, Maladie...">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Photo -->
+        <div class="form-group">
+          <label style="font-size:0.78rem;">Photo d'identité</label>
+          <input type="file" id="emp-photo" class="form-input" accept="image/*" onchange="onEmployeePhotoSelected(this)">
+          <div id="emp-photo-cropper-container" style="margin-top:.75rem;display:none;max-width:100%;">
+            <div style="max-height:300px;overflow:hidden;border-radius:12px;border:1px solid var(--admin-border);">
+              <img id="emp-photo-cropper-image" src="" alt="Photo à recadrer" style="max-width:100%;display:block;">
+            </div>
+            <div class="d-flex gap-1" style="margin-top:.5rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="rotatePhotoCropper(-45)">↺ Tourner</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="rotatePhotoCropper(45)">↻ Tourner</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetPhotoCropper()">Réinitialiser</button>
+            </div>
+          </div>
+          <div id="emp-photo-preview" style="margin-top:.5rem;display:none;">
+            <img src="" alt="Preview" style="width:70px;height:70px;object-fit:cover;border-radius:50%;">
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer" style="padding-top:0.75rem; display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button class="btn btn-secondary" onclick="closeEmployeeModal()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveEmployee()">Enregistrer la fiche</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Postes & Catégories Management Modal -->
+  <div class="modal-overlay" id="postes-modal" style="display:none;">
+    <div class="modal" style="max-width:620px; width:95%; max-height:85vh; display:flex; flex-direction:column;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:0.45rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          Gestion des Postes &amp; Spécialités
+        </h3>
+        <button class="modal-close" onclick="closePostesModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="overflow-y:auto; flex:1; display:grid; gap:1rem;">
+        
+        <!-- Add New Poste Form -->
+        <div style="background:rgba(26,111,181,0.06); border:1px solid rgba(26,111,181,0.3); border-radius:12px; padding:1rem;">
+          <div style="font-weight:600; font-size:0.88rem; color:var(--admin-accent); margin-bottom:0.75rem;">
+            + Créer un Nouveau Poste
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Intitulé du Poste *</label>
+              <input type="text" id="new-poste-title" class="form-input" placeholder="Ex: Spécialiste Physiothérapie">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:0.78rem;">Catégorie</label>
+              <select id="new-poste-category" class="form-input">
+                <option value="orthopedie">Physiothérapie &amp; Thérapie Manuelle</option>
+                <option value="massage">Massage &amp; Shiatsu</option>
+                <option value="esthetique">Esthétique &amp; Soins</option>
+                <option value="coiffure">Coiffure &amp; Cheveux</option>
+                <option value="administration">Accueil / Admin</option>
+                <option value="autre">Autre spécialité</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label style="font-size:0.78rem;">Services associés (mots-clés séparés par des virgules) :</label>
+            <input type="text" id="new-poste-services" class="form-input" placeholder="Ex: Physiothérapie, Signature, Royale, Renaissance">
+            <small style="color:var(--admin-text-muted); font-size:0.72rem;">Utilisé par l'IA pour matcher automatiquement les réservations.</small>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="submitCreatePoste()">Ajouter le poste</button>
+        </div>
+
+        <!-- Postes List -->
+        <div>
+          <div style="font-size:0.82rem; font-weight:600; color:var(--admin-text-muted); margin-bottom:0.5rem;">
+            Postes Existants dans Physio Balance :
+          </div>
+          <div id="postes-list-container" style="display:grid; gap:0.5rem;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closePostesModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee Selection Modal (for shared QR codes) -->
+  <div class="modal-overlay" id="employee-selection-modal" style="display:none;">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Sélectionnez l'employé</h3>
+        <button class="modal-close" onclick="closeEmployeeSelectionModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning" style="margin-bottom:1.5rem;">
+          <strong>Plusieurs employés partagent ce badge</strong><br>
+          Sélectionnez l'employé pour enregistrer sa présence.
+        </div>
+        
+        <div id="employee-selection-list" style="display:grid;gap:0.75rem;">
+          <!-- Employee cards will be inserted here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeEmployeeSelectionModal()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Deletion Confirmation Modal -->
+  <div class="modal-overlay" id="delete-attendance-modal" style="display:none;">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Confirmer la suppression</h3>
+        <button class="modal-close" onclick="closeDeleteAttendanceModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-error" style="margin-bottom:1.5rem;">
+          <strong style="display:flex; align-items:center; gap:0.4rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Attention !
+          </strong><br>
+          Vous êtes sur le point de supprimer un enregistrement de présence.
+        </div>
+
+        <div id="delete-attendance-info" style="margin-bottom:1.5rem;padding:1rem;background:#f3f4f6;border-radius:8px;">
+          <!-- Attendance info will be displayed here -->
+        </div>
+
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Votre nom <span style="color:red;">*</span></label>
+          <input type="text" id="delete-by-name" class="form-input" placeholder="Entrez votre nom complet" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label>Motif de suppression <span style="color:red;">*</span></label>
+          <textarea id="delete-reason" class="form-input" rows="3" placeholder="Expliquez pourquoi vous supprimez cet enregistrement..." required></textarea>
+        </div>
+
+        <div class="alert alert-warning" style="font-size:0.85rem;">
+          Cette action sera enregistrée dans l'historique d'audit et ne peut pas être annulée.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDeleteAttendanceModal()">Annuler</button>
+        <button class="btn btn-danger" id="btn-confirm-delete" onclick="confirmAttendanceDeletion()">Confirmer la suppression</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Portal Management Modal -->
+  <div class="modal-overlay" id="portal-modal" style="display:none;">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Portail employé — <span id="portal-emp-name"></span></h3>
+        <button class="modal-close" onclick="closePortalModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-nav" style="margin-bottom:1.25rem;">
+          <button class="tab-btn active" data-ptab="access" onclick="switchPortalTab('access')">Accès & Rôles</button>
+          <button class="tab-btn" data-ptab="eval" onclick="switchPortalTab('eval')">Évaluations</button>
+          <button class="tab-btn" data-ptab="reports" onclick="switchPortalTab('reports')">Rapports reçus</button>
+        </div>
+
+        <!-- ACCESS & ROLES -->
+        <div id="ptab-access" class="ptab-content">
+          <div class="form-group" style="margin-bottom:1.25rem;">
+            <label style="display:flex;align-items:center;gap:.5rem;font-weight:600;">
+              <input type="checkbox" id="portal-enabled" style="width:18px;height:18px;"> Activer l'accès au portail
+            </label>
+          </div>
+
+          <label style="font-size:.8rem;font-weight:600;color:#6b7280;">Rôles / Attributions (plusieurs possibles)</label>
+          <div id="portal-roles" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.5rem;margin:.5rem 0 1.25rem;"></div>
+
+          <label style="font-size:.8rem;font-weight:600;color:#6b7280;">Nom d'utilisateur</label>
+          <div style="display:flex;gap:.5rem;align-items:center;margin:.5rem 0 1rem;">
+            <input type="text" id="portal-username" class="form-input" style="max-width:220px;" placeholder="Ex: jsimon" autocomplete="off">
+            <button class="btn btn-secondary" onclick="generatePortalUsername()">Suggérer</button>
+          </div>
+
+          <label style="font-size:.8rem;font-weight:600;color:#6b7280;">Mot de passe</label>
+          <div style="display:flex;gap:.5rem;align-items:center;margin:.5rem 0 1rem;">
+            <input type="text" id="portal-password" class="form-input" style="max-width:220px;font-weight:600;letter-spacing:1px;" placeholder="Aucun" autocomplete="off">
+            <button class="btn btn-secondary" onclick="generatePortalPassword()">Générer</button>
+          </div>
+
+          <label style="font-size:.8rem;font-weight:600;color:#6b7280;">Lien du portail</label>
+          <div style="display:flex;gap:.5rem;align-items:center;margin:.5rem 0 1rem;">
+            <input type="text" id="portal-link" class="form-input" readonly style="font-size:.82rem;">
+            <button class="btn btn-secondary" onclick="copyPortalLink()">Copier</button>
+          </div>
+        </div>
+
+        <!-- EVALUATIONS -->
+        <div id="ptab-eval" class="ptab-content" style="display:none;">
+          <h4 style="font-size:.95rem;font-weight:600;margin-bottom:.75rem;">Nouvelle évaluation</h4>
+          <div class="admin-filters" style="margin-bottom:.75rem;">
+            <div class="filter-group"><label>Évaluateur *</label><input type="text" id="eval-by" class="form-input" placeholder="Votre nom"></div>
+            <div class="filter-group"><label>Période</label><input type="text" id="eval-period" class="form-input" placeholder="Ex: Juillet 2026"></div>
+          </div>
+          <div class="admin-filters" style="margin-bottom:.75rem;">
+            <div class="filter-group"><label>Ponctualité (/5)</label><input type="number" id="eval-r1" class="form-input" min="0" max="5" step="1"></div>
+            <div class="filter-group"><label>Qualité (/5)</label><input type="number" id="eval-r2" class="form-input" min="0" max="5" step="1"></div>
+            <div class="filter-group"><label>Attitude (/5)</label><input type="number" id="eval-r3" class="form-input" min="0" max="5" step="1"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:.75rem;"><label>Points forts</label><textarea id="eval-strengths" class="form-input" rows="2"></textarea></div>
+          <div class="form-group" style="margin-bottom:.75rem;"><label>À améliorer</label><textarea id="eval-improvements" class="form-input" rows="2"></textarea></div>
+          <div class="form-group" style="margin-bottom:.75rem;"><label>Commentaires</label><textarea id="eval-comments" class="form-input" rows="2"></textarea></div>
+          <button class="btn btn-primary" onclick="submitEvaluation()">Enregistrer l'évaluation</button>
+          <hr style="margin:1.25rem 0;border:none;border-top:1px solid var(--admin-border);">
+          <h4 style="font-size:.95rem;font-weight:600;margin-bottom:.75rem;">Historique</h4>
+          <div id="eval-history"></div>
+        </div>
+
+        <!-- REPORTS -->
+        <div id="ptab-reports" class="ptab-content" style="display:none;">
+          <div id="reports-received"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closePortalModal()">Fermer</button>
+        <button class="btn btn-primary" id="btn-save-portal" onclick="savePortalSettings()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Assignment Modal -->
+  <div class="modal-overlay" id="qr-assign-modal" style="display:none;">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Attribuer le code QR</h3>
+        <button class="modal-close" onclick="closeQRAssignModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info" style="margin-bottom:1.5rem;">
+          <strong>Code QR scanné:</strong> <span id="assign-qr-data"></span>
+        </div>
+        
+        <div id="assign-existing-owners" style="margin-bottom:1.5rem;">
+          <!-- Existing owners will be displayed here -->
+        </div>
+
+        <h4 style="margin-bottom:1rem;font-size:1rem;font-weight:600;">Sélectionnez l'employé à qui attribuer ce QR:</h4>
+        
+        <div class="form-group" style="margin-bottom:1rem;">
+          <input type="text" id="assign-employee-search" class="form-input" placeholder="Rechercher par nom, numéro ou NIF..." oninput="searchEmployeeForAssignment()">
+        </div>
+
+        <div id="assign-employee-results" style="max-height:300px;overflow-y:auto;margin-bottom:1rem;">
+          <!-- Employee search results will be displayed here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeQRAssignModal()">Annuler</button>
+        <button class="btn btn-primary" id="btn-confirm-assign" onclick="confirmQRAssignment()" disabled>Confirmer attribution</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Reassignment Modal -->
+  <div class="modal-overlay" id="qr-reassign-modal" style="display:none;">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Réattribuer le code QR</h3>
+        <button class="modal-close" onclick="closeQRReassignModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning" style="margin-bottom:1.5rem;">
+          <strong>Code QR scanné:</strong> <span id="reassign-qr-data"></span>
+        </div>
+        
+        <div id="reassign-current-owner" style="margin-bottom:1.5rem;">
+          <!-- Current owner info will be displayed here -->
+        </div>
+
+        <h4 style="margin-bottom:1rem;font-size:1rem;font-weight:600;">Sélectionnez le nouvel employé:</h4>
+        
+        <div class="form-group" style="margin-bottom:1rem;">
+          <input type="text" id="reassign-employee-search" class="form-input" placeholder="Rechercher par nom, numéro ou NIF..." oninput="searchEmployeeForReassignment()">
+        </div>
+
+        <div id="reassign-employee-results" style="max-height:300px;overflow-y:auto;margin-bottom:1rem;">
+          <!-- Employee search results will be displayed here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeQRReassignModal()">Annuler</button>
+        <button class="btn btn-primary" id="btn-confirm-reassign" onclick="confirmQRReassignment()" disabled>Confirmer réattribution</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Download Modal -->
+  <div class="modal-overlay" id="badge-modal" style="display:none;">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Code QR de l'employé</h3>
+        <button class="modal-close" onclick="closeBadgeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="badge-content" style="text-align:center;">
+        <div id="badge-qr" style="margin:0 auto 1rem;width:200px;height:200px;"></div>
+        <div id="badge-info" style="margin-bottom:1rem;font-size:.85rem;color:#6b7280;"></div>
+
+        <!-- QR Style controls -->
+        <div class="qr-style-controls" style="margin-bottom:1rem;">
+          <div class="filter-group">
+            <label>Couleur QR</label>
+            <input type="color" id="qr-color-dark" class="form-input" value="#0F4C81" onchange="updateQRPreview()">
+          </div>
+          <div class="filter-group">
+            <label>Couleur fond</label>
+            <input type="color" id="qr-color-light" class="form-input" value="#ffffff" onchange="updateQRPreview()">
+          </div>
+          <div class="filter-group">
+            <label>Taille (px)</label>
+            <input type="number" id="qr-width" class="form-input" value="200" min="100" max="1000" onchange="updateQRPreview()">
+          </div>
+          <div class="filter-group">
+            <label>Marge</label>
+            <input type="number" id="qr-margin" class="form-input" value="2" min="0" max="10" onchange="updateQRPreview()">
+          </div>
+          <div class="filter-group">
+            <label>Style points</label>
+            <select id="qr-shape" class="form-input" onchange="updateQRPreview()">
+              <option value="square">Carrés</option>
+              <option value="rounded">Carrés arrondis</option>
+              <option value="dot">Ronds</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex gap-1 justify-center" style="flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="downloadQR('png')">Télécharger PNG</button>
+          <button class="btn btn-secondary" onclick="downloadQR('svg')">Télécharger SVG</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" onclick="regenerateQRCode()" style="margin-right:auto;" title="Générer un nouveau code QR pour cet employé">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Régénérer QR
+        </button>
+        <button class="btn btn-secondary" onclick="closeBadgeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/admin-core.js?v=202607081600"></script>
+  <script>
+    (function() {
+      const SUPABASE_URL = 'https://rbwoiejztrkghfkpxquo.supabase.co';
+      const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJid29pZWp6dHJrZ2hma3B4cXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDI1OTcsImV4cCI6MjA5MTc3ODU5N30.4NnApWYerIEcS8IBixBdsVHSgTUDO4OTTi6fSxdxu_U';
+      if (!window.physioBalanceAdminSupabase && !window.supabaseClient && typeof supabase !== 'undefined') {
+        window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        window.physioBalanceAdminSupabase = window.supabaseClient;
+      }
+      if (!window.adminCore) {
+        window.adminCore = {
+          supabase: window.physioBalanceAdminSupabase || window.supabaseClient,
+          showToast: function(msg, type) {
+            if (window.showToast) window.showToast(msg, type);
+            else console.log(`[${type}] ${msg}`);
+          }
+        };
+      }
+    })();
+  </script>
+  <script src="js/employees.js?v=202611201800"></script>
+  <script>document.addEventListener("DOMContentLoaded",function(){if(window.lucide)lucide.createIcons();});</script>
+</body>
+</html>

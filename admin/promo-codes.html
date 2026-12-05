@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codes Promo &amp; Influenceurs - Physio Balance Admin</title>
+
+  <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script src="../vendor/lucide/lucide.min.js"></script>
+  <style>
+    .toggle-switch { position:relative; display:inline-block; width:38px; height:20px; }
+    .toggle-switch input { opacity:0; width:0; height:0; }
+    .toggle-slider { position:absolute; inset:0; cursor:pointer; background:#374151; border-radius:20px; transition:.2s; }
+    .toggle-slider:before { content:''; position:absolute; height:14px; width:14px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .toggle-switch input:checked + .toggle-slider { background:var(--admin-accent, #1A6FB5); }
+    .toggle-switch input:checked + .toggle-slider:before { transform:translateX(18px); }
+    
+    .form-group label { display:block; margin-bottom:.35rem; font-size:.78rem; font-weight:600; color:var(--admin-text-muted); }
+    
+    .promo-tabs {
+      display: flex;
+      gap: .6rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .promo-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--admin-border);
+      background: var(--surface-2, rgba(255,255,255,0.04));
+      color: var(--admin-text-muted);
+      font-size: .84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .promo-tab-btn:hover {
+      color: var(--admin-text);
+      background: rgba(26, 111, 181, 0.1);
+      border-color: rgba(26, 111, 181, 0.4);
+    }
+    .promo-tab-btn.active {
+      background: var(--admin-accent, #1A6FB5);
+      color: #0f1d15;
+      border-color: var(--admin-accent, #1A6FB5);
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(26, 111, 181, 0.3);
+    }
+    .promo-tab-btn i {
+      width: 15px;
+      height: 15px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: .4rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-pill {
+      padding: .3rem .75rem;
+      border-radius: 20px;
+      font-size: .76rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--admin-border);
+      background: transparent;
+      color: var(--admin-text-muted);
+      transition: all .15s ease;
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background: rgba(26, 111, 181, 0.15);
+      border-color: var(--admin-accent);
+      color: var(--admin-accent);
+    }
+
+    .form-grid-promo {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .code-badge {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: .95rem;
+      letter-spacing: .05em;
+      padding: .2rem .55rem;
+      border-radius: 6px;
+      background: rgba(26, 111, 181, 0.15);
+      color: var(--admin-accent);
+      border: 1px solid rgba(26, 111, 181, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <aside class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="dashboard.html" class="sidebar-logo">
+        <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" onerror="this.style.display='none'">
+        <div class="sidebar-logo-text">Physio Balance<span>Administration</span></div>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <a href="dashboard.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>Dashboard</a>
+        <a href="reservations.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Réservations<span class="badge" id="pending-count">0</span></a>
+        <a href="client-tracking.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>Suivi clients</a>
+        <a href="loyalty-cards.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>Cartes de Fidélité</a>
+        <a href="promo-codes.html" class="nav-item active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>Codes Promo</a>
+        <a href="pos.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>Caisse / POS</a>
+        <a href="retraits.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Retraits &amp; Revenus</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Contenu</div>
+        <a href="posts.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>Posts &amp; Vidéos</a>
+        <a href="formations.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Formations</a>
+        <a href="services.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>Services</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Utilisateurs</div>
+        <a href="clients.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>Clients</a>
+        <a href="emails.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 00-2 2z"/></svg>Templates Email</a>
+        <a href="contenu-video.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Contenu Vidéo
+        </a>
+        <a href="whatsapp.html" class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>
+          WhatsApp Gateway
+        </a>
+        <a href="messages.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>Messages</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Système</div>
+        <a href="settings.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Paramètres</a>
+        <a href="../index.html" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>Voir le site</a>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar" id="user-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name">Admin</div>
+          <div class="sidebar-user-role">Administrateur</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="page-title">Codes Promo &amp; Influenceurs</h1>
+      </div>
+      <div class="header-right">
+        <button class="header-btn" id="logout-btn" title="Déconnexion">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <!-- Stats Overview -->
+      <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="glass-card stat-card">
+          <div class="stat-icon blue">
+            <i data-lucide="tag"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total-codes">0</div>
+            <div class="stat-label">Codes actifs</div>
+          </div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-icon gold">
+            <i data-lucide="bar-chart-3"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-uses-month">0</div>
+            <div class="stat-label">Utilisations ce mois</div>
+          </div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-icon green">
+            <i data-lucide="dollar-sign"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-commission-month">0 HTG</div>
+            <div class="stat-label">Commissions ce mois</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Luxury Navigation Tabs -->
+      <div class="promo-tabs">
+        <button class="promo-tab-btn active" id="tab-codes" onclick="switchTab('codes')">
+          <i data-lucide="tag"></i>
+          <span>Codes promo</span>
+        </button>
+        <button class="promo-tab-btn" id="tab-commissions" onclick="switchTab('commissions')">
+          <i data-lucide="award"></i>
+          <span>Commissions influenceurs</span>
+        </button>
+        <button class="promo-tab-btn" id="tab-uses" onclick="switchTab('uses')">
+          <i data-lucide="history"></i>
+          <span>Historique utilisations</span>
+        </button>
+        <button class="promo-tab-btn" id="tab-payouts" onclick="switchTab('payouts')">
+          <i data-lucide="wallet"></i>
+          <span>Demandes de retrait</span>
+          <span class="badge" id="payout-pending-badge" style="display:none;background:#f59e0b;color:#000;font-weight:700;margin-left:4px;">0</span>
+        </button>
+      </div>
+
+      <!-- =========================================================================
+           TAB 1: CODES PROMO
+           ========================================================================= -->
+      <div id="content-codes" class="tab-content active">
+        <!-- Formulaire Créer / Modifier un Code -->
+        <div class="glass-card" style="margin-bottom:1.5rem;">
+          <div class="card-header" style="border-bottom:1px solid var(--admin-border);padding-bottom:0.75rem;margin-bottom:1rem;">
+            <div>
+              <h3 class="card-title" id="promo-form-title" style="display:flex;align-items:center;gap:0.5rem;">
+                <i data-lucide="plus-circle" style="width:18px;height:18px;color:var(--admin-accent);"></i>
+                Créer un code promo
+              </h3>
+              <p class="card-subtitle">Configurer un rabais pour la clientèle générale, un influenceur partenaire (commission) ou un client</p>
+            </div>
+          </div>
+
+          <input type="hidden" id="pc-id">
+
+          <div class="form-grid-promo">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Code promotionnel *</label>
+              <div style="display:flex;gap:.4rem;">
+                <input class="form-input" id="pc-code" placeholder="EX: SOLDA10" style="text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">
+                <button class="btn btn-secondary btn-sm" type="button" onclick="genCode()" title="Générer un code aléatoire">
+                  <i data-lucide="dices" style="width:14px;height:14px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Type de bénéficiaire</label>
+              <select class="form-input" id="pc-owner-type" onchange="toggleOwnerFields()">
+                <option value="admin">Admin (Promotion générale)</option>
+                <option value="influencer">Influenceur (Commission %)</option>
+                <option value="client">Client (Parrainage → Points)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="fg-owner-name" style="margin-bottom:0;display:none;">
+              <label>Nom ou pseudo de l'influenceur *</label>
+              <input class="form-input" id="pc-owner-name" placeholder="Ex: Marie-Ange / @influencer">
+            </div>
+
+            <div class="form-group" id="fg-owner-email" style="margin-bottom:0;display:none;">
+              <label>Email du propriétaire *</label>
+              <input class="form-input" id="pc-owner-email" placeholder="marie@exemple.com">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Type de rabais</label>
+              <select class="form-input" id="pc-discount-type">
+                <option value="percentage">Pourcentage (%)</option>
+                <option value="fixed_htg">Montant fixe (HTG)</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Valeur de la réduction *</label>
+              <input class="form-input" type="number" id="pc-discount-value" min="0" step="0.5" placeholder="Ex: 10">
+            </div>
+
+            <div class="form-group" id="fg-commission" style="margin-bottom:0;display:none;">
+              <label>Commission accordée (%) *</label>
+              <input class="form-input" type="number" id="pc-commission" min="0" max="100" step="0.5" placeholder="Ex: 10">
+            </div>
+
+            <div class="form-group" id="fg-points" style="margin-bottom:0;display:none;">
+              <label>Points fidélité attribués</label>
+              <input class="form-input" type="number" id="pc-points" min="0" step="1" value="50">
+            </div>
+
+            <div class="form-group" id="fg-password" style="margin-bottom:0;display:none;">
+              <label>Mot de passe espace influenceur</label>
+              <input class="form-input" type="text" id="pc-password" placeholder="Min. 6 caractères" autocomplete="off">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Valable sur</label>
+              <select class="form-input" id="pc-applies">
+                <option value="all">Services &amp; Produits</option>
+                <option value="services">Services uniquement</option>
+                <option value="products">Produits uniquement</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Limite d'utilisations</label>
+              <input class="form-input" type="number" id="pc-max-uses" min="1" placeholder="Illimité">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Date d'expiration</label>
+              <input class="form-input" type="date" id="pc-valid-until">
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;display:flex;align-items:flex-end;">
+              <label style="display:flex;align-items:center;gap:.6rem;cursor:pointer;margin-bottom:.5rem;">
+                <input type="checkbox" id="pc-active" checked style="width:18px;height:18px;accent-color:var(--admin-accent);">
+                <span style="font-size:.85rem;color:var(--admin-text);font-weight:600;">Code actif</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="pc-account-note" style="display:none;margin-top:1rem;padding:.75rem 1rem;background:rgba(26,111,181,0.08);border:1px solid rgba(26,111,181,0.25);border-radius:10px;font-size:.82rem;color:var(--admin-accent);">
+            Un compte influenceur sera synchronisé avec cet email. Il pourra se connecter sur <strong>pages/influencer.html</strong> pour suivre ses réservations apportées, ses commissions et formuler ses demandes de virement.
+          </div>
+
+          <div style="display:flex;gap:.6rem;margin-top:1.25rem;">
+            <button class="btn btn-primary" id="pc-save-btn" onclick="savePromoCode()">
+              <i data-lucide="check" style="width:15px;height:15px;display:inline-block;vertical-align:middle;margin-right:4px;"></i>
+              Enregistrer le code
+            </button>
+            <button class="btn btn-secondary" onclick="resetPromoForm()">Réinitialiser</button>
+          </div>
+        </div>
+
+        <!-- Table des Codes avec Filtres et Nettoyage -->
+        <div class="glass-card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
+            <div>
+              <h3 class="card-title">Tous les codes enregistrés</h3>
+              <p class="card-subtitle" id="codes-count">0 codes</p>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+              <button class="btn btn-danger btn-sm" id="btn-clean-tests" onclick="deleteAllTestCodes()" style="display:none;">
+                <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                <span id="btn-clean-tests-text">Nettoyer les codes tests</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="loadCodes()">
+                <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+                Rafraîchir
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Pills -->
+          <div class="filter-pills">
+            <span style="font-size:.78rem;color:var(--admin-text-muted);margin-right:.4rem;">Filtrer:</span>
+            <button class="filter-pill active" id="filter-all" onclick="setPromoFilter('all')">Tous (<span id="count-all">0</span>)</button>
+            <button class="filter-pill" id="filter-influencer" onclick="setPromoFilter('influencer')">Influenceurs (<span id="count-influencer">0</span>)</button>
+            <button class="filter-pill" id="filter-admin" onclick="setPromoFilter('admin')">Promotions Admin (<span id="count-admin">0</span>)</button>
+            <button class="filter-pill" id="filter-client" onclick="setPromoFilter('client')">Parrainages Clients (<span id="count-client">0</span>)</button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width:30px;"><input type="checkbox" id="check-all-codes" onchange="toggleSelectAllCodes(this.checked)"></th>
+                  <th>Code</th>
+                  <th>Rabais</th>
+                  <th>Bénéficiaire / Propriétaire</th>
+                  <th>Commission</th>
+                  <th>Utilisations</th>
+                  <th>Validité</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="codes-table">
+                <tr><td colspan="9" class="text-center text-muted" style="padding:2.5rem;"><div class="loading-spinner"></div>Chargement des codes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="bulk-actions-bar" style="display:none;margin-top:1rem;padding:.75rem 1rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.85rem;color:#fca5a5;"><span id="selected-codes-count">0</span> code(s) sélectionné(s)</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteSelectedCodes()">
+              <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Supprimer la sélection
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           TAB 2: COMMISSIONS INFLUENCEURS
+           ========================================================================= -->
+      <div id="content-commissions" class="tab-content">
+        <!-- Contrôle global des pourcentages par Physio Balance -->
+        <div class="glass-card" style="margin-bottom:1.25rem;padding:1.25rem 1.5rem;background:linear-gradient(135deg, rgba(26,111,181,0.12), rgba(26,29,23,0.85));border:1px solid rgba(26,111,181,0.35);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+            <div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <i data-lucide="percent" style="width:18px;height:18px;color:var(--admin-accent);"></i>
+                <h4 style="margin:0;font-size:1rem;color:var(--admin-text);font-weight:700;">Contrôle des Pourcentages de Commission Physio Balance</h4>
+              </div>
+              <p style="margin:0.35rem 0 0;font-size:0.8rem;color:var(--admin-text-muted);line-height:1.4;">
+                Modifiez individuellement les taux ci-dessous ou appliquez un taux global à tous les influenceurs.
+                <br><strong style="color:var(--admin-accent);">&#9432; Règle stricte :</strong> Les commissions et rabais portent <strong>exclusivement sur les soins du salon</strong> et ne touchent jamais les recettes du contenu vidéo CVISUAL.
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <span style="font-size:0.82rem;color:var(--admin-text-muted);">Taux par défaut :</span>
+              <div style="display:flex;align-items:center;gap:0.35rem;">
+                <input type="number" id="global-comm-pct" min="0" max="100" step="0.5" value="10" class="form-input" style="width:75px;padding:0.35rem 0.5rem;text-align:center;font-weight:700;font-size:0.95rem;">
+                <span style="font-weight:700;color:var(--admin-accent);font-size:0.9rem;">%</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="applyGlobalCommission()" style="white-space:nowrap;">
+                <i data-lucide="check-check" style="width:14px;height:14px;"></i>
+                Appliquer à tous les influenceurs
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
+            <div>
+              <h3 class="card-title">Tableau des Commissions Influenceurs</h3>
+              <p class="card-subtitle">Calcul automatique sur réservations apportées (recettes soins salon uniquement)</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadCommissions()">
+              <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+              Rafraîchir
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Influenceur</th>
+                  <th>Code affilié</th>
+                  <th>Taux commission</th>
+                  <th>Utilisations</th>
+                  <th>Recettes soins (Salon)</th>
+                  <th>Commission totale</th>
+                  <th>Montant versé</th>
+                  <th>Solde restant dû</th>
+                </tr>
+              </thead>
+              <tbody id="commissions-table">
+                <tr><td colspan="8" class="text-center text-muted" style="padding:2.5rem;">Chargement des données de commission...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           TAB 3: HISTORIQUE UTILISATIONS
+           ========================================================================= -->
+      <div id="content-uses" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
+            <div>
+              <h3 class="card-title">Historique des Utilisations</h3>
+              <p class="card-subtitle">Chaque utilisation de code promo par un client lors d'un rendez-vous ou d'un achat</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadUses()">
+              <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+              Rafraîchir
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Heure</th>
+                  <th>Code promo</th>
+                  <th>Client</th>
+                  <th>Rabais accordé</th>
+                  <th>Commission générée</th>
+                  <th>Commission payée ?</th>
+                </tr>
+              </thead>
+              <tbody id="uses-table">
+                <tr><td colspan="6" class="text-center text-muted" style="padding:2.5rem;">Chargement de l'historique...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           TAB 4: DEMANDES DE RETRAIT
+           ========================================================================= -->
+      <div id="content-payouts" class="tab-content">
+        <div class="glass-card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
+            <div>
+              <h3 class="card-title">Demandes de Retrait des Influenceurs</h3>
+              <p class="card-subtitle">Demandes de paiement formulées depuis leur espace membre</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="loadPayouts()">
+              <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+              Rafraîchir
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date demande</th>
+                  <th>Influenceur</th>
+                  <th>Période / Mois</th>
+                  <th>Montant demandé</th>
+                  <th>Méthode &amp; Coordonnées</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="payouts-table">
+                <tr><td colspan="7" class="text-center text-muted" style="padding:2.5rem;">Chargement des demandes de retrait...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/admin-core.js?v=202607081600"></script>
+  <script>
+    let allCodes = [];
+    let allUses = [];
+    let currentFilter = 'all';
+    let selectedCodeIds = new Set();
+    const sb = () => window.supabaseClient || window.adminCore?.supabase;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await new Promise(r => setTimeout(r, 100));
+      const session = await window.adminCore?.checkAdminAuth();
+      if (!session) return;
+      toggleOwnerFields();
+      await loadCodes();
+      loadCommissions();
+      loadUses();
+      loadPayouts();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    window.switchTab = function(tab) {
+      document.querySelectorAll('.promo-tab-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('tab-' + tab);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      ['codes','commissions','uses','payouts'].forEach(t => {
+        const el = document.getElementById('content-' + t);
+        if (el) {
+          const isActive = (t === tab);
+          el.classList.toggle('active', isActive);
+          el.style.display = isActive ? 'block' : 'none';
+        }
+      });
+
+      if (tab === 'codes') loadCodes();
+      else if (tab === 'commissions') loadCommissions();
+      else if (tab === 'uses') loadUses();
+      else if (tab === 'payouts') loadPayouts();
+
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.toggleOwnerFields = function() {
+      const t = document.getElementById('pc-owner-type').value;
+      const isEditing = !!document.getElementById('pc-id').value;
+      document.getElementById('fg-owner-name').style.display = t === 'admin' ? 'none' : '';
+      document.getElementById('fg-owner-email').style.display = t === 'admin' ? 'none' : '';
+      document.getElementById('fg-commission').style.display = t === 'influencer' ? '' : 'none';
+      document.getElementById('fg-points').style.display = t === 'client' ? '' : 'none';
+      document.getElementById('fg-password').style.display = t === 'influencer' ? '' : 'none';
+      document.getElementById('pc-account-note').style.display = t === 'influencer' ? '' : 'none';
+    };
+
+    window.genCode = function() {
+      const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      let c = '';
+      for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById('pc-code').value = c;
+    };
+
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function fmtHTG(n) { return Number(n || 0).toLocaleString() + 'HTG'; }
+
+    // ─── CHARGEMENT DES CODES ─────────────────────────────────────
+    async function loadCodes() {
+      const tbody = document.getElementById('codes-table');
+      try {
+        const { data, error } = await sb().from('physiobalance_promo_codes').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        allCodes = data || [];
+        updateCounters();
+        renderCodes();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center" style="padding:1.5rem;color:#f87171;">Erreur: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    function updateCounters() {
+      const allCount = allCodes.length;
+      const infCount = allCodes.filter(c => c.owner_type === 'influencer').length;
+      const adminCount = allCodes.filter(c => !c.owner_type || c.owner_type === 'admin').length;
+      const clientCount = allCodes.filter(c => c.owner_type === 'client').length;
+
+      document.getElementById('codes-count').textContent = allCount + ' code(s) enregistré(s)';
+      document.getElementById('stat-total-codes').textContent = allCodes.filter(c => c.is_active).length;
+      document.getElementById('count-all').textContent = allCount;
+      document.getElementById('count-influencer').textContent = infCount;
+      document.getElementById('count-admin').textContent = adminCount;
+      document.getElementById('count-client').textContent = clientCount;
+
+      // Nettoyer les codes tests (REF-*)
+      const testCodes = allCodes.filter(c => c.code && c.code.startsWith('REF-'));
+      const cleanBtn = document.getElementById('btn-clean-tests');
+      if (testCodes.length > 0) {
+        cleanBtn.style.display = 'inline-flex';
+        document.getElementById('btn-clean-tests-text').textContent = `Supprimer codes tests (${testCodes.length})`;
+      } else {
+        cleanBtn.style.display = 'none';
+      }
+    }
+
+    window.setPromoFilter = function(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      const activePill = document.getElementById('filter-' + filter);
+      if (activePill) activePill.classList.add('active');
+      renderCodes();
+    };
+
+    function renderCodes() {
+      const tbody = document.getElementById('codes-table');
+      let filtered = [...allCodes];
+
+      if (currentFilter === 'influencer') filtered = filtered.filter(c => c.owner_type === 'influencer');
+      else if (currentFilter === 'admin') filtered = filtered.filter(c => !c.owner_type || c.owner_type === 'admin');
+      else if (currentFilter === 'client') filtered = filtered.filter(c => c.owner_type === 'client');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted" style="padding:2.5rem;">Aucun code dans cette catégorie.</td></tr>';
+        return;
+      }
+
+      const typeLabel = { admin: 'Admin', influencer: 'Influenceur', client: 'Client' };
+
+      tbody.innerHTML = filtered.map(c => {
+        const discount = c.discount_type === 'percentage' ? c.discount_value + '%' : fmtHTG(c.discount_value);
+        const owner = c.owner_type !== 'admin'
+          ? `<div style="font-size:.76rem;color:var(--admin-text-muted);">${esc(c.owner_name || '')}${c.owner_email ? ' · ' + esc(c.owner_email) : ''}</div>` : '';
+        const commission = c.owner_type === 'influencer'
+          ? `<div style="display:flex;align-items:center;gap:.3rem;">
+              <input type="number" id="code-comm-${c.id}" min="0" max="100" step="0.5" value="${c.commission_pct || 0}" class="form-input" style="width:58px;padding:.2rem .35rem;text-align:center;font-size:.82rem;font-weight:700;">
+              <span style="font-size:.75rem;color:var(--admin-accent);font-weight:700;">%</span>
+              <button class="btn btn-secondary btn-sm" onclick="quickSaveCommission('${c.id}', 'code-comm-${c.id}')" title="Sauvegarder %" style="padding:.2rem .4rem;">
+                <i data-lucide="check" style="width:12px;height:12px;"></i>
+              </button>
+            </div>`
+          : c.owner_type === 'client' && c.points_per_use > 0
+            ? `<span class="status-badge pending">+${c.points_per_use} pts</span>` : '—';
+        const validity = c.valid_until ? new Date(c.valid_until).toLocaleDateString('fr-FR') : 'Illimitée';
+        const maxUses = c.max_uses ? `${c.uses_count || 0} / ${c.max_uses}` : `${c.uses_count || 0}`;
+        const isChecked = selectedCodeIds.has(c.id);
+
+        return `<tr>
+          <td><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectCode('${c.id}', this.checked)"></td>
+          <td>
+            <span class="code-badge">${esc(c.code)}</span>
+            <div style="font-size:.72rem;color:var(--admin-text-muted);margin-top:.2rem;">${esc(c.applies_to === 'services' ? 'Services' : c.applies_to === 'products' ? 'Produits' : 'Tout')}</div>
+          </td>
+          <td><strong>${discount}</strong></td>
+          <td>
+            <span style="font-weight:600;">${typeLabel[c.owner_type] || 'Admin'}</span>
+            ${owner}
+          </td>
+          <td>${commission}</td>
+          <td>${maxUses}</td>
+          <td><span style="font-size:.82rem;color:var(--admin-text-muted);">${validity}</span></td>
+          <td>
+            <label class="toggle-switch">
+              <input type="checkbox" ${c.is_active ? 'checked' : ''} onchange="togglePromo('${c.id}', this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </td>
+          <td>
+            <div style="display:flex;gap:.35rem;">
+              <button class="btn btn-secondary btn-sm" onclick="editPromo('${c.id}')" title="Modifier">
+                <i data-lucide="edit-3" style="width:13px;height:13px;"></i>
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deletePromo('${c.id}','${esc(c.code)}')" title="Supprimer">
+                <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ─── SÉLECTION & SUPPRESSION MULTIPLE ──────────────────────────
+    window.toggleSelectCode = function(id, checked) {
+      if (checked) selectedCodeIds.add(id);
+      else selectedCodeIds.delete(id);
+      updateBulkActionBar();
+    };
+
+    window.toggleSelectAllCodes = function(checked) {
+      if (checked) {
+        allCodes.forEach(c => selectedCodeIds.add(c.id));
+      } else {
+        selectedCodeIds.clear();
+      }
+      renderCodes();
+      updateBulkActionBar();
+    };
+
+    function updateBulkActionBar() {
+      const bar = document.getElementById('bulk-actions-bar');
+      const countEl = document.getElementById('selected-codes-count');
+      if (selectedCodeIds.size > 0) {
+        bar.style.display = 'flex';
+        countEl.textContent = selectedCodeIds.size;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    window.deleteSelectedCodes = async function() {
+      const count = selectedCodeIds.size;
+      if (!count) return;
+      if (!confirm(`Supprimer définitivement les ${count} codes sélectionnés ?`)) return;
+
+      try {
+        const ids = Array.from(selectedCodeIds);
+        const { error } = await sb().from('physiobalance_promo_codes').delete().in('id', ids);
+        if (error) throw error;
+
+        window.adminCore?.showToast?.(`${count} code(s) supprimé(s) `);
+        selectedCodeIds.clear();
+        updateBulkActionBar();
+        await loadCodes();
+      } catch (err) {
+        alert('Erreur: ' + err.message);
+      }
+    };
+
+    window.deleteAllTestCodes = async function() {
+      const testCodes = allCodes.filter(c => (c.code && c.code.startsWith('REF-')) || c.owner_type === 'client');
+      if (!testCodes.length) {
+        alert('Aucun code test / parrainage à supprimer.');
+        return;
+      }
+      if (!confirm(`Supprimer tous les ${testCodes.length} codes tests / parrainages (REF-*) ?\n\nCette action nettoiera la base de données de tous les codes générés automatiquement.`)) return;
+
+      try {
+        const ids = testCodes.map(c => c.id);
+        const { error } = await sb().from('physiobalance_promo_codes').delete().in('id', ids);
+        if (error) throw error;
+
+        window.adminCore?.showToast?.(`${testCodes.length} codes tests supprimés avec succès `);
+        await loadCodes();
+      } catch (err) {
+        alert('Erreur: ' + err.message);
+      }
+    };
+
+    // ─── CRUD CODE INDIVIDUEL ─────────────────────────────────────
+    window.editPromo = function(id) {
+      const c = allCodes.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('pc-id').value = c.id;
+      document.getElementById('pc-code').value = c.code;
+      document.getElementById('pc-owner-type').value = c.owner_type || 'admin';
+      document.getElementById('pc-owner-name').value = c.owner_name || '';
+      document.getElementById('pc-owner-email').value = c.owner_email || '';
+      document.getElementById('pc-discount-type').value = c.discount_type || 'percentage';
+      document.getElementById('pc-discount-value').value = c.discount_value;
+      document.getElementById('pc-commission').value = c.commission_pct || 0;
+      document.getElementById('pc-points').value = c.points_per_use ?? 50;
+      document.getElementById('pc-applies').value = c.applies_to || 'all';
+      document.getElementById('pc-max-uses').value = c.max_uses || '';
+      document.getElementById('pc-valid-until').value = c.valid_until ? c.valid_until.substring(0, 10) : '';
+      document.getElementById('pc-active').checked = c.is_active;
+      document.getElementById('promo-form-title').innerHTML = '<i data-lucide="edit-3" style="width:18px;height:18px;color:var(--admin-accent);"></i> Modifier le code — ' + c.code;
+      toggleOwnerFields();
+      if (window.lucide) lucide.createIcons();
+      window.scrollTo({ top: 100, behavior: 'smooth' });
+    };
+
+    window.resetPromoForm = function() {
+      ['pc-id','pc-code','pc-owner-name','pc-owner-email','pc-discount-value','pc-commission','pc-max-uses','pc-valid-until','pc-password'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      document.getElementById('pc-owner-type').value = 'admin';
+      document.getElementById('pc-discount-type').value = 'percentage';
+      document.getElementById('pc-applies').value = 'all';
+      document.getElementById('pc-points').value = 50;
+      document.getElementById('pc-active').checked = true;
+      document.getElementById('promo-form-title').innerHTML = '<i data-lucide="plus-circle" style="width:18px;height:18px;color:var(--admin-accent);"></i> Créer un code promo';
+      toggleOwnerFields();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.savePromoCode = async function() {
+      const id = document.getElementById('pc-id').value || null;
+      const code = document.getElementById('pc-code').value.trim().toUpperCase();
+      const discountValue = parseFloat(document.getElementById('pc-discount-value').value);
+      if (!code) { alert('Veuillez entrer un code promo.'); return; }
+      if (!discountValue || discountValue <= 0) { alert('Veuillez spécifier la valeur du rabais.'); return; }
+      const ownerType = document.getElementById('pc-owner-type').value;
+      const validUntil = document.getElementById('pc-valid-until').value;
+
+      const payload = {
+        code,
+        owner_type: ownerType,
+        owner_name: ownerType === 'admin' ? null : (document.getElementById('pc-owner-name').value.trim() || null),
+        owner_email: ownerType === 'admin' ? null : (document.getElementById('pc-owner-email').value.trim().toLowerCase() || null),
+        discount_type: document.getElementById('pc-discount-type').value,
+        discount_value: discountValue,
+        commission_pct: ownerType === 'influencer' ? (parseFloat(document.getElementById('pc-commission').value) || 0) : 0,
+        points_per_use: ownerType === 'client' ? (parseInt(document.getElementById('pc-points').value, 10) || 0) : 0,
+        applies_to: document.getElementById('pc-applies').value,
+        max_uses: parseInt(document.getElementById('pc-max-uses').value, 10) || null,
+        valid_until: validUntil ? new Date(validUntil + 'T23:59:59').toISOString() : null,
+        is_active: document.getElementById('pc-active').checked,
+        updated_at: new Date().toISOString(),
+      };
+
+      const btn = document.getElementById('pc-save-btn');
+      btn.disabled = true;
+      try {
+        let res;
+        if (id) res = await sb().from('physiobalance_promo_codes').update(payload).eq('id', id).select('id').single();
+        else res = await sb().from('physiobalance_promo_codes').insert(payload).select('id').single();
+        if (res.error) throw res.error;
+
+        const promoId = res.data?.id || id;
+
+        // Sync avec physiobalance_influencers
+        if (ownerType === 'influencer' && payload.owner_email) {
+          try {
+            await sb().from('physiobalance_influencers').upsert({
+              email: payload.owner_email,
+              name: payload.owner_name || 'Influenceur',
+              assigned_code: payload.code,
+              commission_pct: payload.commission_pct || 10,
+              status: 'active'
+            }, { onConflict: 'email' });
+          } catch(infErr) {
+            console.warn('Sync physiobalance_influencers:', infErr);
+          }
+
+          // Invoquer fonction admin-create-influencer si dispo
+          const password = document.getElementById('pc-password').value.trim();
+          if (password) {
+            try {
+              const { data: { session } } = await sb().auth.getSession();
+              await sb().functions.invoke('admin-create-influencer', {
+                body: { email: payload.owner_email, password, full_name: payload.owner_name, promo_code_id: promoId },
+                headers: session?.access_token ? { Authorization: 'Bearer ' + session.access_token } : {}
+              });
+            } catch(e) { console.warn('create-influencer error:', e); }
+          }
+        }
+
+        window.adminCore?.showToast?.(id ? 'Code mis à jour avec succès ' : 'Code créé avec succès ');
+        resetPromoForm();
+        await loadCodes();
+        loadCommissions();
+      } catch (err) {
+        alert('Erreur: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.togglePromo = async function(id, state) {
+      try {
+        const { error } = await sb().from('physiobalance_promo_codes').update({ is_active: state }).eq('id', id);
+        if (error) throw error;
+        await loadCodes();
+      } catch (err) { alert('Erreur: ' + err.message); }
+    };
+
+    window.deletePromo = async function(id, code) {
+      if (!confirm(`Supprimer définitivement le code "${code}" ?`)) return;
+      try {
+        const { error } = await sb().from('physiobalance_promo_codes').delete().eq('id', id);
+        if (error) throw error;
+        window.adminCore?.showToast?.('Code supprimé ');
+        await loadCodes();
+      } catch (err) { alert('Erreur: ' + err.message); }
+    };
+
+    // ─── CONTRÔLE RAPIDE DES COMMISSIONS (Physio Balance ADMIN) ─────────
+    window.quickSaveCommission = async function(id, inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const newPct = parseFloat(input.value);
+      if (isNaN(newPct) || newPct < 0 || newPct > 100) {
+        alert('Veuillez entrer un pourcentage valide entre 0 et 100.');
+        return;
+      }
+
+      try {
+        const { data: codeData, error: fetchErr } = await sb().from('physiobalance_promo_codes').select('*').eq('id', id).single();
+        if (fetchErr) throw fetchErr;
+
+        const { error: updateErr } = await sb().from('physiobalance_promo_codes').update({
+          commission_pct: newPct,
+          updated_at: new Date().toISOString()
+        }).eq('id', id);
+        if (updateErr) throw updateErr;
+
+        if (codeData && codeData.owner_email) {
+          try {
+            await sb().from('physiobalance_influencers').update({
+              commission_pct: newPct,
+              updated_at: new Date().toISOString()
+            }).eq('email', codeData.owner_email);
+          } catch(e) {}
+        }
+        if (codeData && codeData.code) {
+          try {
+            await sb().from('physiobalance_influencers').update({
+              commission_pct: newPct,
+              updated_at: new Date().toISOString()
+            }).eq('assigned_code', codeData.code);
+          } catch(e) {}
+        }
+
+        window.adminCore?.showToast?.(`Commission mise à jour à ${newPct}% `);
+        await loadCodes();
+        await loadCommissions();
+      } catch (err) {
+        alert('Erreur: ' + err.message);
+      }
+    };
+
+    window.applyGlobalCommission = async function() {
+      const input = document.getElementById('global-comm-pct');
+      const val = parseFloat(input?.value);
+      if (isNaN(val) || val < 0 || val > 100) {
+        alert('Veuillez entrer un pourcentage valide entre 0 et 100.');
+        return;
+      }
+      if (!confirm(`Appliquer le taux de commission de ${val}% à TOUS les influenceurs partenaires ?`)) return;
+
+      try {
+        const { error: promoErr } = await sb().from('physiobalance_promo_codes').update({
+          commission_pct: val,
+          updated_at: new Date().toISOString()
+        }).eq('owner_type', 'influencer');
+        if (promoErr) throw promoErr;
+
+        try {
+          await sb().from('physiobalance_influencers').update({
+            commission_pct: val,
+            updated_at: new Date().toISOString()
+          }).neq('id', '00000000-0000-0000-0000-000000000000');
+        } catch(e) {}
+
+        window.adminCore?.showToast?.(`Taux global (${val}%) appliqué à tous les influenceurs `);
+        await loadCodes();
+        await loadCommissions();
+      } catch(err) {
+        alert('Erreur: ' + err.message);
+      }
+    };
+
+    // ─── TAB 2: COMMISSIONS INFLUENCEURS ──────────────────────────
+    async function loadCommissions() {
+      const tbody = document.getElementById('commissions-table');
+      try {
+        // 1. Récupère tous les codes influenceurs
+        const { data: infCodes, error: codeErr } = await sb()
+          .from('physiobalance_promo_codes')
+          .select('*')
+          .eq('owner_type', 'influencer')
+          .order('created_at', { ascending: false });
+
+        if (codeErr) throw codeErr;
+
+        // 2. Récupère l'historique d'utilisations
+        const { data: uses } = await sb().from('physiobalance_promo_code_uses').select('*');
+        const usesList = uses || [];
+
+        // 3. Récupère les réservations qui auraient utilisé un code (avec champs vidéo)
+        const { data: reservations } = await sb()
+          .from('physiobalance_reservations')
+          .select('id,promo_code,total_amount,wants_video,video_requested,video_price,status,user_email,created_at');
+        const resList = reservations || [];
+
+        if (!infCodes || !infCodes.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted" style="padding:2.5rem;">Aucun influenceur enregistré pour le moment. Créez un code influenceur ci-dessus.</td></tr>';
+          document.getElementById('stat-uses-month').textContent = '0';
+          document.getElementById('stat-commission-month').textContent = '0 HTG';
+          return;
+        }
+
+        let totalMonthUses = 0;
+        let totalMonthCommission = 0;
+        const currentMonth = new Date().toISOString().substring(0, 7);
+
+        tbody.innerHTML = infCodes.map(inf => {
+          const matchingUses = usesList.filter(u => u.code && u.code.toUpperCase() === inf.code.toUpperCase());
+          const matchingRes = resList.filter(r => r.promo_code && r.promo_code.toUpperCase() === inf.code.toUpperCase());
+          
+          const useCount = Math.max(matchingUses.length, matchingRes.length, inf.uses_count || 0);
+
+          // RÈGLE STRICTE Physio Balance :
+          // Le calcul des commissions porte UNIQUEMENT sur les soins du salon.
+          // Le montant de l'option vidéo (CVISUAL) est strictement retranché et préservé à 100%.
+          let totalRevenue = 0;
+          matchingRes.forEach(r => {
+            const videoAmt = (r.wants_video || r.video_requested) ? (Number(r.video_price) || 0) : 0;
+            const serviceAmt = Math.max(0, Number(r.total_amount || 0) - videoAmt);
+            totalRevenue += serviceAmt;
+          });
+          matchingUses.forEach(u => {
+            if (!matchingRes.some(r => r.id === u.reservation_id)) {
+              const videoAmt = Number(u.video_price || 0);
+              const serviceAmt = Math.max(0, Number(u.revenue_amount || 0) - videoAmt);
+              totalRevenue += serviceAmt;
+            }
+          });
+
+          const commPct = Number(inf.commission_pct || 0);
+          const totalCommission = (totalRevenue * commPct) / 100;
+          
+          let paidCommission = 0;
+          matchingUses.filter(u => u.commission_paid).forEach(u => {
+            paidCommission += Number(u.commission_amount || 0);
+          });
+
+          const remainingDue = Math.max(0, totalCommission - paidCommission);
+
+          // Calcule les stats pour le mois courant (recettes salon pures, hors vidéo)
+          matchingRes.forEach(r => {
+            if (r.created_at && r.created_at.startsWith(currentMonth)) {
+              totalMonthUses++;
+              const videoAmt = (r.wants_video || r.video_requested) ? (Number(r.video_price) || 0) : 0;
+              const serviceAmt = Math.max(0, Number(r.total_amount || 0) - videoAmt);
+              totalMonthCommission += (serviceAmt * commPct) / 100;
+            }
+          });
+
+          return `<tr>
+            <td>
+              <div style="font-weight:600;color:var(--admin-text);">${esc(inf.owner_name || 'Influenceur')}</div>
+              <div style="font-size:.76rem;color:var(--admin-text-muted);">${esc(inf.owner_email || '—')}</div>
+            </td>
+            <td><span class="code-badge">${esc(inf.code)}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.3rem;">
+                <input type="number" id="comm-row-pct-${inf.id}" min="0" max="100" step="0.5" value="${commPct}" class="form-input" style="width:58px;padding:.2rem .35rem;text-align:center;font-weight:700;font-size:.85rem;">
+                <span style="font-size:.8rem;color:var(--admin-accent);font-weight:700;">%</span>
+                <button class="btn btn-secondary btn-sm" onclick="quickSaveCommission('${inf.id}', 'comm-row-pct-${inf.id}')" title="Sauvegarder ce %" style="padding:.2rem .4rem;">
+                  <i data-lucide="check" style="width:12px;height:12px;"></i>
+                </button>
+              </div>
+            </td>
+            <td><strong>${useCount}</strong></td>
+            <td>${fmtHTG(totalRevenue)}</td>
+            <td><strong style="color:var(--admin-accent);">${fmtHTG(totalCommission)}</strong></td>
+            <td><span style="color:#4ade80;">${fmtHTG(paidCommission)}</span></td>
+            <td><strong>${fmtHTG(remainingDue)}</strong></td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('stat-uses-month').textContent = totalMonthUses;
+        document.getElementById('stat-commission-month').textContent = fmtHTG(totalMonthCommission);
+
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:1.5rem;color:#f87171;">${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    // ─── TAB 3: HISTORIQUE UTILISATIONS ───────────────────────────
+    async function loadUses() {
+      const tbody = document.getElementById('uses-table');
+      try {
+        const { data, error } = await sb().from('physiobalance_promo_code_uses').select('*').order('created_at', { ascending: false }).limit(200);
+        if (error) throw error;
+        allUses = data || [];
+        if (!allUses.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:2.5rem;">Aucune utilisation enregistrée pour l\'instant.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = allUses.map(u => `<tr>
+          <td>${new Date(u.created_at).toLocaleString('fr-FR')}</td>
+          <td><span class="code-badge">${esc(u.code)}</span></td>
+          <td>${esc(u.client_email || '—')}</td>
+          <td>${fmtHTG(u.discount_amount)}</td>
+          <td>${fmtHTG(u.commission_amount)}</td>
+          <td>
+            <label class="toggle-switch">
+              <input type="checkbox" ${u.commission_paid ? 'checked' : ''} onchange="markPaid('${u.id}',this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </td>
+        </tr>`).join('');
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:1.5rem;color:#f87171;">${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    window.markPaid = async function(id, paid) {
+      try {
+        const { error } = await sb().from('physiobalance_promo_code_uses').update({ commission_paid: paid }).eq('id', id);
+        if (error) throw error;
+        window.adminCore?.showToast?.(paid ? 'Commission marquée comme payée ' : 'Statut mis à jour');
+        loadCommissions();
+      } catch (err) { alert('Erreur: ' + err.message); }
+    };
+
+    // ─── TAB 4: DEMANDES DE RETRAIT ───────────────────────────────
+    async function loadPayouts() {
+      const tbody = document.getElementById('payouts-table');
+      try {
+        // Requête conjointe payout_requests et physiobalance_influencer_payouts
+        let rows = [];
+        try {
+          const { data } = await sb().from('physiobalance_payout_requests').select('*').order('created_at', { ascending: false }).limit(100);
+          if (data?.length) rows = data;
+        } catch(e) {}
+
+        if (!rows.length) {
+          try {
+            const { data } = await sb().from('physiobalance_influencer_payouts').select('*').order('created_at', { ascending: false }).limit(100);
+            if (data?.length) rows = data;
+          } catch(e) {}
+        }
+
+        const pending = rows.filter(r => r.status === 'pending').length;
+        const badge = document.getElementById('payout-pending-badge');
+        badge.style.display = pending ? 'inline-block' : 'none';
+        badge.textContent = pending;
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted" style="padding:2.5rem;">Aucune demande de retrait pour le moment.</td></tr>';
+          return;
+        }
+
+        const statusBadge = { pending: 'pending', approved: 'confirmed', paid: 'completed', rejected: 'cancelled' };
+        const statusTxt = { pending: 'En attente', approved: 'Approuvée', paid: 'Payée', rejected: 'Rejetée' };
+
+        tbody.innerHTML = rows.map(r => `<tr>
+          <td>${new Date(r.created_at).toLocaleDateString('fr-FR')}</td>
+          <td><strong>${esc(r.owner_email)}</strong></td>
+          <td>${esc(r.month)}</td>
+          <td><strong style="color:var(--admin-accent);">${fmtHTG(r.amount_htg)}</strong></td>
+          <td>${esc(r.payment_method || '—')}<div style="font-size:.76rem;color:var(--admin-text-muted);">${esc(r.account_info || '')}</div></td>
+          <td><span class="status-badge ${statusBadge[r.status] || 'pending'}">${statusTxt[r.status] || r.status}</span></td>
+          <td>
+            <div style="display:flex;gap:.35rem;">
+              ${r.status === 'pending' ? `
+                <button class="btn btn-primary btn-sm" onclick="processPayout('${r.id}','approved')"> Approuver</button>
+                <button class="btn btn-danger btn-sm" onclick="processPayout('${r.id}','rejected')"></button>
+              ` : ''}
+              ${r.status === 'approved' ? `
+                <button class="btn btn-primary btn-sm" onclick="processPayout('${r.id}','paid')" style="display:inline-flex;align-items:center;gap:4px;">
+                  <i data-lucide="banknote" style="width:13px;height:13px;"></i> Marquer Payée
+                </button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>`).join('');
+
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="padding:1.5rem;color:#f87171;">${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    window.processPayout = async function(id, status) {
+      const labels = { approved: 'Approuver la demande', paid: 'Confirmer le paiement', rejected: 'Rejeter la demande' };
+      if (!confirm(`${labels[status]} ?`)) return;
+
+      try {
+        const { data: { session } } = await sb().auth.getSession();
+        const updateData = {
+          status,
+          processed_at: new Date().toISOString(),
+          processed_by: session?.user?.email || 'admin',
+        };
+
+        // Met à jour les 2 tables si elles existent
+        await sb().from('physiobalance_payout_requests').update(updateData).eq('id', id);
+        await sb().from('physiobalance_influencer_payouts').update(updateData).eq('id', id);
+
+        window.adminCore?.showToast?.('Demande ' + (status === 'paid' ? 'payée' : status === 'approved' ? 'approuvée' : 'rejetée') + ' ');
+        await loadPayouts();
+        loadCommissions();
+      } catch (err) { alert('Erreur: ' + err.message); }
+    };
+  </script>
+</body>
+</html>

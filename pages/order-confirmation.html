@@ -1,0 +1,400 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Commande Confirmée - Physio Balance</title>
+  <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png">
+  
+  <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/responsive.css?v=5.2.0">
+  <style>
+    
+    /* ===== MODERN SPA THEME OVERRIDES ===== */
+    .confirmation-card { background: var(--spa-dark-olive-card) !important; border: 1px solid var(--spa-border) !important; border-radius: 24px !important; color: var(--spa-text-light) !important; }
+    .confirmation-card h2 { font-family: var(--spa-font-serif) !important; color: #090D16 !important; font-size: 1.8rem !important; }
+    .order-number { background: rgba(194,164,144,0.15) !important; border: 1px dashed var(--spa-taupe-rose) !important; color: #090D16 !important; border-radius: 9999px !important; }
+    .success-icon { background: var(--spa-taupe-rose) !important; color: var(--spa-dark-olive-deep) !important; }
+    .info-item h3 { color: var(--spa-taupe-rose) !important; }
+    .info-item p { color: #090D16 !important; }
+    .btn-continue { background: var(--spa-taupe-rose) !important; color: var(--spa-dark-olive-deep) !important; border-radius: 9999px !important; font-weight: 700 !important; }
+    .btn-continue:hover { background: #1A6FB5; color: #FFFFFF !important; transform: translateY(-2px); }
+
+    .confirmation-container {
+      max-width: 800px;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      text-align: center;
+    }
+    
+    .success-icon {
+      width: 100px;
+      height: 100px;
+      background: #059669;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      animation: scaleIn 0.5s ease-out;
+    }
+    
+    @keyframes scaleIn {
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    
+    .success-icon svg {
+      width: 50px;
+      height: 50px;
+      color: white;
+    }
+    
+    .order-number {
+      background: #f3f4f6;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      display: inline-block;
+      margin: 1rem 0;
+      font-family: monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #059669;
+    }
+    
+    .confirmation-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin: 2rem 0;
+      text-align: left;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    
+    .info-item h3 {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+    }
+    
+    .info-item p {
+      font-weight: 600;
+      color: #1f2937;
+    }
+    
+    .btn-continue {
+      display: inline-block;
+      padding: 1rem 2rem;
+      background: #059669;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-top: 2rem;
+    }
+    
+    .btn-continue:hover {
+      background: #047857;
+    }
+    
+    @media (max-width: 768px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <meta name="theme-color" content="#1A6FB5" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+    <script src="../vendor/lucide/lucide.min.js"></script>
+  <script src="../vendor/supabase/supabase.min.js"></script>
+  <script type="module" src="../js/main.js?v=5.3.0"></script>
+</head>
+<body data-page="order-confirmation">
+  <!-- Subtle Background Monogram Pattern & Glow -->
+  <!-- ==========================================================================
+         MODERN LUXURY NAVBAR (EXACT Physio Balance MODEL)
+         ========================================================================== -->
+        <header class="pb-nav-wrapper spa-nav-wrapper" id="pb-navbar">
+      <nav class="pb-nav-container">
+        <a class="pb-brand" href="../index.html" aria-label="Physio Balance Accueil">
+          <span class="pb-brand-mark">
+            <img src="../assets/images/logo-physiobalance.svg" alt="Physio Balance Logo" />
+          </span>
+          <span class="pb-brand-text">
+            <span class="pb-brand-name">Physio Balance</span>
+            <span class="pb-brand-sub">Clinique &amp; Rééducation</span>
+          </span>
+        </a>
+
+        <div class="pb-nav-links nav-links">
+          <a href="../index.html" class="pb-nav-link">Accueil</a>
+          <a href="./about.html" class="pb-nav-link">La Clinique</a>
+          <a href="./services.html" class="pb-nav-link">Soins &amp; Tarifs</a>
+          <a href="./formation.html" class="pb-nav-link">Formations</a>
+          <a href="./shop.html" class="pb-nav-link">Boutique</a>
+          <a href="../index.html#contact" class="pb-nav-link">Contact</a>
+          <a href="../admin/dashboard.html" class="pb-nav-link admin-link">Admin</a>
+        </div>
+
+        <div class="pb-nav-actions nav-cta">
+          <a href="./services.html" class="pb-icon-btn" title="Rechercher un soin" aria-label="Rechercher">
+            <i data-lucide="search"></i>
+          </a>
+          <a href="./cart.html" class="pb-icon-btn cart-btn" title="Panier" aria-label="Panier">
+            <i data-lucide="shopping-bag"></i>
+            <span class="cart-badge">0</span>
+          </a>
+          <a href="./login.html" class="pb-icon-btn mobile-auth-link" title="Espace Patient" aria-label="Compte">
+            <i data-lucide="user"></i>
+          </a>
+          <a href="./services.html" class="pb-btn pb-btn-primary">
+            <i data-lucide="calendar-check" style="width:16px;height:16px;"></i>
+            Prendre Rendez-vous
+          </a>
+          <button class="pb-hamburger-btn" id="spa-hamburger" aria-label="Menu Mobile">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </nav>
+
+      <div class="pb-mobile-menu spa-mobile-menu" id="spa-mobile-menu">
+        <a href="../index.html"><span>Accueil</span><i data-lucide="chevron-right" style="width:16px;height:16px;"></i></a>
+        <a href="../admin/dashboard.html" class="admin-link">
+          <span style="display:inline-flex; align-items:center; gap:0.55rem; color:#1A6FB5; font-weight:700;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+            Panneau Administration
+          </span>
+          <span style="background:#ECF4FB; color:#0F4C81; font-size:0.68rem; padding:0.18rem 0.55rem; border-radius:999px; font-weight:700;">Admin</span>
+        </a>
+        <a href="./services.html"><span>Prendre Rendez-vous</span><i data-lucide="calendar" style="width:16px;height:16px;"></i></a>
+        <a href="./about.html"><span>La Clinique</span><i data-lucide="building-2" style="width:16px;height:16px;"></i></a>
+        <a href="./formation.html"><span>Physio Balance Académie</span><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i></a>
+        <a href="./shop.html"><span>Boutique</span><i data-lucide="shopping-bag" style="width:16px;height:16px;"></i></a>
+        <a href="./cart.html"><span>Panier</span><i data-lucide="shopping-cart" style="width:16px;height:16px;"></i></a>
+        <a href="./orders.html"><span>Mes Rendez-vous</span><i data-lucide="clipboard-list" style="width:16px;height:16px;"></i></a>
+        <a href="./loyalty.html"><span>Programme Fidélité</span><i data-lucide="award" style="width:16px;height:16px;"></i></a>
+        <a href="./login.html"><span>Espace Patient</span><i data-lucide="user" style="width:16px;height:16px;"></i></a>
+      </div>
+    </header>
+
+  <main class="page-shell fade-in">
+    <div class="confirmation-container">
+      <div class="success-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      
+      <h1 style="font-family: 'Plus Jakarta Sans', serif; font-size: 2.5rem; margin-bottom: 1rem;">
+        Commande Confirmée!
+      </h1>
+      
+      <p style="font-size: 1.1rem; color: #6b7280; margin-bottom: 2rem;">
+        Merci pour votre commande. Nous vous avons envoyé un email de confirmation.
+      </p>
+      
+      <div class="order-number" id="order-number">
+        Chargement...
+      </div>
+      
+      <div class="confirmation-card">
+        <h2 style="margin-bottom: 1rem;">Détails de la Commande</h2>
+        <div class="info-grid">
+          <div class="info-item">
+            <h3>Statut</h3>
+            <p style="color: #f59e0b;"><i data-lucide="clock" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> En attente de paiement</p>
+          </div>
+          <div class="info-item">
+            <h3>Mode de paiement</h3>
+            <p id="payment-method">—</p>
+          </div>
+          <div class="info-item">
+            <h3>Email de confirmation</h3>
+            <p id="customer-email">—</p>
+          </div>
+          <div class="info-item">
+            <h3>Adresse de livraison</h3>
+            <p id="customer-address">—</p>
+          </div>
+        </div>
+        
+        <div style="margin-top: 2rem; padding: 1.5rem; background: #ECF4FB; border-radius: 8px; border-left: 4px solid #f59e0b;">
+          <h3 style="margin-bottom: 0.5rem;"><i data-lucide="clipboard-list" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:3px;"></i> Prochaines étapes:</h3>
+          <ul style="margin-left: 1.5rem; color: #92400e;">
+            <li>Vous recevrez un email de confirmation sous peu</li>
+            <li>Notre équipe vérifiera votre commande</li>
+            <li>Nous vous contacterons pour confirmer la livraison</li>
+          </ul>
+        </div>
+      </div>
+      
+      <a href="./shop.html" class="btn-continue">
+        Continuer les achats
+      </a>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       MINIMALIST LUXURY FOOTER (Physio Balance MODEL)
+       ========================================================================== -->
+      <footer class="pb-footer">
+      <div class="pb-footer-container">
+        <div class="pb-footer-grid">
+          <div class="pb-footer-brand">
+            <img src="../assets/images/logo-physiobalance-white.svg" alt="Physio Balance" />
+            <h4>Physio Balance</h4>
+            <p>Clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle à Port-au-Prince. Retrouvez équilibre et sérénité.</p>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Navigation</h5>
+            <ul>
+              <li><a href="../index.html">Accueil</a></li>
+              <li><a href="./about.html">La Clinique</a></li>
+              <li><a href="./services.html">Soins &amp; Tarifs</a></li>
+              <li><a href="./shop.html">Boutique</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Espace Patient</h5>
+            <ul>
+              <li><a href="./reservation-v2.html">Réserver en ligne</a></li>
+              <li><a href="./orders.html">Mes Rendez-vous</a></li>
+              <li><a href="./loyalty.html">Programme Fidélité</a></li>
+              <li><a href="./formation.html">Académie &amp; Formations</a></li>
+            </ul>
+          </div>
+          <div class="pb-footer-col">
+            <h5>Contact Clinique</h5>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>Delmas 65, Rue Durandisse #10, Port-au-Prince</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="phone"></i>
+              <span>+509 4747-7221</span>
+            </div>
+            <div class="pb-footer-meta-item">
+              <i data-lucide="mail"></i>
+              <span>contact@physiobalance.ht</span>
+            </div>
+          </div>
+        </div>
+        <div class="pb-footer-bottom">
+          <span>&copy; <span id="year"></span> Physio Balance. Tous droits réservés.</span>
+          <span>Physiothérapie · Thérapie Manuelle · Rééducation</span>
+        </div>
+      </div>
+    </footer>
+
+        if (window.lucide) lucide.createIcons();
+
+      // Load reservation data from localStorage
+      const lastReservation = localStorage.getItem('physiobalance:lastReservation');
+      
+      if (lastReservation) {
+        try {
+          const data = JSON.parse(lastReservation);
+          
+          // Update order number
+          if (data.reservationNumber) {
+            document.getElementById('order-number').textContent = data.reservationNumber;
+          }
+          
+          // Update payment method
+          if (data.paymentMethod) {
+            const methods = {
+              'moncash': 'MonCash',
+              'natcash': 'NatCash',
+              'bank': 'Virement Bancaire'
+            };
+            document.getElementById('payment-method').textContent = methods[data.paymentMethod] || data.paymentMethod;
+          }
+          
+          // Update email
+          if (data.email) {
+            document.getElementById('customer-email').textContent = data.email;
+          }
+          
+          // Update address (if available)
+          if (data.address) {
+            document.getElementById('customer-address').textContent = data.address;
+          } else {
+            document.getElementById('customer-address').textContent = 'À confirmer';
+          }
+          
+          // Add reservation details if they don't exist
+          addReservationDetails(data);
+          
+        } catch (e) {
+          console.error('Error parsing reservation data:', e);
+        }
+      }
+      
+      function addReservationDetails(data) {
+        const infoGrid = document.querySelector('.info-grid');
+        if (!infoGrid) return;
+        
+        // Create new info items
+        const details = [];
+        
+        if (data.date) {
+          const dateStr = new Date(data.date).toLocaleDateString('fr-FR');
+          details.push({ label: 'Date', value: dateStr });
+        }
+        
+        if (data.time) {
+          details.push({ label: 'Heure', value: data.time });
+        }
+        
+        if (data.services && data.services.length > 0) {
+          const serviceNames = data.services.map(s => s.name).join(', ');
+          details.push({ label: 'Service(s)', value: serviceNames });
+        }
+        
+        if (data.firstName && data.lastName) {
+          details.push({ label: 'Client', value: `${data.firstName} ${data.lastName}` });
+        }
+        
+        // Insert new items after the existing ones
+        details.forEach(detail => {
+          const item = document.createElement('div');
+          item.className = 'info-item';
+          item.innerHTML = `
+            <h3>${detail.label}</h3>
+            <p>${detail.value}</p>
+          `;
+          infoGrid.appendChild(item);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
