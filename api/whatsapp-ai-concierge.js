@@ -11,7 +11,7 @@
  * 7. Enregistrement automatique des numéros de téléphone et suivi des conversations / réservations (Leads).
  * 8. Envoi automatique de la Grille Tarifaire / Catalogue PDF lors des demandes de prix.
  * 9. Mémoire conversationnelle multi-tours par numéro de téléphone.
- * 10. Alerte instantanée au responsable sur le WhatsApp Physio Balance (+509 4747-7221).
+ * 10. Alerte instantanée au responsable sur le WhatsApp Physio Balance (+509 3368-8796 / 3882-6099).
  */
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://oykuhhogcdbmoybskexd.supabase.co';
@@ -58,11 +58,11 @@ async function getGeminiApiKey() {
 
 const PhysioBalance_KNOWLEDGE_BASE = {
   name: "Physio Balance",
-  location: "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti (cadre privé sécurisé avec parking clientèle surveillé)",
-  phone: "+509 4747-7221",
+  location: "Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti (cadre privé sécurisé avec parking clientèle surveillé)",
+  phone: "+509 3368-8796 / 3882-6099",
   openingHours: "Tous les jours (Lundi au Dimanche, 7j/7) de 07h00 à 17h00 (7h du matin à 5h de l'après-midi)",
   bookingUrl: "https://physiobalance.ht/pages/reservation-v2.html",
-  paymentPolicy: "Acompte obligatoire de 50% par MonCash (+509 4747-7221), NatCash (+509 4747-7221) ou Virement Bancaire (Sogebank, Unibank, BNC) pour bloquer la réservation.",
+  paymentPolicy: "Acompte obligatoire de 50% par MonCash (+509 3368-8796 / 3882-6099), NatCash (+509 3368-8796 / 3882-6099) ou Virement Bancaire (Sogebank, Unibank, BNC) pour bloquer la réservation.",
   videoOption: {
     public_price: "500 HTG (Autorisé Réseaux Sociaux)",
     private_price: "1 000 HTG (Usage Privé Exclusif WhatsApp sans diffusion)",
@@ -379,9 +379,9 @@ function buildSystemPrompt(liveServices, pdfConfig = null, langPref = 'auto') {
   }
 
   return `Tu es le Coordinateur d'accueil officiel et attentionné de "Physio Balance" sur WhatsApp.
-Physio Balance est une clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle située à Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti.
+Physio Balance est une clinique de physiothérapie, thérapie manuelle et rééducation fonctionnelle située à Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti.
 HORAIRES OFFICIELS : Mardi au Dimanche de 07h00 à 17h00.
-TÉLÉPHONE / MONCASH / NATCASH DE LA CLINIQUE : +509 4747-7221.
+TÉLÉPHONE / MONCASH / NATCASH DE LA CLINIQUE : +509 3368-8796 / 3882-6099.
 LIEN OFFICIEL DE RÉSERVATION : https://physiobalance.ht/pages/reservation-v2.html
 
 HEURE ACTUELLE EN HAÏTI (Port-au-Prince, UTC-5) : ${haitiTime.timeString} (${haitiTime.isMorning ? 'MATIN' : 'APRÈS-MIDI / SOIR'}).
@@ -410,7 +410,7 @@ DIRECTIVES FONDAMENTALES — STYLE HUMAIN, CALME, RASSURANT ET PROFESSIONNEL :
    - Pour les tensions musculaires, stress corporel, œdèmes -> *Massage Thérapeutique Neuro-Musculaire* ou *Drainage Lymphatique Clinique*.
 3. Si le patient pose une question médicale complexe ou spécifique nécessitant l'avis direct d'un physiothérapeute, réponds poliment qu'un praticien reprend le relais et ajoute [ALERT_RESPONSABLE].
 4. Sur WhatsApp, le gras s'écrit avec UNE SEULE ÉTOILE (*texte*), jamais **texte**, et sans hashtags #.
-5. Dès que le patient souhaite prendre rendez-vous, demande son nom complet, téléphone, date et créneau souhaité, rappelle l'acompte de 50% par MonCash/NatCash (+509 4747-7221) et ajoute [ALERT_RDV].`;
+5. Dès que le patient souhaite prendre rendez-vous, demande son nom complet, téléphone, date et créneau souhaité, rappelle l'acompte de 50% par MonCash/NatCash (+509 3368-8796 / 3882-6099) et ajoute [ALERT_RDV].`;
 }
 
 // --------------------------------------------
@@ -501,9 +501,9 @@ function generateMultiContactVcf(leads, categoryName = 'Physio Balance') {
 }
 
 // --------------------------------------------
-// ALERTE INSTANTANÉE RESPONSABLE Physio Balance (+509 4747-7221) AVEC FICHE CONTACT VCARD ATTACHÉE
+// ALERTE INSTANTANÉE RESPONSABLE Physio Balance (+509 3368-8796 / 3882-6099) AVEC FICHE CONTACT VCARD ATTACHÉE
 // --------------------------------------------
-async function dispatchBookingAlertToPhysioBalance(clientPhone, clientMessage, physiobalancePhone = "50947477221", alertType = "RÉSERVATION", clientName = null) {
+async function dispatchBookingAlertToPhysioBalance(clientPhone, clientMessage, physiobalancePhone = "50933688796", alertType = "RÉSERVATION", clientName = null) {
   const cleanClient = String(clientPhone || '').replace(/\D/g, '');
   const formattedClient = cleanClient.length === 8 ? ('509' + cleanClient) : cleanClient;
   const directChatLink = formattedClient ? ('https://wa.me/' + formattedClient) : 'Numéro non spécifié';
@@ -561,9 +561,9 @@ async function dispatchBookingAlertToPhysioBalance(clientPhone, clientMessage, p
 }
 
 // --------------------------------------------
-// ENVOI D'UNE LISTE COMPLÈTE DE CONTACTS VCARD SUR LE WHATSAPP Physio Balance (+509 4747-7221)
+// ENVOI D'UNE LISTE COMPLÈTE DE CONTACTS VCARD SUR LE WHATSAPP Physio Balance (+509 3368-8796 / 3882-6099)
 // --------------------------------------------
-async function sendVcfContactListToPhysioBalance(listType = 'all', physiobalancePhone = "50947477221") {
+async function sendVcfContactListToPhysioBalance(listType = 'all', physiobalancePhone = "50933688796") {
   const leads = await getConciergeLeads();
   let filtered = leads;
   let listLabel = 'Tout Kontak yo';
@@ -764,9 +764,9 @@ function generateSmartLocalResponse(input, liveServices = [], pdfConfig = null, 
   const isGreetingOnly = /^(bonjour|bonjou|bonswa|bonsoir|salut|hello|hi|sak pase|koman ou ye|kòman ou ye|allo|alo)[s!?.]*$/i.test(text);
   if (isGreetingOnly) {
     return useCreole
-      ? (salut + " Se yon gwo plezi pou nou akeyi w nan *Physio Balance*, klinik fizyoterapi ak reyabilitasyon ou nan Delmas 65.\n\n" +
+      ? (salut + " Se yon gwo plezi pou nou akeyi w nan *Physio Balance*, klinik fizyoterapi ak reyabilitasyon ou nan Pétion-Ville.\n\n" +
          "Kòman nou ka ede w jodi a ? Èske w ta renmen konnen detay sou *Bilan ak Fizyoterapi*, *Terapi Manyèl*, *Masaj Terapetik*, oswa pran yon randevou ?")
-      : (salut + " C'est un réel plaisir de vous accueillir chez *Physio Balance*, votre clinique de physiothérapie et de rééducation à Delmas 65.\n\n" +
+      : (salut + " C'est un réel plaisir de vous accueillir chez *Physio Balance*, votre clinique de physiothérapie et de rééducation à Pétion-Ville.\n\n" +
          "Comment pouvons-nous vous accompagner aujourd'hui ? Souhaitez-vous découvrir nos soins de *Physiothérapie*, de *Thérapie Manuelle*, ou prendre rendez-vous ?");
   }
 
@@ -824,14 +824,14 @@ function generateSmartLocalResponse(input, liveServices = [], pdfConfig = null, 
       ? (salut + "\n\n" +
          "Nou kontan akeyi w nan klinik nou an :\n\n" +
          "*Adrès nou :*\n" +
-         "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Pòtoprens, Ayiti.\n\n" +
+         "Angle des Rues Rebecca et Darguin, Petyonvil, Ayiti.\n\n" +
          "*Lè nou louvri :*\n" +
          "Madi rive Dimanch, soti 07h00 nan maten rive 17h00.\n\n" +
          "Ki jou ak ki lè ki ta pi bon pou ou ?")
       : (salut + "\n\n" +
          "C'est avec plaisir que nous vous accueillons à la clinique :\n\n" +
          "*Notre Adresse :*\n" +
-         "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti.\n\n" +
+         "Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti.\n\n" +
          "*Horaires d'ouverture :*\n" +
          "Du Mardi au Dimanche de 07h00 à 17h00.\n\n" +
          "Quel créneau vous conviendrait le mieux ?");
@@ -872,14 +872,14 @@ function generateSmartLocalResponse(input, liveServices = [], pdfConfig = null, 
            "1. *Non ak siyati w*\n" +
            "2. *Swen ou chwazi a* (Head Spa, Masaj, Combo...)\n" +
            "3. *Dat ak lè* ou ta renmen vini an (nou louvri 7j/7 soti 7h maten rive 5h aprèmidi)\n\n" +
-           "*(Pou rapèl : yon akonpt 50% pa MonCash oswa NatCash nan +509 4747-7221 konfime plas ou a nèt).*")
+           "*(Pou rapèl : yon akonpt 50% pa MonCash oswa NatCash nan +509 3368-8796 / 3882-6099 konfime plas ou a nèt).*")
         : (salut + "\n\n" +
            "C'est avec un immense plaisir que nous préparons votre accueil chez *Physio Balance* !\n\n" +
            "Pour que je puisse organiser au mieux votre moment de détente, pouvez-vous me communiquer :\n" +
            "1. Votre *nom et prénom*\n" +
            "2. Le *soin choisi* (Head Spa, Massage, Combo...)\n" +
            "3. La *date et l'heure* souhaitées (nous sommes ouverts tous les jours de 7h à 17h)\n\n" +
-           "*(Pour rappel bienveillant : un acompte de 50% par MonCash ou NatCash au +509 4747-7221 confirme et garantit définitivement votre créneau exclusif).*")
+           "*(Pour rappel bienveillant : un acompte de 50% par MonCash ou NatCash au +509 3368-8796 / 3882-6099 confirme et garantit définitivement votre créneau exclusif).*")
     );
   }
 
@@ -887,13 +887,13 @@ function generateSmartLocalResponse(input, liveServices = [], pdfConfig = null, 
   return formatForWhatsApp(
     useCreole
       ? (salut + "\n\n" +
-         "Byenveni nan *Physio Balance*, refij byennèt ou nan Delmas 65.\n\n" +
+         "Byenveni nan *Physio Balance*, refij byennèt ou nan Pétion-Ville.\n\n" +
          "Pou nou ka ba ou enfòmasyon ki pi egzat la, tanpri pran yon ti pasyans : mwen transmèt mesaj ou a bay responsab nou an ki pral pran relè a epi reponn ou dirèkteman la a sou WhatsApp.\n\n" +
-         "*(Ou ka rele nou tou dirèkteman sou +509 4747-7221).*")
+         "*(Ou ka rele nou tou dirèkteman sou +509 3368-8796 / 3882-6099).*")
       : (salut + "\n\n" +
-         "Bienvenue chez *Physio Balance*, votre havre de paix à Delmas 65.\n\n" +
+         "Bienvenue chez *Physio Balance*, votre havre de paix à Pétion-Ville.\n\n" +
          "Afin de vous donner la réponse la plus précise et personnalisée, je vous prie de patienter un court instant : je transmets votre message à notre responsable qui va prendre le relais et vous répondre directement ici sur WhatsApp.\n\n" +
-         "*(Vous pouvez également nous joindre directement au +509 4747-7221).*")
+         "*(Vous pouvez également nous joindre directement au +509 3368-8796 / 3882-6099).*")
   );
 }
 
@@ -1036,7 +1036,7 @@ async function handleIncomingWhatsAppMessage(senderPhone, messageText, options =
   // Alerte instantanée au salon Physio Balance si intention de réservation OU demande de responsable OU nouveau contact (PUSH automatique)
   let alertResult = null;
   if (isBooking || isEscalation || (isBrandNew && options.pushOnNewContact !== false)) {
-    const physiobalanceNumber = options.physiobalanceAlertPhone || "50947477221";
+    const physiobalanceNumber = options.physiobalanceAlertPhone || "50933688796";
     let alertType = "NOUVO";
     if (isEscalation) alertType = "RESPONSABLE";
     else if (isBooking) alertType = "RÉSERVATION";
@@ -1074,7 +1074,7 @@ async function handleIncomingWhatsAppMessage(senderPhone, messageText, options =
   if (reply.toLowerCase().includes('patienter un court instant') || reply.toLowerCase().includes('notre responsable qui va prendre le relais') || reply.toLowerCase().includes('pran yon ti pasyans')) {
     leadStatus = 'en_attente_responsable';
     if (!alertResult) {
-      const physiobalanceNumber = options.physiobalanceAlertPhone || "50947477221";
+      const physiobalanceNumber = options.physiobalanceAlertPhone || "50933688796";
       alertResult = await dispatchBookingAlertToPhysioBalance(cleanPhone, messageText, physiobalanceNumber, "RESPONSABLE");
     }
   }

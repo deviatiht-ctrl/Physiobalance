@@ -69,7 +69,7 @@ function formatGatewayError(statusCode, parsed) {
 /**
  * Normalizes phone numbers:
  * - Removes non-digits
- * - 8 local digits (ex: 47477221) -> auto-prefixed with 509 -> 50947477221
+ * - 8 local digits (ex: 33688796) -> auto-prefixed with 509 -> 50933688796
  * - Minimum 8, maximum 15 digits
  */
 function normalizePhoneNumber(rawPhone) {
@@ -412,8 +412,8 @@ class CvisualWhatsAppClient {
       `• Heure : *${time || '09:00'}*\n` +
       `• Montant : *${price ? '$' + price : 'Confirme'}*\n` +
       `• Reference : *#${orderNumber || 'DL-' + Math.floor(1000 + Math.random() * 9000)}*\n\n` +
-      `Adresse : Delmas 65, Rue Durandisse #10, Port-au-Prince\n` +
-      `Contact direct : +509 4747-7221\n` +
+      `Adresse : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n` +
+      `Contact direct : +509 3368-8796 / 3882-6099\n` +
       `Site web : ${siteUrl}\n\n` +
       `_Veuillez trouver ci-joint votre recu officiel en format PDF. A tres bientot chez Physio Balance._`;
 
@@ -451,9 +451,9 @@ class CvisualWhatsAppClient {
       `• Soin : ${serviceName}\n` +
       `• Date : ${date}\n` +
       `• Heure : ${time}\n` +
-      `• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\n` +
+      `• Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n` +
       `CONDITIONS IMPORTANTES :\n` +
-      `- Toute modification ou annulation doit etre effectuee au moins 24h a l'avance au +509 4747-7221.\n` +
+      `- Toute modification ou annulation doit etre effectuee au moins 24h a l'avance au +509 3368-8796 / 3882-6099.\n` +
       `- Merci de vous presenter 10 a 15 minutes a l'avance pour votre diagnostic d'accueil.\n\n` +
       `L'equipe Physio Balance a hate de prendre soin de vous.\n` +
       `${siteUrl}`;
@@ -484,8 +484,8 @@ class CvisualWhatsAppClient {
     const message = `*Physio Balance — ALERTE RENDEZ-VOUS IMMINENT*\n\n` +
       `${spintaxGreeting} *${clientName}*,\n\n` +
       `Votre seance de *${serviceName}* commence dans moins de 45 minutes (prevue a *${time}*).\n\n` +
-      `Adresse : Delmas 65, Rue Durandisse #10, Port-au-Prince\n` +
-      `Telephone salon : +509 4747-7221\n\n` +
+      `Adresse : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n` +
+      `Telephone salon : +509 3368-8796 / 3882-6099\n\n` +
       `REGLEMENT PONCTUALITE Physio Balance :\n` +
       `- Tout retard entraine automatiquement une reduction equivalente de votre temps de soin afin de garantir le respect des rendez-vous suivants.\n` +
       `- Au-dela de 15 minutes de retard sans preavis, la seance ne pourra plus etre assuree et fera l'objet d'une reprogrammation selon les disponibilites.\n` +
@@ -519,7 +519,7 @@ class CvisualWhatsAppClient {
       `Votre compte membre a ete active avec succes. Pour celebrer votre bienvenue, *${points} points privilege* ont ete credites sur votre carte de fidelite.\n\n` +
       `Decouvrez nos soins et reservez en ligne :\n` +
       `${siteUrl}/pages/services.html\n\n` +
-      `Contact officiel : +509 4747-7221\n` +
+      `Contact officiel : +509 3368-8796 / 3882-6099\n` +
       `_PhysioBalance — L art du soin d exception a Port-au-Prince._`;
 
     return this.sendMessage({

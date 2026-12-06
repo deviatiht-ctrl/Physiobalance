@@ -114,7 +114,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;col
   <div class="divider"></div>
   <div class="contact-box">
     <div class="contact-item"> <strong>+509 48 48 12 25</strong></div>
-    <div class="contact-item"> <strong>Delmas 65, Faustin Premier Durandise #10</strong></div>
+    <div class="contact-item"> <strong>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</strong></div>
     <div class="contact-item"> <strong>laurorejeanclarens0@gmail.com</strong></div>
   </div>
 </div>
@@ -510,7 +510,7 @@ function buildClientEmailHTML(data) {
             
             <div class="contact-box">
               <div class="contact-item"> <strong>+509 48 48 12 25</strong></div>
-              <div class="contact-item"> <strong>Delmas 65, Faustin Premier Durandise #10</strong></div>
+              <div class="contact-item"> <strong>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</strong></div>
               <div class="contact-item"> <strong>laurorejeanclarens0@gmail.com</strong></div>
             </div>
           </div>
@@ -782,7 +782,7 @@ function buildStatusUpdateEmailHTML(data, newStatus) {
             
             <div class="contact-box">
               <div class="contact-item"> <strong>+509 48 48 12 25</strong></div>
-              <div class="contact-item"> <strong>Delmas 65, Faustin Premier Durandise #10</strong></div>
+              <div class="contact-item"> <strong>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</strong></div>
               <div class="contact-item"> <strong>laurorejeanclarens0@gmail.com</strong></div>
             </div>
           </div>
@@ -963,7 +963,7 @@ function buildClientOrderEmailHTML(data) {
             
             <div class="contact-box">
               <div class="contact-item"> <strong>+509 48 48 12 25</strong></div>
-              <div class="contact-item"> <strong>Delmas 65, Faustin Premier Durandise #10</strong></div>
+              <div class="contact-item"> <strong>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</strong></div>
               <div class="contact-item"> <strong>laurorejeanclarens0@gmail.com</strong></div>
             </div>
           </div>
@@ -1226,7 +1226,7 @@ function buildFollowEmailHTML(data) {
             
             <div class="contact-box">
               <div class="contact-item"> <strong>+509 48 48 12 25</strong></div>
-              <div class="contact-item"> <strong>Delmas 65, Faustin Premier Durandise #10</strong></div>
+              <div class="contact-item"> <strong>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</strong></div>
               <div class="contact-item"> <strong>laurorejeanclarens0@gmail.com</strong></div>
             </div>
           </div>

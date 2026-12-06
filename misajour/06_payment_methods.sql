@@ -57,11 +57,11 @@ ALTER TABLE physiobalance_reservations ADD COLUMN IF NOT EXISTS payment_status T
 INSERT INTO physiobalance_payment_methods (name, slug, account_name, account_number, instructions, requires_proof, is_active, sort_order)
 VALUES
   ('MonCash', 'moncash',
-   'DANOE ADAM', '+509 47477221',
+   'Physio Balance', '+509 3368-8796',
    'Ouvrez MonCash → Transfert → Entrez le numéro → Prenez un screenshot du reçu',
    true, true, 1),
   ('NatCash', 'natcash',
-   'Fabiola Laborde', '+509 42965018',
+   'Physio Balance', '+509 3882-6099',
    'Ouvrez NatCash → Transfert → Entrez le numéro → Prenez un screenshot du reçu',
    true, true, 2),
   ('Cash à la livraison', 'cash',
@@ -70,7 +70,7 @@ VALUES
    false, true, 3),
   ('Virement Bancaire', 'bank',
    'Danoe Adam (BNC)', '3310013350 (HTG) / 3311005245 (USD)',
-   'Effectuez le virement puis envoyez le reçu par email à contact@physiobalance.ht',
+   'Effectuez le virement puis envoyez le reçu par email à pphysiobalance@gmail.com',
    true, true, 4)
 ON CONFLICT (slug) DO UPDATE SET
   account_name   = EXCLUDED.account_name,

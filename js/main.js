@@ -62,7 +62,7 @@ const DEFAULT_CONFIG = {
   stripePublicKey: 'pk_test_yourPublishableKey',
   stripeCheckoutUrl: '/api/create-checkout-session',
   smtpSecureToken: '',
-  notificationFrom: 'contact@physiobalance.ht',
+  notificationFrom: 'pphysiobalance@gmail.com',
   notificationBcc: '',
   publicBaseUrl: window.location.origin,
   resendApiKey: '',
@@ -72,8 +72,8 @@ const DEFAULT_CONFIG = {
 const ADMIN_EMAILS = [
   'laurorejeanclarens0@gmail.com',
   'laurorejeanclarens0@gmail.com',
-  'contact@physiobalance.ht',
-  'admin@physiobalance.ht',
+  'pphysiobalance@gmail.com',
+  'pphysiobalance@gmail.com',
   'cvisual@gmail.com'
 ];
 

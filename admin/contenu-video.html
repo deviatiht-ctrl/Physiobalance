@@ -668,7 +668,7 @@
               Reçoit automatiquement les infos de chaque client qui coche l'option vidéo (Nom, date, heure, soin, usage unique ou réseaux publics).
             </p>
             <div style="display:flex; gap:0.5rem; align-items:stretch; width:100%;">
-              <input type="text" id="cfg-manager-phone" class="form-input" placeholder="+509 4747-7221" value="+509 4747-7221" style="flex:1; min-width:0; width:100%; font-weight:700; color:#090D16; font-size:0.92rem; padding:0.5rem 0.75rem;">
+              <input type="text" id="cfg-manager-phone" class="form-input" placeholder="+509 3368-8796" value="+509 3368-8796" style="flex:1; min-width:0; width:100%; font-weight:700; color:#090D16; font-size:0.92rem; padding:0.5rem 0.75rem;">
               <button class="btn btn-secondary btn-sm" onclick="sendTestAlert()" title="Envoyer un test WhatsApp direct" style="white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:0.35rem; padding:0.5rem 0.85rem; font-weight:600;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 Tester
@@ -1006,7 +1006,7 @@
 
     // Default Configuration Object
     let cvisualConfig = {
-      manager_phone: '+509 4747-7221',
+      manager_phone: '+509 3368-8796',
       auto_alerts_enabled: true,
       cvisual_split_pct: 50,
       physiobalance_split_pct: 50,
@@ -1014,7 +1014,7 @@
       price_public_htg: 500,
       price_private_htg: 1000,
       team_members: [
-        { id: 'cadreur_clarens', name: 'Clarens (PDG CVISUAL)', phone: '+509 4747-7221', rate_pct: 50 },
+        { id: 'cadreur_clarens', name: 'Clarens (PDG CVISUAL)', phone: '+509 3368-8796', rate_pct: 50 },
         { id: 'cadreur_physiobalance1', name: 'Cadreur 1 (Équipe CVISUAL)', phone: '+509 3161-5567', rate_pct: 50 }
       ]
     };
@@ -1261,7 +1261,7 @@
       }
 
       // Populate UI
-      document.getElementById('cfg-manager-phone').value = cvisualConfig.manager_phone || '+509 4747-7221';
+      document.getElementById('cfg-manager-phone').value = cvisualConfig.manager_phone || '+509 3368-8796';
       document.getElementById('cfg-auto-alerts').checked = cvisualConfig.auto_alerts_enabled !== false;
       document.getElementById('cfg-cvisual-pct').value = cvisualConfig.cvisual_split_pct !== undefined ? cvisualConfig.cvisual_split_pct : 50;
       document.getElementById('cfg-physiobalance-pct').value = cvisualConfig.physiobalance_split_pct !== undefined ? cvisualConfig.physiobalance_split_pct : 50;

@@ -553,7 +553,7 @@
     window.sendClientEmail = function(email, name, template) {
       if (!email) return alert("Ce client n'a pas d'email.");
       name = name || 'Cher(e) client(e)';
-      const phone = '+509 4747-7221';
+      const phone = '+509 3368-8796 / 3882-6099';
       const templates = {
         welcome: {
           subject: 'Bienvenue chez Physio Balance',
@@ -561,7 +561,7 @@
         },
         promo: {
           subject: 'Offre spéciale Physio Balance - Pour vous !',
-          body: `Bonjour ${name},\n\nNous avons une offre spéciale rien que pour vous !\n\nProfitez de nos soins d'exception avec un accompagnement sur-mesure.\n\nRéservez dès maintenant :\n ${phone}\n Delmas 65, Faustin Premier Durandisse #10\n\nÀ très vite,\nL'équipe Physio Balance`
+          body: `Bonjour ${name},\n\nNous avons une offre spéciale rien que pour vous !\n\nProfitez de nos soins d'exception avec un accompagnement sur-mesure.\n\nRéservez dès maintenant :\n ${phone}\n Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\nÀ très vite,\nL'équipe Physio Balance`
         },
         custom: {
           subject: 'Physio Balance — Message pour vous',
@@ -728,15 +728,15 @@
     const BULK_TEMPLATES = {
       welcome: {
         subject: 'Bienvenue chez Physio Balance',
-        body: `Bonjour {name},\n\nBienvenue dans la famille Physio Balance ! Nous sommes ravis de vous compter parmi nos clients privilégiés.\n\nDécouvrez nos rituels signature : Physiothérapie, massages thérapeutiques, soins capillaires personnalisés et plus encore.\n\n Réservez en ligne : https://physiobalance.ht\n Ou contactez-nous : +509 4747-7221\n\nÀ très bientôt,\nL'équipe Physio Balance`
+        body: `Bonjour {name},\n\nBienvenue dans la famille Physio Balance ! Nous sommes ravis de vous compter parmi nos clients privilégiés.\n\nDécouvrez nos rituels signature : Physiothérapie, massages thérapeutiques, soins capillaires personnalisés et plus encore.\n\n Réservez en ligne : https://physiobalance.ht\n Ou contactez-nous : +509 3368-8796 / 3882-6099\n\nÀ très bientôt,\nL'équipe Physio Balance`
       },
       reminder: {
         subject: 'Votre bien-être compte pour Physio Balance',
-        body: `Bonjour {name},\n\nCela fait un moment que nous ne vous avons pas vu(e) chez Physio Balance. Nous tenons à vous rappeler que votre confort et votre bien-être sont notre priorité.\n\nPrenez rendez-vous dès maintenant pour un pur moment de détente et de soin.\n\n +509 4747-7221\n https://physiobalance.ht\n\nAu plaisir de vous accueillir,\nL'équipe Physio Balance`
+        body: `Bonjour {name},\n\nCela fait un moment que nous ne vous avons pas vu(e) chez Physio Balance. Nous tenons à vous rappeler que votre confort et votre bien-être sont notre priorité.\n\nPrenez rendez-vous dès maintenant pour un pur moment de détente et de soin.\n\n +509 3368-8796 / 3882-6099\n https://physiobalance.ht\n\nAu plaisir de vous accueillir,\nL'équipe Physio Balance`
       },
       promo: {
         subject: 'Offre spéciale Physio Balance - Pour vous !',
-        body: `Bonjour {name},\n\nNous avons le plaisir de vous faire bénéficier d'une offre spéciale exclusive sur nos soins signatures.\n\nProfitez de nos rituels bien-être à tarif privilégié cette semaine.\n\nRéservez dès maintenant :\n +509 4747-7221\n Delmas 65, Faustin Premier Durandisse #10\n\nÀ très vite,\nL'équipe Physio Balance`
+        body: `Bonjour {name},\n\nNous avons le plaisir de vous faire bénéficier d'une offre spéciale exclusive sur nos soins signatures.\n\nProfitez de nos rituels bien-être à tarif privilégié cette semaine.\n\nRéservez dès maintenant :\n +509 3368-8796 / 3882-6099\n Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\nÀ très vite,\nL'équipe Physio Balance`
       },
       custom: {
         subject: 'Physio Balance — Information importante',
@@ -748,7 +748,7 @@
     function buildHtmlEmail(name, bodyText) {
       const escapedName = escapeHtml(name || 'Cher(e) client(e)');
       const bodyHtml = escapeHtml(bodyText).replace(/\n/g, '<br>');
-      return `<!DOCTYPE html><html><head><meta charset='utf-8'><style>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F6FAFD; margin: 0; padding: 20px; color: #090D16; } .container { max-width: 600px; margin: 0 auto; background: #FFFFFF; border-radius: 14px; overflow: hidden; border: 1px solid #DCE8F4; } .header { background: linear-gradient(135deg, #090D16 0%, #0A2540 60%, #1A6FB5 100%); padding: 30px 40px; text-align: center; } .logo { max-width: 120px; height: auto; } .content { padding: 35px 40px; color: #1E293B; line-height: 1.7; } .greeting { font-size: 20px; font-weight: 700; color: #0F4C81; margin-bottom: 16px; } .cta-button { display: inline-block; background: #1A6FB5; color: #FFFFFF; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-top: 20px; } .footer { background: #F6FAFD; padding: 20px 40px; text-align: center; color: #52637A; font-size: 13px; border-top: 1px solid #DCE8F4; }</style></head><body><div class='container'><div class='header'><img src='https://raw.githubusercontent.com/deviatiht-ctrl/Physiobalance/main/assets/images/logo-physiobalance-white.svg' alt='Physio Balance' class='logo'></div><div class='content'><p class='greeting'>Bonjour ${escapedName},</p><p>${bodyHtml}</p></div><div class='footer'><p>Physio Balance · Delmas 65, Faustin Premier Durandisse #10, Haïti</p><p>+509 4747-7221 · contact@physiobalance.ht</p><p>© ${new Date().getFullYear()} Physio Balance. Tous droits réservés.</p></div></div></body></html>`;
+      return `<!DOCTYPE html><html><head><meta charset='utf-8'><style>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F6FAFD; margin: 0; padding: 20px; color: #090D16; } .container { max-width: 600px; margin: 0 auto; background: #FFFFFF; border-radius: 14px; overflow: hidden; border: 1px solid #DCE8F4; } .header { background: linear-gradient(135deg, #090D16 0%, #0A2540 60%, #1A6FB5 100%); padding: 30px 40px; text-align: center; } .logo { max-width: 120px; height: auto; } .content { padding: 35px 40px; color: #1E293B; line-height: 1.7; } .greeting { font-size: 20px; font-weight: 700; color: #0F4C81; margin-bottom: 16px; } .cta-button { display: inline-block; background: #1A6FB5; color: #FFFFFF; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-top: 20px; } .footer { background: #F6FAFD; padding: 20px 40px; text-align: center; color: #52637A; font-size: 13px; border-top: 1px solid #DCE8F4; }</style></head><body><div class='container'><div class='header'><img src='https://raw.githubusercontent.com/deviatiht-ctrl/Physiobalance/main/assets/images/logo-physiobalance-white.svg' alt='Physio Balance' class='logo'></div><div class='content'><p class='greeting'>Bonjour ${escapedName},</p><p>${bodyHtml}</p></div><div class='footer'><p>Physio Balance · Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</p><p>+509 3368-8796 / 3882-6099 · pphysiobalance@gmail.com</p><p>© ${new Date().getFullYear()} Physio Balance. Tous droits réservés.</p></div></div></body></html>`;
     }
 
     function openBulkEmailModal() {

@@ -153,7 +153,7 @@ async function checkAdminAuth() {
     console.warn("Auth check fallback to demo mode:", err);
     const demoUser = {
       id: "demo-admin-physiobalance",
-      email: "admin@physiobalance.ht",
+      email: "pphysiobalance@gmail.com",
       user_metadata: { full_name: "Direction Physio Balance" }
     };
     updateUserInfo(demoUser);
@@ -489,7 +489,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;col
   <div class="divider"></div>
   <div class="contact-box">
     <div class="contact-item"> <strong>+509 48 48 12 25</strong></div>
-    <div class="contact-item"> <strong>Delmas 65, Faustin Premier Durandise #10</strong></div>
+    <div class="contact-item"> <strong>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</strong></div>
     <div class="contact-item"> <strong>laurorejeanclarens0@gmail.com</strong></div>
   </div>
 </div>
@@ -756,7 +756,7 @@ async function fetchClients() {
 
 /**
  * Envoi automatique de la confirmation WhatsApp via CVISUAL Gateway (Fast Lane)
- * Avec mention explicite de ne pas repondre a ce numero et de contacter le numero officiel Physio Balance (+509 4747-7221)
+ * Avec mention explicite de ne pas repondre a ce numero et de contacter le numero officiel Physio Balance (+509 3368-8796 / 3882-6099)
  */
 async function sendReservationWhatsAppConfirmation(reservation) {
   if (!reservation) return false;
@@ -810,9 +810,9 @@ async function sendReservationWhatsAppConfirmation(reservation) {
     `• Heure : *${timeStr}*\n` +
     (amountStr ? `• Montant : *${amountStr}*\n` : '') +
     `• N° Reservation : *#${resNumber}*\n` +
-    `• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\n` +
+    `• Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n` +
     `Pour toute question, modification ou echange, vous pouvez repondre directement a ce message WhatsApp ou nous appeler au :\n` +
-    `*+509 4747-7221*\n\n` +
+    `*+509 3368-8796 / 3882-6099*\n\n` +
     `Toute l'equipe Physio Balance a hate de vous accueillir pour ce moment d'exception.`;
 
   const payload = {
@@ -901,9 +901,9 @@ async function sendReservationWhatsAppReminder24h(reservation) {
     `• Prestation : *${serviceName}*\n` +
     `• Date : *${formattedDate}*\n` +
     `• Heure : *${timeStr}*\n` +
-    `• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\n` +
+    `• Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n` +
     `CONDITIONS D'ANNULATION & REGLEMENT :\n` +
-    `- Toute modification ou annulation doit etre signalee au moins 24h a l'avance au +509 4747-7221.\n` +
+    `- Toute modification ou annulation doit etre signalee au moins 24h a l'avance au +509 3368-8796 / 3882-6099.\n` +
     `- Merci de vous presenter 10 a 15 minutes a l'avance pour votre diagnostic d'accueil.\n\n` +
     `Toute notre equipe a hate de prendre soin de vous.\n` +
     `https://physiobalance.ht`;
@@ -961,8 +961,8 @@ async function sendReservationWhatsAppAlert30m(reservation) {
     `*Physio Balance — ALERTE RENDEZ-VOUS IMMINENT*\n\n` +
     `Bonjour *${clientName}*,\n\n` +
     `Votre soin *${serviceName}* commence dans moins de 45 minutes (prevu a *${timeStr}*).\n\n` +
-    `Adresse : Delmas 65, Rue Durandisse #10, Port-au-Prince\n` +
-    `Telephone salon : +509 4747-7221\n\n` +
+    `Adresse : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n` +
+    `Telephone salon : +509 3368-8796 / 3882-6099\n\n` +
     `REGLEMENT DE PONCTUALITE Physio Balance :\n` +
     `- Tout retard entraine automatiquement une reduction equivalente de votre temps de soin afin de garantir le respect des creneaux suivants.\n` +
     `- Au-dela de 15 minutes de retard sans preavis, la seance ne pourra plus etre assuree et fera l'objet d'une reprogrammation selon les disponibilites.\n` +
@@ -1057,9 +1057,9 @@ async function sendGiftDedicationWhatsApp(reservation, giftInfo = null) {
     `• Date : *${formattedDate}*\n` +
     `• Heure : *${timeStr}*\n` +
     `• N° Réservation : *#${resNumber}*\n` +
-    `• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\n` +
+    `• Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n` +
     `Pour toute question ou aménagement d'horaire, notre équipe est à votre entière écoute au :\n` +
-    `*+509 4747-7221*\n\n` +
+    `*+509 3368-8796 / 3882-6099*\n\n` +
     `Toute l'équipe Physio Balance est impatiente de vous recevoir pour ce moment privilégié.\n` +
     `https://physiobalance.ht`;
 
@@ -1394,7 +1394,7 @@ function buildStatusUpdateEmailHTML(data, config, logoUrl, newStatus) {
             
             <div class="contact-box">
               <div class="contact-item"> <strong>+509 48 48 12 25</strong></div>
-              <div class="contact-item"> <strong>Delmas 65, Faustin Premier Durandise #10</strong></div>
+              <div class="contact-item"> <strong>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</strong></div>
               <div class="contact-item"> <strong>laurorejeanclarens0@gmail.com</strong></div>
             </div>
           </div>

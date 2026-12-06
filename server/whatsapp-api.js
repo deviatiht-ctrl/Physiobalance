@@ -202,7 +202,7 @@ async function handleWhatsAppRequest(req, res) {
     if (pathname === '/api/whatsapp/send-contact-list' && method === 'POST') {
       const body = await parseJsonBody(req);
       const listType = body.list_type || 'all';
-      const targetPhone = body.target_phone || '50947477221';
+      const targetPhone = body.target_phone || '50933688796';
       const { sendVcfContactListToPhysioBalance } = require('../api/whatsapp-ai-concierge');
       const result = await sendVcfContactListToPhysioBalance(listType, targetPhone);
       return sendJson(200, { ok: result.success, ...result });

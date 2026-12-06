@@ -740,7 +740,7 @@ async function sendStaffAssignmentAlerts(reservation, employee) {
           `• Date : *${fmtDate(reservation.date)}*\n` +
           `• Heure : *${fmtTime(reservation.time)}* (${reservation.duration_minutes || 60} min)\n` +
           (reservation.phone ? `• Téléphone Client : *${reservation.phone}*\n` : '') +
-          `• Lieu : Delmas 65, Rue Durandisse #10\n\n` +
+          `• Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n` +
           `Connectez-vous à votre portail employé pour consulter la fiche de consentement et démarrer la prestation à l'heure convenue.`;
 
         const CVISUAL_GATEWAY_URL = 'https://cvisual-whatsapp-gateway-e79p.onrender.com';
@@ -783,7 +783,7 @@ async function sendStaffAssignmentAlerts(reservation, employee) {
             <p style="margin:5px 0;font-size:14px;"><strong style="color:#60A5FA;">Durée :</strong> ${reservation.duration_minutes || 60} minutes</p>
             ${reservation.phone ? `<p style="margin:5px 0;font-size:14px;"><strong style="color:#60A5FA;">Téléphone :</strong> ${esc(reservation.phone)}</p>` : ''}
           </div>
-          <p style="font-size:13px;color:#BFE0F7;margin-top:20px;">Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince.<br>Pensez à être prêt(e) 10 minutes avant le début de la séance.</p>
+          <p style="font-size:13px;color:#BFE0F7;margin-top:20px;">Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti.<br>Pensez à être prêt(e) 10 minutes avant le début de la séance.</p>
         </div>
       `;
       const resendKey = window.PhysioBalance_INFO?.resendApiKey || window.PHYSIOBALANCE_INFO?.resendApiKey;
@@ -796,7 +796,7 @@ async function sendStaffAssignmentAlerts(reservation, employee) {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            from: 'Physio Balance <contact@physiobalance.ht>',
+            from: 'Physio Balance <pphysiobalance@gmail.com>',
             to: [employee.email],
             subject: emailSubject,
             html: emailHtml

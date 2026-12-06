@@ -83,12 +83,12 @@ export function clientConfirmationEmail(reservation) {
         <div class="detail-row"><span class="detail-label">Mode de paiement</span><span class="detail-value">${formatPaymentMethod(reservation.payment_method)}</span></div>
       </div>
 
-      <p class="message">Vous recevrez un message de confirmation dès validation de votre créneau. Pour toute question : +509 4747-7221 ou contact@physiobalance.ht.</p>
+      <p class="message">Vous recevrez un message de confirmation dès validation de votre créneau. Pour toute question : +509 3368-8796 / 3882-6099 ou pphysiobalance@gmail.com.</p>
       <a href="https://physiobalance.ht/pages/orders.html" class="cta-button">Voir mon rendez-vous</a>
     </div>
     <div class="footer">
       <p>© ${new Date().getFullYear()} Physio Balance. Tous droits réservés.</p>
-      <p>Delmas 65, Rue Durandisse #10, Port-au-Prince</p>
+      <p>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti</p>
     </div>
   </div>
 </body>
@@ -170,7 +170,7 @@ export function adminConfirmationEmail(reservation) {
     </div>
     <div class="footer">
       <p>© ${new Date().getFullYear()} Physio Balance. Tous droits réservés.</p>
-      <p>Delmas 65, Rue Durandisse #10, Haïti — +509 4747-7221</p>
+      <p>Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti — +509 3368-8796 / 3882-6099</p>
     </div>
   </div>
 </body>

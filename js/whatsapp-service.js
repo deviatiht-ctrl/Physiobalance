@@ -16,7 +16,7 @@ export const SLOW_LANE_KINDS = ['reminder', 'reminder_7d', 'reminder_2d', 'marke
 
 /**
  * Normalizes a phone number to WhatsApp format:
- * - 8 local digits (ex: 47477221) -> 50947477221
+ * - 8 local digits (ex: 33688796) -> 50933688796
  * - International without '+'
  */
 export function normalizePhone(rawPhone) {
@@ -205,10 +205,10 @@ export async function sendReservationWhatsAppReceipt(order) {
     '• Heure : *' + time + '*\n' +
     '• Montant : *' + (typeof price === 'number' ? '$' + price : price) + '*\n' +
     '• N° Réservation : *#' + orderNumber + '*\n\n' +
-    'Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n' +
+    'Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n' +
     'Site officiel : ' + siteUrl + '\n\n' +
     'Pour toute question ou modification, vous pouvez nous répondre directement ici ou nous appeler au :\n' +
-    '*+509 4747-7221*\n\n' +
+    '*+509 3368-8796 / 3882-6099*\n\n' +
     '_Votre reçu officiel est joint à ce message en format PDF. Toute notre équipe vous attend pour un moment d\'exception._\n';
 
   return sendWhatsAppMessage({
@@ -246,9 +246,9 @@ export async function sendReservation24hReminderWhatsApp(reservation) {
     '• Soin : ' + serviceName + '\n' +
     '• Date : ' + date + '\n' +
     '• Heure : ' + time + '\n' +
-    '• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\n' +
+    '• Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n' +
     'CONDITIONS D\'ANNULATION & D\'ACCUEIL :\n' +
-    '- Toute modification ou annulation doit être effectuée au moins 24h à l\'avance au +509 4747-7221.\n' +
+    '- Toute modification ou annulation doit être effectuée au moins 24h à l\'avance au +509 3368-8796 / 3882-6099.\n' +
     '- Merci de vous présenter 10 à 15 minutes à l\'avance pour votre prise en charge sereine.\n\n' +
     'Notre équipe se réjouit de prendre soin de vous.\n' +
     siteUrl;
@@ -268,7 +268,7 @@ export async function sendReservation24hReminderWhatsApp(reservation) {
  * Rappel strict de la politique de ponctualité de Physio Balance :
  * - Retard = réduction proportionnelle du temps de soin
  * - > 15 min de retard sans préavis = créneau annulé/reprogrammé
- * - Arrivée 10 à 15 minutes avant recommandée à Delmas 65, Rue Durandisse #10
+ * - Arrivée 10 à 15 minutes avant recommandée à Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti
  */
 export async function sendReservation30mAlertWhatsApp(reservation) {
   const {
@@ -284,8 +284,8 @@ export async function sendReservation30mAlertWhatsApp(reservation) {
   const message = '*Physio Balance — ALERTE RENDEZ-VOUS IMMINENT*\n\n' +
     spintaxGreeting + ' *' + clientName + '*,\n\n' +
     'Votre soin *' + serviceName + '* est prévu dans moins de 45 minutes (à *' + time + '*).\n\n' +
-    'Adresse : Delmas 65, Rue Durandisse #10, Port-au-Prince\n' +
-    'Contact salon : +509 4747-7221\n\n' +
+    'Adresse : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n' +
+    'Contact salon : +509 3368-8796 / 3882-6099\n\n' +
     'RÈGLEMENT DE PONCTUALITÉ Physio Balance :\n' +
     '- Tout retard entraîne automatiquement une réduction proportionnelle de la durée de votre soin afin de respecter les créneaux suivants.\n' +
     '- Au-delà de 15 minutes de retard sans préavis, le rendez-vous pourra être reporté selon les disponibilités.\n' +
@@ -319,8 +319,8 @@ export async function sendWelcomeBonusWhatsApp(client) {
     'Votre compte membre a été créé avec succès chez Physio Balance. Pour célébrer votre arrivée, *' + points + ' points privilège* ont été crédités sur votre carte de fidélité.\n\n' +
     'Découvrez nos soins et réservez en ligne :\n' +
     siteUrl + '/pages/services.html\n\n' +
-    'Contact officiel : +509 4747-7221\n' +
-    '_PhysioBalance — L\'art du soin d\'exception à Port-au-Prince._';
+    'Contact officiel : +509 3368-8796 / 3882-6099\n' +
+    '_PhysioBalance — L\'art du soin d\'exception à Pétion-Ville._';
 
   return sendWhatsAppMessage({
     to: phone,
@@ -366,9 +366,9 @@ export async function sendGiftDedicationWhatsApp(data) {
     `• Date : *${date}*\n` +
     `• Heure : *${time}*\n` +
     `• Référence Cadeau : *#${orderNumber}*\n` +
-    `• Lieu : Delmas 65, Rue Durandisse #10, Port-au-Prince\n\n` +
+    `• Lieu : Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n` +
     `Pour tout renseignement ou aménagement particulier, vous pouvez nous répondre directement ici ou nous appeler au :\n` +
-    `*+509 4747-7221*\n\n` +
+    `*+509 3368-8796 / 3882-6099*\n\n` +
     `Toute l'équipe Physio Balance est impatiente de vous accueillir et de prendre soin de vous.\n` +
     siteUrl;
 
@@ -402,8 +402,8 @@ export function generateReceiptPDF(order) {
       const {
         orderNumber = 'DL-' + Math.floor(1000 + Math.random() * 9000),
         clientName = 'Client(e) Privilège',
-        clientPhone = '+509 4747-7221',
-        clientEmail = 'contact@physiobalance.com',
+        clientPhone = '+509 3368-8796',
+        clientEmail = 'pphysiobalance@gmail.com',
         serviceName = 'Head Spa Signature & Massage Crânien',
         date = new Date().toLocaleDateString('fr-FR'),
         time = '10:00',
@@ -429,7 +429,7 @@ export function generateReceiptPDF(order) {
       doc.setFontSize(9);
       doc.setTextColor(194, 164, 144);
       doc.text('HEAD SPA · MASSAGE · BIEN-ÊTRE DE LUXE', 20, 29);
-      doc.text('Delmas 65, Rue Durandisse #10 · Port-au-Prince · +509 4747-7221', 20, 36);
+      doc.text('Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti · Port-au-Prince · +509 3368-8796 / 3882-6099', 20, 36);
       doc.text('https://physiobalance.ht', 20, 42);
 
       // Receipt Label on top right
@@ -548,7 +548,7 @@ export function generateReceiptPDF(order) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.5);
       doc.setTextColor(140, 140, 140);
-      doc.text('Physio Balance · Port-au-Prince, Haïti · Document généré automatiquement par CVISUAL Gateway', 105, 272, { align: 'center' });
+      doc.text('Physio Balance · Pétion-Ville, Haïti · Document généré automatiquement par CVISUAL Gateway', 105, 272, { align: 'center' });
 
       const pdfBase64 = doc.output('datauristring');
       const filename = `Recu_PhysioBalance_${orderNumber}.pdf`;

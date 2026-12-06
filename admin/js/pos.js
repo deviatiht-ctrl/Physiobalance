@@ -5,13 +5,13 @@
 const PhysioBalance_INFO = {
   name:      'Physio Balance',
   tagline:   "L'Art du Bien-Être",
-  address:   'Delmas 65, Faustin Premier Durandise #10, Port-au-Prince',
-  phone:     '+509 47 47 72 21',
-  email:     'contact@physiobalance.ht',
+  address:   'Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti',
+  phone:     '+509 3368-8796 / 3882-6099',
+  email:     'pphysiobalance@gmail.com',
   instagram: '@physiobalancebeauty',
   facebook:  '@physiobalancebeauty',
   tiktok:    '@physiobalancebeauty',
-  whatsapp:  '+509 47 47 72 21',
+  whatsapp:  '+509 3368-8796 / 3882-6099',
   logo:      '../assets/images/logo-physiobalance.png?v=2',
   qr:        '../assets/images/qr.png',
 };

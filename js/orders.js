@@ -78,7 +78,7 @@ function getTimeSlotOptions() {
 function renderCard(r) {
   const st = STATUS_FR[r.status] || STATUS_FR.PENDING;
   const pst = PAYMENT_STATUS_FR[r.payment_status] || PAYMENT_STATUS_FR.pending;
-  const locationLabel = r.location === 'Spa' ? 'Au Spa — Delmas 65' : (r.location || 'Au Spa — Delmas 65');
+  const locationLabel = r.location === 'Spa' ? 'À la Clinique — Pétion-Ville' : (r.location || 'À la Clinique — Pétion-Ville');
   const totalAmount = Number(r.total_amount_htg || r.total_amount || calcTotalFromServices(r.services) || 0);
   const depositAmount = Number(r.deposit_amount || 0);
   const balanceAmount = Math.max(0, totalAmount - depositAmount - (Number(r.balance_paid_amount) || 0));
@@ -99,7 +99,7 @@ function renderCard(r) {
   // Direct WhatsApp button
   const resvNum = r.reservation_number || (r.id ? r.id.slice(0, 8) : 'Physio Balance');
   const waText = encodeURIComponent(`Bonjour Physio Balance ! Je vous contacte au sujet de ma réservation #${resvNum} (${r.service}) prévue le ${formatDate(r.date)} à ${formatTime(r.time)}.`);
-  const waBtn = `<a href="https://wa.me/50947477221?text=${waText}" target="_blank" rel="noopener" class="rc-btn rc-btn-wa"><i data-lucide="message-circle" style="width:14px;height:14px;"></i> Contacter sur WhatsApp</a>`;
+  const waBtn = `<a href="https://wa.me/50933688796?text=${waText}" target="_blank" rel="noopener" class="rc-btn rc-btn-wa"><i data-lucide="message-circle" style="width:14px;height:14px;"></i> Contacter sur WhatsApp</a>`;
 
   const modifyBtn = canModify
     ? `<button class="rc-btn rc-btn-modify" data-action="open-modify" data-id="${r.id}">

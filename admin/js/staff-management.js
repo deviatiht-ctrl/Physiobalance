@@ -1108,7 +1108,7 @@ function buildEmployeeWhatsAppMessage(r, emp) {
       '*Compte à rebours :* ' + countdownStr + '\n' +
       '*Type d\'usage :* ' + (isPrivate ? 'Usage Privé (Floutage client)' : 'Physio Balance & CVISUAL (Public)') + '\n' +
       (r.notes ? ('*Notes :* ' + r.notes.replace(/\[VIDEO_META:[^\]]+\]/g, '').trim() + '\n') : '') +
-      '*Lieu :* Sanctuaire Physio Balance, Delmas 65 #10\n\n' +
+      '*Lieu :* Sanctuaire Physio Balance, Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n' +
       '*Accéder à votre espace cadrage & upload 4K :*\n' +
       getPortalBaseUrl() + '\n\n' +
       '_Préparez votre matériel et stabilisateurs 10 min avant le début du tournage._'
@@ -1126,7 +1126,7 @@ function buildEmployeeWhatsAppMessage(r, emp) {
     '*Début :* ' + fmtTime(r.time) + ' | *Fin estimée :* ' + endTime + ' (' + duration + ' min)\n' +
     '*Compte à rebours :* ' + countdownStr + '\n' +
     (r.notes ? ('*Notes / Préférences :* ' + r.notes.replace(/\[VIDEO_META:[^\]]+\]/g, '').trim() + '\n') : '') +
-    '*Lieu :* Sanctuaire Physio Balance, Delmas 65 #10\n\n' +
+    '*Lieu :* Sanctuaire Physio Balance, Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti\n\n' +
     '*Accéder à votre espace employé :*\n' +
     getPortalBaseUrl() + '\n\n' +
     '_Merci de vous préparer 10 min avant le début du soin pour accueillir votre client(e) dans les meilleures conditions._'

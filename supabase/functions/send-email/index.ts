@@ -2,7 +2,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 
 const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY')
-const BREVO_SENDER_EMAIL = Deno.env.get('BREVO_SENDER_EMAIL') || 'contact@physiobalance.ht'
+const BREVO_SENDER_EMAIL = Deno.env.get('BREVO_SENDER_EMAIL') || 'pphysiobalance@gmail.com'
 const BREVO_SENDER_NAME = Deno.env.get('BREVO_SENDER_NAME') || 'Physio Balance'
 
 const corsHeaders = {

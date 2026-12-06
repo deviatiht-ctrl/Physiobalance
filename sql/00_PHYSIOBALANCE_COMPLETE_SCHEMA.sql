@@ -51,8 +51,8 @@ AS $$
   SELECT
     COALESCE(auth.jwt() ->> 'email', '') = ANY(ARRAY[
       'laurorejeanclarens0@gmail.com',
-      'admin@physiobalance.ht',
-      'contact@physiobalance.ht'
+      'pphysiobalance@gmail.com',
+      'pphysiobalance@gmail.com'
     ])
     OR EXISTS (
       SELECT 1 FROM public.physiobalance_profiles
@@ -70,8 +70,8 @@ SET search_path = public
 AS $$
   SELECT COALESCE(auth.jwt() ->> 'email', '') = ANY(ARRAY[
     'laurorejeanclarens0@gmail.com',
-    'admin@physiobalance.ht',
-    'contact@physiobalance.ht'
+    'pphysiobalance@gmail.com',
+    'pphysiobalance@gmail.com'
   ]);
 $$;
 
@@ -2162,8 +2162,8 @@ GRANT EXECUTE ON FUNCTION public.physiobalance_get_influencer_summary() TO authe
 GRANT EXECUTE ON FUNCTION public.physiobalance_create_program_from_reservation(UUID, INTEGER, DATE, UUID, UUID) TO authenticated;
 
 INSERT INTO public.physiobalance_payment_methods (name, slug, account_name, account_number, instructions, requires_proof, is_active, sort_order) VALUES
-  ('MonCash', 'moncash', 'Physio Balance', '+509 47477221', 'Ouvrez MonCash -> Transfert -> Entrez le numéro -> Importez la capture du reçu.', TRUE, TRUE, 1),
-  ('NatCash', 'natcash', 'Physio Balance', '+509 42965018', 'Ouvrez NatCash -> Transfert -> Entrez le numéro -> Importez la capture du reçu.', TRUE, TRUE, 2),
+  ('MonCash', 'moncash', 'Physio Balance', '+509 3368-8796', 'Ouvrez MonCash -> Transfert -> Entrez le numéro -> Importez la capture du reçu.', TRUE, TRUE, 1),
+  ('NatCash', 'natcash', 'Physio Balance', '+509 3882-6099', 'Ouvrez NatCash -> Transfert -> Entrez le numéro -> Importez la capture du reçu.', TRUE, TRUE, 2),
   ('Paiement sur place', 'cash', 'Clinique Physio Balance', '', 'Réglez directement à la réception lors de votre séance.', FALSE, TRUE, 3),
   ('Virement Bancaire', 'bank', 'Physio Balance', 'À confirmer avec la réception', 'Effectuez le virement et joignez le justificatif.', TRUE, TRUE, 4)
 ON CONFLICT (slug) DO NOTHING;

@@ -10,9 +10,9 @@ let currentUser = null;
 let isInitialized = false;
 
 const PHYSIOBALANCE_INFO = {
-  address: "Delmas 65, Rue Faustin Premier / Rue Durandisse #10, Port-au-Prince, Haïti",
-  phone: "+509 4747-7221",
-  whatsappUrl: "https://wa.me/50947477221?text=Bonjour%20Physio%20Balance%2C%20je%20souhaite%20des%20renseignements%20sur%20une%20s%C3%A9ance%20de%20physioth%C3%A9rapie",
+  address: "Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti",
+  phone: "+509 3368-8796 / 3882-6099",
+  whatsappUrl: "https://wa.me/50933688796?text=Bonjour%20Physio%20Balance%2C%20je%20souhaite%20des%20renseignements%20sur%20une%20s%C3%A9ance%20de%20physioth%C3%A9rapie",
   hours: "Du Mardi au Dimanche de 07h00 à 17h00 (sur rendez-vous)",
   services: [
     { name: "Bilan & Évaluation Kinésithérapeutique", price: "8 500 HTG (65 USD)", duration: "60 min", desc: "Analyse posturale complète, tests articulaires et plan de rééducation sur mesure." },
@@ -154,7 +154,7 @@ function addAssistantMessage(text, showSuggestions = false) {
         </button>
         <button class="chat-suggestion-btn" data-action="whatsapp">
           <i data-lucide="phone"></i>
-          <span>WhatsApp (+509 4747-7221)</span>
+          <span>WhatsApp (+509 3368-8796 / 3882-6099)</span>
         </button>
       </div>
     `;
@@ -235,7 +235,7 @@ function handleSuggestionClick(action) {
       setTimeout(() => {
         const resp = `<strong>Clinique Physio Balance :</strong><br>${PHYSIOBALANCE_INFO.address}<br><br>
          <strong>Horaires :</strong><br>${PHYSIOBALANCE_INFO.hours}<br><br>
-         <strong>Téléphone :</strong> <a href="tel:+50947477221" style="color:#1A6FB5;font-weight:600;">${PHYSIOBALANCE_INFO.phone}</a>`;
+         <strong>Téléphone :</strong> <a href="tel:+50933688796" style="color:#1A6FB5;font-weight:600;">${PHYSIOBALANCE_INFO.phone}</a>`;
         addAssistantMessage(resp, false);
       }, 350);
       break;
@@ -244,7 +244,7 @@ function handleSuggestionClick(action) {
       addUserMessage("Je souhaite discuter sur WhatsApp.");
       setTimeout(() => {
         const resp = `Notre coordination clinique vous répond rapidement sur WhatsApp :<br><br>
-        <a href="${PHYSIOBALANCE_INFO.whatsappUrl}" target="_blank" rel="noopener" class="pb-btn pb-btn-blue" style="display:inline-flex;padding:.5rem 1.2rem;font-size:.8rem;text-decoration:none;">Ouvrir WhatsApp (+509 4747-7221)</a>`;
+        <a href="${PHYSIOBALANCE_INFO.whatsappUrl}" target="_blank" rel="noopener" class="pb-btn pb-btn-blue" style="display:inline-flex;padding:.5rem 1.2rem;font-size:.8rem;text-decoration:none;">Ouvrir WhatsApp (+509 3368-8796 / 3882-6099)</a>`;
         addAssistantMessage(resp, false);
       }, 350);
       break;
@@ -276,16 +276,16 @@ function respondToQuery(query) {
   } else if (q.includes('rendez-vous') || q.includes('reserver') || q.includes('rezève') || q.includes('booking') || q.includes('dispo') || q.includes('randevou')) {
     let resp = `<strong>Réserver votre séance chez Physio Balance :</strong><br><br>1. Sélectionnez votre protocole de soin.<br>2. Choisissez votre date et créneau horaire.<br>3. Validez votre rendez-vous en clinique ou à domicile.<br><br><a href='${p}services.html' class='pb-btn pb-btn-primary' style='display:inline-flex;padding:.4rem 1rem;font-size:.78rem;text-decoration:none;'>Prendre Rendez-vous</a>`;
     addAssistantMessage(resp, false);
-  } else if (q.includes('adresse') || q.includes('kote') || q.includes('delmas') || q.includes('lieu') || q.includes('localisation')) {
+  } else if (q.includes('adresse') || q.includes('kote') || q.includes('petion') || q.includes('pétion') || q.includes('rebecca') || q.includes('darguin') || q.includes('delmas') || q.includes('lieu') || q.includes('localisation')) {
     addAssistantMessage(`Notre clinique est située à :<br><strong>${PHYSIOBALANCE_INFO.address}</strong>.<br>Accueil calme et stationnement sécurisé sur place.`, false);
   } else if (q.includes('heure') || q.includes('ouvert') || q.includes('horaire') || q.includes('lè')) {
     addAssistantMessage(`Nous vous accueillons <strong>${PHYSIOBALANCE_INFO.hours}</strong>.`, false);
   } else if (q.includes('whatsapp') || q.includes('telephone') || q.includes('numero') || q.includes('rele')) {
-    addAssistantMessage(`Joignez-nous au <a href="tel:+50947477221" style="color:#1A6FB5;"><strong>${PHYSIOBALANCE_INFO.phone}</strong></a> ou sur WhatsApp :<br><br><a href="${PHYSIOBALANCE_INFO.whatsappUrl}" target="_blank" rel="noopener" class="pb-btn pb-btn-blue" style="display:inline-flex;padding:.4rem 1rem;font-size:.78rem;text-decoration:none;">Discuter sur WhatsApp</a>`, false);
+    addAssistantMessage(`Joignez-nous au <a href="tel:+50933688796" style="color:#1A6FB5;"><strong>${PHYSIOBALANCE_INFO.phone}</strong></a> ou sur WhatsApp :<br><br><a href="${PHYSIOBALANCE_INFO.whatsappUrl}" target="_blank" rel="noopener" class="pb-btn pb-btn-blue" style="display:inline-flex;padding:.4rem 1rem;font-size:.78rem;text-decoration:none;">Discuter sur WhatsApp</a>`, false);
   } else if (q.includes('bonjour') || q.includes('salut') || q.includes('bonsoir') || q.includes('alo') || q.includes('hello')) {
     addAssistantMessage("Bonjour. Comment pouvons-nous vous aider aujourd'hui ? Souhaitez-vous consulter nos soins de physiothérapie ou planifier un bilan ?", true);
   } else {
-    addAssistantMessage(`Merci pour votre message. Un praticien ou coordinateur Physio Balance vous répond directement sur WhatsApp :<br><br><a href='${PHYSIOBALANCE_INFO.whatsappUrl}' target='_blank' rel='noopener' class='pb-btn pb-btn-blue' style='display:inline-flex;padding:.45rem 1.1rem;font-size:.78rem;text-decoration:none;'>Contacter sur WhatsApp (+509 4747-7221)</a>`, true);
+    addAssistantMessage(`Merci pour votre message. Un praticien ou coordinateur Physio Balance vous répond directement sur WhatsApp :<br><br><a href='${PHYSIOBALANCE_INFO.whatsappUrl}' target='_blank' rel='noopener' class='pb-btn pb-btn-blue' style='display:inline-flex;padding:.45rem 1.1rem;font-size:.78rem;text-decoration:none;'>Contacter sur WhatsApp (+509 3368-8796 / 3882-6099)</a>`, true);
   }
 
   if (supabase && currentUser) {

@@ -598,7 +598,7 @@ window.openDetailModal = function(id) {
           <div style="display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--admin-text-muted);margin-bottom:.3rem;">
             ${ico('M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z')} Lieu
           </div>
-          <div style="font-weight:600;font-size:.88rem;">${r.location === 'Spa' ? 'Physio Balance — Delmas 65' : 'À domicile'}</div>
+          <div style="font-weight:600;font-size:.88rem;">${r.location === 'Spa' ? 'Physio Balance — Pétion-Ville' : 'À domicile'}</div>
         </div>
       </div>
 
@@ -766,8 +766,8 @@ window.printReservationDetail = function(id) {
         <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#0F4C81;">Physio Balance</div>
         <div style="font-size:10px;color:#7a7068;letter-spacing:2px;text-transform:uppercase;">L'Art du Bien-Être</div>
         <div style="font-size:9px;color:#6b7280;margin-top:4px;line-height:1.5;">
-          Delmas 65, Faustin Premier Durandise #10<br>
-          Port-au-Prince • +509 47 47 72 21
+          Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti<br>
+          Pétion-Ville • +509 3368-8796 / 3882-6099
         </div>
       </div>
       <hr style="border:none;border-top:1px dashed #d1d5db;margin:5mm 0;">
@@ -1614,7 +1614,7 @@ window.sendEmailTemplate = function(reservationId, templateKey) {
   const date     = parsedDate ? parsedDate.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) : '';
   const time     = r.time          || '';
   const location = r.location      || 'notre spa';
-  const phone    = '+509 4747-7221';
+  const phone    = '+509 3368-8796 / 3882-6099';
   
   // Payment choice info
   const paymentChoiceText = r.payment_choice === 'full' 
@@ -1643,7 +1643,7 @@ ${paymentInfo}
 Nous avons hâte de vous accueillir ! En cas de question ou d'empêchement, merci de nous prévenir au moins 24h à l'avance.
 
  ${phone}
- Delmas 65, Faustin Premier Durandise #10
+ Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti
 
 À très bientôt,
 L'équipe Physio Balance`
@@ -1683,7 +1683,7 @@ ${paymentInfo}
 Nous vous attendons avec impatience. Merci d'arriver 5 à 10 minutes avant l'heure prévue.
 
  Pour toute modification : ${phone}
- Delmas 65, Faustin Premier Durandise #10
+ Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti
 
 À très vite,
 L'équipe Physio Balance`

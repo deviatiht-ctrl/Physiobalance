@@ -16,7 +16,7 @@ const videoPreviewEl = document.getElementById('video-preview');
 const VIDEO_BUCKET = 'videos';
 const VIDEO_FOLDER = 'spotlight';
 const LOCATION_FILTERS = {
-  Spa: ['Spa', 'Physio Balance — Delmas 65', 'Delmas 65'],
+  Spa: ['Spa', 'Physio Balance — Pétion-Ville', 'Angle des Rues Rebecca et Darguin, Pétion-Ville, Haïti', 'Pétion-Ville', 'Physio Balance — Pétion-Ville', 'Pétion-Ville'],
 };
 const STATUS_TEMPLATES = {
   CONFIRMED: {
@@ -50,7 +50,7 @@ Physio Balance
 
 Votre réservation pour ${reservation.service} prévue le ${formatDate(reservation.date)} à ${formatTime(reservation.time)} a été annulée.
 
-Pour reprogrammer ou obtenir de l’aide, écrivez-nous au 4747-7221 ou via contact@physiobalance.ht.
+Pour reprogrammer ou obtenir de l’aide, écrivez-nous au 3368-8796 / 3882-6099 ou via pphysiobalance@gmail.com.
 
 L’équipe Physio Balance
 `.trim(),
