@@ -3,8 +3,8 @@
 // Shared functionality for all admin pages
 // ============================================
 
-const SUPABASE_URL = 'https://rbwoiejztrkghfkpxquo.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJid29pZWp6dHJrZ2hma3B4cXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDI1OTcsImV4cCI6MjA5MTc3ODU5N30.4NnApWYerIEcS8IBixBdsVHSgTUDO4OTTi6fSxdxu_U';
+const SUPABASE_URL = 'https://oykuhhogcdbmoybskexd.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95a3VoaG9nY2RibW95YnNrZXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5MTk1OTksImV4cCI6MjA5NjQ5NTU5OX0.xbIdgA6-DCILYkDQcl_VzWgz7HmIlHYhmRp0u_a87F4';
 const ADMIN_EMAILS = ['laurorejeanclarens0@gmail.com'];
 
 // Initialize Supabase
@@ -1206,7 +1206,7 @@ async function sendStatusUpdateEmail(reservation, newStatus) {
       'COMPLETED': { icon:'', title:'Merci pour votre visite!', color:'#2196F3', bgColor:'#e3f2fd', message:'Nous espérons que vous avez apprécié votre expérience chez Physio Balance.' },
     };
     const config = statusConfig[newStatus] || statusConfig['CONFIRMED'];
-    const logoUrl = 'https://rbwoiejztrkghfkpxquo.supabase.co/storage/v1/object/public/assets/images/logo-physiobalance.png';
+    const logoUrl = 'https://oykuhhogcdbmoybskexd.supabase.co/storage/v1/object/public/assets/images/logo-physiobalance.png';
     subject = statusSubjects[newStatus] || 'Mise à jour de votre réservation - Physio Balance';
     html = buildStatusUpdateEmailHTML(reservation, config, logoUrl, newStatus);
   }
@@ -1255,7 +1255,7 @@ async function sendOrderEmail(order, isAdmin = false) {
     html = dbResult.html;
   } else {
     subject = isAdmin ? 'Nouvelle Commande Reçue' : 'Confirmation de Commande - Physio Balance';
-    const logoUrl = 'https://rbwoiejztrkghfkpxquo.supabase.co/storage/v1/object/public/assets/images/logo-physiobalance.png';
+    const logoUrl = 'https://oykuhhogcdbmoybskexd.supabase.co/storage/v1/object/public/assets/images/logo-physiobalance.png';
     html = isAdmin ? buildAdminOrderEmailHTML(order, logoUrl) : buildClientOrderEmailHTML(order, logoUrl);
   }
 

@@ -24,7 +24,7 @@ This will open a browser window for authentication.
 
 ```bash
 cd c:\Users\HACKER\Videos\DALIGHT
-supabase link --project-ref rbwoiejztrkghfkpxquo
+supabase link --project-ref oykuhhogcdbmoybskexd
 ```
 
 ### Step 4: Set Environment Variable
@@ -57,7 +57,7 @@ curl -X POST http://localhost:54321/functions/v1/send-email \
 
 The function will be available at:
 ```
-https://rbwoiejztrkghfkpxquo.supabase.co/functions/v1/send-email
+https://oykuhhogcdbmoybskexd.supabase.co/functions/v1/send-email
 ```
 
 ### Example Call:

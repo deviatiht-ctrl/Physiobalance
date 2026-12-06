@@ -82,4 +82,4 @@ AND policyname LIKE '%product%';
 -- 3. Maximum file size: 5MB
 -- 4. Allowed formats: JPEG, PNG, GIF, WebP
 -- 5. Images are stored in: storage.objects with bucket_id = 'product-images'
--- 6. Public URL format: https://rbwoiejztrkghfkpxquo.supabase.co/storage/v1/object/public/product-images/products/filename.jpg
+-- 6. Public URL format: https://oykuhhogcdbmoybskexd.supabase.co/storage/v1/object/public/product-images/products/filename.jpg

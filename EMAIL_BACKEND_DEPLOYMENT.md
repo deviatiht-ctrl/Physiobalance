@@ -68,7 +68,7 @@ A browser window will open. Login with your Supabase account.
 
 ```powershell
 cd c:\Users\HACKER\Videos\DALIGHT
-supabase link --project-ref rbwoiejztrkghfkpxquo
+supabase link --project-ref oykuhhogcdbmoybskexd
 ```
 
 ### Step 4: Set Resend API Key Secret
@@ -87,14 +87,14 @@ supabase functions deploy send-email
 
 You should see:
 ```
-Deployed function send-email on project rbwoiejztrkghfkpxquo
+Deployed function send-email on project oykuhhogcdbmoybskexd
 ```
 
 ### Step 6: Test the Function
 
 The function is now live at:
 ```
-https://rbwoiejztrkghfkpxquo.supabase.co/functions/v1/send-email
+https://oykuhhogcdbmoybskexd.supabase.co/functions/v1/send-email
 ```
 
 ---

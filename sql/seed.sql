@@ -4,14 +4,10 @@
 -- ============================================
 
 INSERT INTO physiobalance_services (name, description, price_usd, price_htg, duration, category, sort_order) VALUES
-('Bilan & Évaluation Kinésithérapeutique', 'Analyse posturale complète, tests articulaires et élaboration de votre plan de rééducation personnalisé.', 65, 8500, '60 min', 'orthopedie', 1),
-('Séance de Physiothérapie Orthopédique', 'Rééducation ciblée du dos, des cervicales, des épaules ou des genoux pour restaurer mobilité et force.', 75, 9500, '60 min', 'orthopedie', 2),
-('Thérapie Manuelle & Ostéo-Articulaire', 'Mobilisations douces, relâchement myofascial et décompression vertébrale pour soulager les tensions.', 85, 11000, '60 min', 'therapie-manuelle', 3),
-('Rééducation Sportive & Récupération', 'Prise en charge des blessures musculaires, récupération active et prévention des récidives.', 95, 12500, '75 min', 'sport', 4),
-('Massage Thérapeutique Neuro-Musculaire', 'Détente profonde des chaînes musculaires par pressions progressives et étirements assistés.', 80, 10500, '60 min', 'relaxation', 5),
-('Drainage Lymphatique Clinique', 'Technique douce et rythmée visant à réduire les œdèmes, stimuler la circulation et apaiser le corps.', 90, 11500, '75 min', 'relaxation', 6),
-('Forfait Rééducation 5 Séances', 'Programme structuré de 5 séances de physiothérapie et suivi évolutif.', 340, 44000, '5 séances', 'forfaits', 7),
-('Programme Mobilité & Posture (10 Séances)', 'Accompagnement complet sur 10 séances pour correction posturale et autonomie durable.', 640, 82000, '10 séances', 'forfaits', 8)
+('Massage Relaxant', 'Séance individuelle de massage relaxant complet aux huiles apaisantes pour libérer les tensions musculaires et favoriser une détente profonde.', 40, 5200, '60 min', 'massage-relaxant', 1),
+('Spécial 3 Séances — Massage Relaxant', 'Offre spéciale de 3 séances de massage relaxant pour un relâchement musculaire durable et un apaisement complet du corps (100 $ USD au lieu de 120 $ USD).', 100, 13000, '3 séances', 'massage-relaxant', 2),
+('Massage Amincissant — Forfait 6 Séances', 'Cure amincissante et remodelante de 6 séances incluant : Madérothérapie, Lipocavitation, Vacuum, Sauna Thérapie et Lipolaser.', 150, 19500, '6 séances', 'wood-therapy', 3),
+('Massage Amincissant — Forfait 12 Séances', 'Programme intensif de 12 séances incluant : Madérothérapie, Lipocavitation, Vacuum, Sauna Thérapie et Lipolaser pour des résultats optimaux.', 300, 39000, '12 séances', 'wood-therapy', 4)
 ON CONFLICT DO NOTHING;
 
 -- Créneaux horaires - Clinique Physio Balance

@@ -2,51 +2,54 @@
 // SPECIALS FRONTEND LOGIC (Physio Balance LUXURY SUITE)
 // ============================================
 
-const SUPABASE_URL = 'https://rbwoiejztrkghfkpxquo.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJid29pZWp6dHJrZ2hma3B4cXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDI1OTcsImV4cCI6MjA5MTc3ODU5N30.4NnApWYerIEcS8IBixBdsVHSgTUDO4OTTi6fSxdxu_U';
+const SUPABASE_URL = 'https://oykuhhogcdbmoybskexd.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95a3VoaG9nY2RibW95YnNrZXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5MTk1OTksImV4cCI6MjA5NjQ5NTU5OX0.xbIdgA6-DCILYkDQcl_VzWgz7HmIlHYhmRp0u_a87F4';
 
 // Guaranteed Fallback Specials from Supabase (Always displays instantly)
 const FALLBACK_SPECIALS = [
   {
-    id: "e78d8502-8a3f-4547-8186-fbf98312b263",
-    title: "Programme Rééducation & Récupération",
-    description: "Offre spéciale sur nos bilans physiothérapeutiques complets et séances de thérapie manuelle. Retrouvez mobilité, posture et soulagement durable.",
-    flyer_url: "../assets/images/pb-ortho.jpg",
-    start_date: "2026-08-03",
-    end_date: "2026-12-31",
-    is_active: true,
-    services: [
+    "id": "11111111-1111-4111-8111-111111111101",
+    "title": "Spécial 3 Séances — Massage Relaxant (100 $ USD)",
+    "description": "Profitez de notre formule privilège : 3 séances complètes de massage relaxant à 100 $ USD au lieu de 120 $ USD (40 $ USD la séance).",
+    "flyer_url": "../assets/images/pb-relax.jpg",
+    "start_date": "2026-08-03",
+    "end_date": "2027-12-31",
+    "is_active": true,
+    "services": [
       {
-        service_id: "ba180384-9bfe-40ef-a75b-415fe48b4d79",
-        service_name: "RÉÉDUCATION POST-TRAUMATIQUE & ORTHOPÉDIQUE",
-        service_price: 8000,
-        discount_type: "percentage",
-        discount_value: 20
-      },
-      {
-        service_id: "5e85d269-a6e5-4535-9b71-80b11f03ac03",
-        service_name: "BILAN POSTURAL & THÉRAPIE MANUELLE",
-        service_price: 7000,
-        discount_type: "percentage",
-        discount_value: 15
+        "service_id": "4c94e3b4-a359-40f5-9661-d0bb8719cb87",
+        "service_name": "Spécial 3 Séances — Massage Relaxant",
+        "service_price": 13000,
+        "service_price_usd": 100,
+        "discount_type": "fixed",
+        "discount_value": 0
       }
     ]
   },
   {
-    id: "8cbb89db-6f62-4680-89ca-48ef62d5947c",
-    title: "Forfait Kinésithérapie Sportive & Drainante",
-    description: "Protocole ciblé pour la récupération musculaire, la décompression articulaire et le drainage lymphatique chez Physio Balance à Delmas 65.",
-    flyer_url: "../assets/images/pb-sport.jpg",
-    start_date: "2026-06-25",
-    end_date: "2026-12-31",
-    is_active: true,
-    services: [
+    "id": "11111111-1111-4111-8111-111111111102",
+    "title": "Cure Massage Amincissant & Wood Therapy (6 & 12 Séances)",
+    "description": "Protocole complet combinant Madérothérapie, Lipocavitation, Vacuum, Sauna Thérapie et Lipolaser : 6 séances à 150 $ USD ou 12 séances à 300 $ USD.",
+    "flyer_url": "../assets/images/pb-sport.jpg",
+    "start_date": "2026-06-25",
+    "end_date": "2027-12-31",
+    "is_active": true,
+    "services": [
       {
-        service_id: "physio-sport-special",
-        service_name: "PROTOCOLE RÉCUPÉRATION SPORTIVE INTÉGRALE",
-        service_price: 9500,
-        discount_type: "percentage",
-        discount_value: 25
+        "service_id": "3e6217a6-95a3-4025-85cf-4a47d2276e38",
+        "service_name": "Massage Amincissant — Forfait 6 Séances",
+        "service_price": 19500,
+        "service_price_usd": 150,
+        "discount_type": "fixed",
+        "discount_value": 0
+      },
+      {
+        "service_id": "9fa18fa3-7ade-48d0-99a2-36b3e8dcd3a3",
+        "service_name": "Massage Amincissant — Forfait 12 Séances",
+        "service_price": 39000,
+        "service_price_usd": 300,
+        "discount_type": "fixed",
+        "discount_value": 0
       }
     ]
   }
@@ -216,18 +219,22 @@ function openSpecialDetail(id) {
   }
 
   const servicesHtml = services.map(sv => {
-    const original = sv.service_price || 8000;
-    const final = calcFinalPrice(original, sv.discount_type, sv.discount_value);
-    const badge = sv.discount_type === 'percentage'
-      ? `<span style="background:linear-gradient(135deg, #1A6FB5, #2E8BC0);color:#FFFFFF;font-size:.74rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;display:inline-block;">-${sv.discount_value}%</span>`
-      : `<span style="background:linear-gradient(135deg, #1A6FB5, #2E8BC0);color:#FFFFFF;font-size:.74rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;display:inline-block;">-${Number(sv.discount_value).toLocaleString()} HTG</span>`;
+    const original = sv.service_price || 5200;
+    const usdVal = sv.service_price_usd ? Number(sv.service_price_usd) : Math.round(original / 130);
+    const hasDiscount = Number(sv.discount_value) > 0;
+    const final = hasDiscount ? calcFinalPrice(original, sv.discount_type, sv.discount_value) : original;
+    const badge = !hasDiscount
+      ? `<span style="background:linear-gradient(135deg, #1A6FB5, #2E8BC0);color:#FFFFFF;font-size:.74rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;display:inline-block;">Offre Spéciale</span>`
+      : sv.discount_type === 'percentage'
+        ? `<span style="background:linear-gradient(135deg, #1A6FB5, #2E8BC0);color:#FFFFFF;font-size:.74rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;display:inline-block;">-${sv.discount_value}%</span>`
+        : `<span style="background:linear-gradient(135deg, #1A6FB5, #2E8BC0);color:#FFFFFF;font-size:.74rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;display:inline-block;">-${Number(sv.discount_value).toLocaleString()} HTG</span>`;
     return `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.15rem;border-radius:18px;background:rgba(255,255,255,0.06);border:1px solid rgba(191,224,247,0.22);gap:.75rem;">
       <div style="flex:1;min-width:0;">
         <div style="font-weight:600;font-size:.92rem;color:#FFFFFF;">${esc(sv.service_name)}</div>
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.25rem;">
-          ${original ? `<span style="font-size:.8rem;color:rgba(255,255,255,0.5);text-decoration:line-through;">${(window.withFee ? window.withFee(original) : Math.round(original*1.03)).toLocaleString()} HTG</span>` : ''}
-          ${final !== null ? `<span style="font-size:.88rem;font-weight:700;color:#7CC4FA;">${(window.withFee ? window.withFee(final) : Math.round(final*1.03)).toLocaleString()} HTG</span>` : ''}
+          ${hasDiscount && original ? `<span style="font-size:.8rem;color:rgba(255,255,255,0.5);text-decoration:line-through;">${(window.withFee ? window.withFee(original) : Math.round(original*1.03)).toLocaleString()} HTG</span>` : ''}
+          <span style="font-size:.92rem;font-weight:700;color:#7CC4FA;">$${usdVal} USD · ${(window.withFee ? window.withFee(final) : Math.round(final*1.03)).toLocaleString()} HTG</span>
           ${badge}
         </div>
       </div>

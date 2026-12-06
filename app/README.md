@@ -86,5 +86,5 @@ app/lib/
 ---
 
 ## Supabase
-- URL: `https://rbwoiejztrkghfkpxquo.supabase.co`
+- URL: `https://oykuhhogcdbmoybskexd.supabase.co`
 - Projet: DALIGHT Production

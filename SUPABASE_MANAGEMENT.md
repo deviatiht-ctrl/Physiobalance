@@ -24,7 +24,7 @@ supabase login
 
 # 4. Link project
 cd c:\Users\HACKER\Videos\DALIGHT
-supabase link --project-ref rbwoiejztrkghfkpxquo
+supabase link --project-ref oykuhhogcdbmoybskexd
 ```
 
 ### Useful Commands
@@ -172,7 +172,7 @@ supabase functions logs send-email --event-type HTTP_REQUEST
 ### Common Edge Function Locations
 
 - **Send Email:** `supabase/functions/send-email/index.ts`
-- **URL:** `https://rbwoiejztrkghfkpxquo.supabase.co/functions/v1/send-email`
+- **URL:** `https://oykuhhogcdbmoybskexd.supabase.co/functions/v1/send-email`
 
 ---
 
@@ -247,7 +247,7 @@ You can only send testing emails to your own email address
 **Test:**
 ```powershell
 # Quick test
-curl -X POST https://rbwoiejztrkghfkpxquo.supabase.co/functions/v1/send-email `
+curl -X POST https://oykuhhogcdbmoybskexd.supabase.co/functions/v1/send-email `
   -H "Content-Type: application/json" `
   -H "Authorization: Bearer YOUR_ANON_KEY" `
   -d '{"to":"cvisualagency@gmail.com","subject":"Test","html":"<h1>Test</h1>"}'
@@ -258,9 +258,9 @@ curl -X POST https://rbwoiejztrkghfkpxquo.supabase.co/functions/v1/send-email `
 ## 📊 Project Information
 
 ### Supabase Project
-- **Project ID:** `rbwoiejztrkghfkpxquo`
-- **Dashboard:** https://supabase.com/dashboard/project/rbwoiejztrkghfkpxquo
-- **URL:** https://rbwoiejztrkghfkpxquo.supabase.co
+- **Project ID:** `oykuhhogcdbmoybskexd`
+- **Dashboard:** https://supabase.com/dashboard/project/oykuhhogcdbmoybskexd
+- **URL:** https://oykuhhogcdbmoybskexd.supabase.co
 
 ### Edge Functions
 - **send-email:** Handles email notifications via Resend API

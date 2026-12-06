@@ -1623,8 +1623,8 @@
     // Physio Balance RESERVATION LOGIC — MODERN & INTUITIVE SUITE
     // ══════════════════════════════════════════════════════════════════════════
 
-    const SUPABASE_URL = 'https://rbwoiejztrkghfkpxquo.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJid29pZWp6dHJrZ2hma3B4cXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDI1OTcsImV4cCI6MjA5MTc3ODU5N30.4NnApWYerIEcS8IBixBdsVHSgTUDO4OTTi6fSxdxu_U';
+    const SUPABASE_URL = 'https://oykuhhogcdbmoybskexd.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95a3VoaG9nY2RibW95YnNrZXhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5MTk1OTksImV4cCI6MjA5NjQ5NTU5OX0.xbIdgA6-DCILYkDQcl_VzWgz7HmIlHYhmRp0u_a87F4';
 
     let supabase = null;
     if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
@@ -1636,12 +1636,12 @@
     let selectedTime = null;
     let bookingTarget = 'self'; // 'self' or 'other'
     let activeService = {
-      id: '24b8f338-8509-42a2-ae7f-466f99e9c2de',
-      name: 'Physiothérapie &amp; Thérapie Manuelle Signature',
+      id: 'massage-relaxant-default',
+      name: 'Massage Relaxant',
       duration: '60 min',
-      price_htg: 8500,
-      price_usd: 85,
-      category: 'orthopedie'
+      price_htg: 5200,
+      price_usd: 40,
+      category: 'massage-relaxant'
     };
     let currentCalendarDate = new Date();
     let appliedPromo = null;

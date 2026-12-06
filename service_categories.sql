@@ -23,11 +23,11 @@ CREATE POLICY "Public can read active categories"
 CREATE POLICY "Auth can manage categories"
   ON physiobalance_service_categories FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
--- Seed Physio Balance physiotherapy categories
+-- Seed Physio Balance categories (2 types principaux)
 INSERT INTO physiobalance_service_categories (slug, label, sort_order) VALUES
-  ('orthopedie', 'Orthopédie & Rééducation', 1),
-  ('therapie-manuelle', 'Thérapie Manuelle', 2),
-  ('sport', 'Kinésithérapie Sportive', 3),
-  ('relaxation', 'Relaxation & Drainage', 4),
-  ('forfaits', 'Programmes & Forfaits', 5)
-ON CONFLICT (slug) DO NOTHING;
+  ('massage-relaxant', 'Massage Relaxant', 1),
+  ('wood-therapy', 'Wood Therapy', 2)
+ON CONFLICT (slug) DO UPDATE SET
+  label = EXCLUDED.label,
+  sort_order = EXCLUDED.sort_order,
+  is_active = true;

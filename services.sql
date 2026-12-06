@@ -83,13 +83,9 @@ CREATE TRIGGER services_updated_at
 
 INSERT INTO physiobalance_services (name, description, category, duration, price_usd, price_htg, is_active, is_featured, sort_order)
 SELECT * FROM (VALUES
-  ('Bilan & Évaluation Kinésithérapeutique', 'Analyse posturale complète, tests articulaires et élaboration de votre plan de rééducation personnalisé.', 'orthopedie', '60 min', 65::NUMERIC, 8500::NUMERIC, true, true, 1),
-  ('Séance de Physiothérapie Orthopédique', 'Rééducation ciblée du dos, des cervicales, des épaules ou des genoux pour restaurer mobilité et force.', 'orthopedie', '60 min', 75::NUMERIC, 9500::NUMERIC, true, true, 2),
-  ('Thérapie Manuelle & Ostéo-Articulaire', 'Mobilisations douces, relâchement myofascial et décompression vertébrale pour soulager les tensions.', 'therapie-manuelle', '60 min', 85::NUMERIC, 11000::NUMERIC, true, true, 3),
-  ('Rééducation Sportive & Récupération', 'Prise en charge des blessures musculaires, récupération active et prévention des récidives.', 'sport', '75 min', 95::NUMERIC, 12500::NUMERIC, true, false, 4),
-  ('Massage Thérapeutique Neuro-Musculaire', 'Détente profonde des chaînes musculaires par pressions progressives et étirements assistés.', 'relaxation', '60 min', 80::NUMERIC, 10500::NUMERIC, true, false, 5),
-  ('Drainage Lymphatique Clinique', 'Technique douce et rythmée visant à réduire les œdèmes, stimuler la circulation et apaiser le corps.', 'relaxation', '75 min', 90::NUMERIC, 11500::NUMERIC, true, false, 6),
-  ('Forfait Rééducation 5 Séances', 'Programme structuré de 5 séances de physiothérapie et suivi évolutif.', 'forfaits', '5 séances', 340::NUMERIC, 44000::NUMERIC, true, false, 7),
-  ('Programme Mobilité & Posture (10 Séances)', 'Accompagnement complet sur 10 séances pour correction posturale et autonomie durable.', 'forfaits', '10 séances', 640::NUMERIC, 82000::NUMERIC, true, false, 8)
+  ('Massage Relaxant', 'Séance individuelle de massage relaxant complet aux huiles apaisantes pour libérer les tensions musculaires et favoriser une détente profonde.', 'massage-relaxant', '60 min', 40::NUMERIC, 5200::NUMERIC, true, true, 1),
+  ('Spécial 3 Séances — Massage Relaxant', 'Offre spéciale de 3 séances de massage relaxant pour un relâchement musculaire durable et un apaisement complet du corps (100 $ USD au lieu de 120 $ USD).', 'massage-relaxant', '3 séances', 100::NUMERIC, 13000::NUMERIC, true, true, 2),
+  ('Massage Amincissant — Forfait 6 Séances', 'Cure amincissante et remodelante de 6 séances incluant : Madérothérapie, Lipocavitation, Vacuum, Sauna Thérapie et Lipolaser.', 'wood-therapy', '6 séances', 150::NUMERIC, 19500::NUMERIC, true, true, 3),
+  ('Massage Amincissant — Forfait 12 Séances', 'Programme intensif de 12 séances incluant : Madérothérapie, Lipocavitation, Vacuum, Sauna Thérapie et Lipolaser pour des résultats optimaux.', 'wood-therapy', '12 séances', 300::NUMERIC, 39000::NUMERIC, true, true, 4)
 ) AS seed(name, description, category, duration, price_usd, price_htg, is_active, is_featured, sort_order)
 WHERE NOT EXISTS (SELECT 1 FROM physiobalance_services LIMIT 1);

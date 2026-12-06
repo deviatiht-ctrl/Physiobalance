@@ -574,11 +574,8 @@
             <div class="form-group">
               <label class="form-label">Catégorie *</label>
               <select class="form-select" id="svc-category" required>
-                <option value="orthopedie">Physiothérapie</option>
-                <option value="package">Package</option>
-                <option value="cure">Cure</option>
-                <option value="soin">Soin</option>
-                <option value="autre">Autre</option>
+                <option value="massage-relaxant">Massage Relaxant</option>
+                <option value="wood-therapy">Wood Therapy</option>
               </select>
             </div>
             <div class="form-group">
@@ -589,10 +586,13 @@
               <label class="form-label">Ordre d'affichage</label>
               <input class="form-input" id="svc-sort" type="number" value="0" min="0">
             </div>
-            <input type="hidden" id="svc-price-usd" value="0">
+            <div class="form-group">
+              <label class="form-label">Prix USD ($)</label>
+              <input class="form-input" id="svc-price-usd" type="number" step="0.01" min="0" value="40" placeholder="40">
+            </div>
             <div class="form-group">
               <label class="form-label">Prix HTG *</label>
-              <input class="form-input" id="svc-price-htg" type="number" step="0.01" min="0" required placeholder="10000">
+              <input class="form-input" id="svc-price-htg" type="number" step="0.01" min="0" required placeholder="5200">
             </div>
           </div>
           <div class="form-group">
@@ -1068,7 +1068,7 @@
           </td>
           <td><span class="status-badge confirmed">${CATEGORY_LABELS[s.category] || s.category}</span></td>
           <td>${esc(s.duration)}</td>
-          <td>${Number(s.price_htg).toLocaleString()} HTG</td>
+          <td>${Number(s.price_usd) > 0 ? `<strong>$${Number(s.price_usd).toLocaleString()} USD</strong> <small class="text-muted">(${Number(s.price_htg).toLocaleString()} HTG)</small>` : `${Number(s.price_htg).toLocaleString()} HTG`}</td>
           <td>
             <span class="status-badge ${s.is_active ? 'completed' : 'cancelled'}">
               ${s.is_active ? 'Actif' : 'Inactif'}
