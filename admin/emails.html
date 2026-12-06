@@ -6,7 +6,7 @@
   <title>Templates Email - Physio Balance Admin</title>
   
   <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <link rel="stylesheet" href="css/admin.css?v=20261206b">
   <script src="../vendor/supabase/supabase.min.js"></script>
   <style>
     .template-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem;margin-bottom:2rem}
@@ -263,7 +263,7 @@
     let allTemplates = [];
     let currentTpl = null;
 
-    // ———— Init ————
+    // ———— Init ————
     document.addEventListener('DOMContentLoaded', async () => {
       await new Promise(r => setTimeout(r, 150));
       // If adminCore not ready after 2s, show error
@@ -306,7 +306,7 @@
       document.head.appendChild(style);
     }
 
-    // ———— Load ————
+    // ———— Load ————
     async function loadTemplates() {
       const list = document.getElementById('templates-list');
       try {
@@ -351,7 +351,7 @@
             <h3 class="card-title" style="margin-bottom:.5rem;">Aucun template trouvé</h3>
             <p class="text-muted" style="margin-bottom:1.25rem;">
               La table <code>email_templates</code> est vide.<br>
-              Allez dans <strong>Supabase —  SQL Editor</strong> et exécutez le fichier <code>email_templates.sql</code>.
+              Allez dans <strong>Supabase —  SQL Editor</strong> et exécutez le fichier <code>email_templates.sql</code>.
             </p>
             <button class="btn btn-primary" onclick="location.reload()"> Recharger après exécution SQL</button>
           </div>`;
@@ -367,7 +367,7 @@
       `).join('');
     }
 
-    // ———— Editor ————
+    // ———— Editor ————
     function openEditor(id) {
       currentTpl = allTemplates.find(t => t.id === id);
       if (!currentTpl) return;
@@ -400,7 +400,7 @@
       currentTpl = null;
     }
 
-    // ———— Save ————
+    // ———— Save ————
     async function saveTemplate() {
       const id = document.getElementById('tpl-id').value;
       const payload = {
@@ -433,7 +433,7 @@
       }
     }
 
-    // ———— Preview ————
+    // ———— Preview ————
     function showPreview() {
       const card = document.getElementById('preview-card');
       card.style.display = 'block';
@@ -460,8 +460,8 @@
         .replace(/\{\{service\}\}/g, 'Physiothérapie Signature')
         .replace(/\{\{date\}\}/g, 'samedi 19 avril 2025')
         .replace(/\{\{time\}\}/g, '14:00')
-        .replace(/\{\{location\}\}/g, 'Physio Balance — Delmas 65')
-        .replace(/\{\{notes\}\}/g, 'Cheveux secs, besoin hydratation')
+        .replace(/\{\{location\}\}/g, 'Physio Balance — Delmas 65')
+        .replace(/\{\{notes\}\}/g, 'Tensions cervicales, massage relaxant souhaité')
         .replace(/\{\{order_number\}\}/g, 'ORD-20250419-001')
         .replace(/\{\{year\}\}/g, new Date().getFullYear().toString())
         .replace(/\{\{#notes\}\}([\s\S]*?)\{\{\/notes\}\}/g, '$1');
@@ -518,7 +518,7 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;col
   <p style="margin:0 0 10px 0;">${footerText}</p>
   <p style="margin:0;font-size:12px;opacity:.8;">L'art du bien-être et de la relaxation</p>
 </div>
-</div></div>  <script>document.addEventListener("DOMContentLoaded",function(){if(window.lucide)lucide.createIcons();});</script>
+</div></div>
 </body></html>`;
     }
 

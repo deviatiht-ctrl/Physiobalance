@@ -380,7 +380,7 @@ async function loadAssignments() {
 
   await loadLiveOnlineState();
 
-  let query = sb().from('physiobalance_reservations').select('*, reservation_employees(*)');
+  let query = sb().from('physiobalance_reservations').select('*, reservation_employees:physiobalance_reservation_employees(*)');
   if (date) {
     query = query.eq('date', date);
   } else {
@@ -1317,7 +1317,7 @@ async function loadSessions() {
   tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:2rem;">Chargement...</td></tr>';
 
   const { data, error } = await sb().from('physiobalance_service_sessions')
-    .select('*, presence_employees(full_name, photo_url)')
+    .select('*, presence_employees:physiobalance_presence_employees(full_name, photo_url)')
     .gte('started_at', date + 'T00:00:00').lte('started_at', date + 'T23:59:59')
     .order('started_at', { ascending: false });
   if (error) { tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:2rem;">Erreur: ' + esc(error.message) + '</td></tr>'; return; }

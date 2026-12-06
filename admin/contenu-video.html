@@ -7,20 +7,20 @@
   <link rel="icon" href="../assets/images/logo-physiobalance-white.svg" type="image/png">
   
   <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=202611190200">
+  <link rel="stylesheet" href="css/admin.css?v=20261206b">
   <script src="../vendor/supabase/supabase.min.js"></script>
   <script src="../vendor/lucide/lucide.min.js"></script>
   
   <style>
     :root {
       --cv-gold: #1A6FB5;
-      --cv-gold-light: #F3E5AB;
-      --cv-emerald-dark: #0f1d15;
-      --cv-emerald-card: rgba(18, 29, 22, 0.92);
-      --cv-border-gold: rgba(26, 111, 181, 0.3);
+      --cv-gold-light: #0F4C81;
+      --cv-emerald-dark: #F6FAFD;
+      --cv-emerald-card: #FFFFFF;
+      --cv-border-gold: rgba(26, 111, 181, 0.22);
     }
 
-    /* 6-Card KPI Grid (Executive 3x2 Luxury Grid) */
+    /* 6-Card KPI Grid (Physio Balance Executive Grid) */
     .video-kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -31,17 +31,17 @@
       padding: 1.25rem 1.4rem;
       gap: 1.15rem;
       border-radius: 16px;
-      background: rgba(18, 29, 22, 0.88);
-      border: 1px solid rgba(26, 111, 181, 0.22);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      background: #FFFFFF;
+      border: 1px solid #DCE8F4;
+      box-shadow: 0 8px 24px rgba(10, 37, 64, 0.06);
       display: flex;
       align-items: center;
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .video-kpi-grid .stat-card:hover {
       transform: translateY(-3px);
-      border-color: rgba(26, 111, 181, 0.5);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      border-color: rgba(26, 111, 181, 0.45);
+      box-shadow: 0 12px 28px rgba(10, 37, 64, 0.12);
     }
     .video-kpi-grid .stat-icon {
       width: 48px;
@@ -60,7 +60,7 @@
       font-size: 1.7rem;
       font-weight: 700;
       line-height: 1.2;
-      color: #F6FAFD;
+      color: #090D16;
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
@@ -107,23 +107,23 @@
       text-align: left;
       font-size: 0.74rem;
       font-weight: 700;
-      color: var(--cv-gold);
+      color: #0F4C81;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      border-bottom: 1px solid rgba(26, 111, 181, 0.25);
-      background: rgba(15, 23, 17, 0.95);
+      border-bottom: 1px solid #DCE8F4;
+      background: #F6FAFD;
       white-space: nowrap;
     }
     .video-table td {
       padding: 0.8rem 0.75rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid #EBF2F8;
       vertical-align: middle;
       font-size: 0.84rem;
-      color: #F6FAFD;
+      color: #090D16;
       transition: background 0.15s ease;
     }
     .video-table tbody tr:hover td {
-      background: rgba(26, 111, 181, 0.05);
+      background: #F6FAFD;
     }
     .video-table tbody tr:last-child td {
       border-bottom: none;
@@ -186,9 +186,9 @@
     }
 
     .status-select {
-      background: rgba(10, 16, 12, 0.9);
-      color: #F6FAFD;
-      border: 1px solid rgba(194, 164, 144, 0.3);
+      background: #FFFFFF;
+      color: #090D16;
+      border: 1px solid #DCE8F4;
       border-radius: 8px;
       padding: 0.35rem 0.55rem;
       font-size: 0.78rem;
@@ -202,9 +202,9 @@
     }
 
     .cadreur-select {
-      background: rgba(15, 23, 17, 0.95);
-      color: #F6FAFD;
-      border: 1px solid rgba(26, 111, 181, 0.4);
+      background: #FFFFFF;
+      color: #090D16;
+      border: 1px solid #DCE8F4;
       border-radius: 8px;
       padding: 0.35rem 0.55rem;
       font-size: 0.78rem;
@@ -258,8 +258,8 @@
 
     /* Structured Kalkil Financial Breakdown Card */
     .kalkil-card {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(26, 111, 181, 0.22);
+      background: #F6FAFD;
+      border: 1px solid #DCE8F4;
       border-radius: 8px;
       padding: 0.45rem 0.65rem;
       font-size: 0.74rem;
@@ -276,24 +276,24 @@
     .kalkil-line.border-top {
       margin-top: 0.25rem;
       padding-top: 0.25rem;
-      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      border-top: 1px dashed #DCE8F4;
     }
     .k-tag {
       font-weight: 600;
       font-size: 0.7rem;
       white-space: nowrap;
     }
-    .k-tag.cvisual { color: #60a5fa; }
-    .k-tag.physiobalance { color: #4ade80; }
-    .k-tag.cadreur { color: #1A6FB5; }
+    .k-tag.cvisual { color: #1A6FB5; }
+    .k-tag.physiobalance { color: #059669; }
+    .k-tag.cadreur { color: #0F4C81; }
     .k-num {
       font-family: monospace;
       font-weight: 700;
-      color: #F6FAFD;
+      color: #090D16;
       font-size: 0.76rem;
       white-space: nowrap;
     }
-    .k-num.gold { color: #F3E5AB; }
+    .k-num.gold { color: #0F4C81; }
     .kalkil-badge-wrap {
       margin-top: 0.35rem;
       display: flex;
@@ -308,9 +308,9 @@
       align-items: center;
       justify-content: center;
       border-radius: 7px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: #F6FAFD;
+      background: #F6FAFD;
+      border: 1px solid #DCE8F4;
+      color: #090D16;
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -321,8 +321,8 @@
     }
 
     .team-chip {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(26, 111, 181, 0.25);
+      background: #F6FAFD;
+      border: 1px solid #DCE8F4;
       border-radius: 12px;
       padding: 0.75rem 0.95rem;
       display: flex;
@@ -333,16 +333,16 @@
     }
     .team-chip:hover {
       border-color: rgba(26, 111, 181, 0.55);
-      background: rgba(26, 111, 181, 0.04);
+      background: #ECF4FB;
       transform: translateY(-1px);
     }
     .cadreur-avatar-badge {
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: rgba(26, 111, 181, 0.15);
-      border: 1.5px solid rgba(26, 111, 181, 0.4);
-      color: #F6FAFD;
+      background: #ECF4FB;
+      border: 1.5px solid #1A6FB5;
+      color: #090D16;
       font-weight: 700;
       font-size: 0.82rem;
       display: flex;
@@ -359,24 +359,24 @@
       font-weight: 600;
       cursor: pointer;
       background: transparent;
-      color: var(--admin-text-muted);
+      color: #52637A;
       transition: all 0.2s;
       font-family: inherit;
     }
     .date-filter-pill:hover {
-      color: #F6FAFD;
-      background: rgba(255, 255, 255, 0.05);
+      color: #090D16;
+      background: #ECF4FB;
     }
     .date-filter-pill.active {
-      background: rgba(26, 111, 181, 0.18);
-      border-color: rgba(26, 111, 181, 0.4);
-      color: #F6FAFD;
+      background: #1A6FB5;
+      border-color: #1A6FB5;
+      color: #FFFFFF;
       font-weight: 700;
     }
     .cvisual-pill {
-      background: linear-gradient(135deg, rgba(26,111,181,0.25), rgba(153,101,21,0.25));
-      border: 1px solid rgba(26,111,181,0.5);
-      color: #F3E5AB;
+      background: #ECF4FB;
+      border: 1px solid rgba(26,111,181,0.35);
+      color: #0F4C81;
       font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 0.05em;
@@ -574,7 +574,7 @@
             </svg>
           </div>
           <div class="stat-info">
-            <div class="stat-value" id="stat-revenue-videos" style="color: #F6FAFD;">0 HTG</div>
+            <div class="stat-value" id="stat-revenue-videos" style="color: #090D16;">0 HTG</div>
             <div class="stat-label">Recettes Vidéo (Brut)</div>
             <div class="stat-change positive">Revenu brut collecté</div>
           </div>
@@ -618,7 +618,7 @@
           <div class="stat-info">
             <div class="stat-value" id="stat-cadreurs-total" style="color: #1A6FB5;">0 HTG</div>
             <div class="stat-label">Kòb Moun k'ap Filme yo</div>
-            <div class="stat-change" style="color: #F3E5AB;">Part due aux cadreurs</div>
+            <div class="stat-change" style="color: #0F4C81;">Part due aux cadreurs</div>
           </div>
         </div>
 
@@ -638,10 +638,10 @@
       </div>
 
       <!-- SECTION CONFIGURATION: RESPONSABLE CVISUAL, ÉQUIPE & ALERTES AUTOMATIQUES -->
-      <div class="glass-card mb-4" id="config-section" style="padding: 1.5rem; border: 1px solid var(--cv-border-gold); background: var(--cv-emerald-card);">
+      <div class="glass-card mb-4" id="config-section" style="padding: 1.5rem; border: 1px solid #DCE8F4; background: #FFFFFF;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
           <div>
-            <h2 style="font-size: 1.2rem; font-weight: 700; color: #F6FAFD; margin: 0 0 0.3rem 0; display: flex; align-items: center; gap: 0.6rem;">
+            <h2 style="font-size: 1.2rem; font-weight: 700; color: #090D16; margin: 0 0 0.3rem 0; display: flex; align-items: center; gap: 0.6rem;">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               Équipe Vidéo CVISUAL &amp; Alertes Automatiques WhatsApp
             </h2>
@@ -659,8 +659,8 @@
 
         <div class="cvisual-config-grid">
           <!-- 1. Numéro du Responsable CVISUAL -->
-          <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; min-width: 0;">
-            <label style="font-weight: 700; color: #F6FAFD; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
+          <div style="background: #F6FAFD; border: 1px solid #DCE8F4; border-radius: 12px; padding: 1.25rem; min-width: 0;">
+            <label style="font-weight: 700; color: #090D16; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
               Numéro WhatsApp Responsable / PDG CVISUAL :
             </label>
@@ -668,7 +668,7 @@
               Reçoit automatiquement les infos de chaque client qui coche l'option vidéo (Nom, date, heure, soin, usage unique ou réseaux publics).
             </p>
             <div style="display:flex; gap:0.5rem; align-items:stretch; width:100%;">
-              <input type="text" id="cfg-manager-phone" class="form-input" placeholder="+509 4747-7221" value="+509 4747-7221" style="flex:1; min-width:0; width:100%; font-weight:700; color:#F6FAFD; font-size:0.92rem; padding:0.5rem 0.75rem;">
+              <input type="text" id="cfg-manager-phone" class="form-input" placeholder="+509 4747-7221" value="+509 4747-7221" style="flex:1; min-width:0; width:100%; font-weight:700; color:#090D16; font-size:0.92rem; padding:0.5rem 0.75rem;">
               <button class="btn btn-secondary btn-sm" onclick="sendTestAlert()" title="Envoyer un test WhatsApp direct" style="white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:0.35rem; padding:0.5rem 0.85rem; font-weight:600;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 Tester
@@ -676,16 +676,16 @@
             </div>
             <div style="margin-top: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
               <input type="checkbox" id="cfg-auto-alerts" checked style="accent-color: #1A6FB5; cursor:pointer;">
-              <label for="cfg-auto-alerts" style="font-size: 0.8rem; color: #F6FAFD; cursor:pointer;">
+              <label for="cfg-auto-alerts" style="font-size: 0.8rem; color: #090D16; cursor:pointer;">
                 Déclencher l'alerte WhatsApp immédiatement lors de chaque réservation
               </label>
             </div>
           </div>
 
           <!-- 2. Partage des Gains (CVISUAL vs Physio Balance) -->
-          <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; min-width: 0;">
-            <label style="font-weight: 700; color: #F6FAFD; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <div style="background: #F6FAFD; border: 1px solid #DCE8F4; border-radius: 12px; padding: 1.25rem; min-width: 0;">
+            <label style="font-weight: 700; color: #090D16; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
               Partage des Gains : CVISUAL &amp; Physio Balance
             </label>
             <p style="font-size: 0.78rem; color: var(--admin-text-muted); margin: 0 0 0.85rem 0;">
@@ -694,25 +694,25 @@
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.5rem; width:100%;">
               <div style="min-width:0;">
                 <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">CVISUAL (%)</label>
-                <input type="number" id="cfg-cvisual-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview('cvisual')" style="width:100%; min-width:0; font-weight:700; color:#60a5fa; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
+                <input type="number" id="cfg-cvisual-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview('cvisual')" style="width:100%; min-width:0; font-weight:700; color:#1A6FB5; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
               </div>
               <div style="min-width:0;">
                 <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Physio Balance (%)</label>
-                <input type="number" id="cfg-physiobalance-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview('physiobalance')" style="width:100%; min-width:0; font-weight:700; color:#4ade80; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
+                <input type="number" id="cfg-physiobalance-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview('physiobalance')" style="width:100%; min-width:0; font-weight:700; color:#059669; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
               </div>
               <div style="min-width:0;">
                 <label style="font-size:0.72rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cadreur (%)</label>
-                <input type="number" id="cfg-cadreur-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview()" style="width:100%; min-width:0; font-weight:700; color:#1A6FB5; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
+                <input type="number" id="cfg-cadreur-pct" class="form-input cfg-split-input" min="0" max="100" value="50" oninput="updateSplitPreview()" style="width:100%; min-width:0; font-weight:700; color:#0F4C81; padding:0.45rem 0.4rem; font-size:0.9rem; text-align:center;">
               </div>
             </div>
-            <div id="cfg-split-preview-text" style="margin-top:0.6rem; font-size:0.75rem; color:#F3E5AB; line-height:1.4;">
+            <div id="cfg-split-preview-text" style="margin-top:0.6rem; font-size:0.75rem; color:#0F4C81; line-height:1.4; font-weight:600;">
               Sur 1,000 HTG (Privé) : CVISUAL 500 HTG (Cadreur: 250 HTG) | Physio Balance Salon 500 HTG
             </div>
           </div>
 
           <!-- 3. Tarification Option Vidéo Client -->
-          <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; min-width: 0;">
-            <label style="font-weight: 700; color: #F6FAFD; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
+          <div style="background: #F6FAFD; border: 1px solid #DCE8F4; border-radius: 12px; padding: 1.25rem; min-width: 0;">
+            <label style="font-weight: 700; color: #090D16; font-size: 0.88rem; display: flex; align-items:center; gap:0.4rem; margin-bottom: 0.35rem;">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r=".5" fill="currentColor"/></svg>
               Tarification Client (Réservation Physio Balance) :
             </label>
@@ -733,10 +733,10 @@
         </div>
 
         <!-- GESTION DE L'ÉQUIPE DES CADREURS CVISUAL -->
-        <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(26, 111, 181, 0.2); border-radius: 12px; padding: 1.25rem;">
+        <div style="background: #F6FAFD; border: 1px solid #DCE8F4; border-radius: 12px; padding: 1.25rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem; flex-wrap:wrap; gap:0.5rem;">
             <div>
-              <strong style="color:#F6FAFD; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem;">
+              <strong style="color:#090D16; font-size:0.92rem; display:flex; align-items:center; gap:0.4rem;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#1A6FB5" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                 Cadreurs de l'Équipe CVISUAL (Disponibles pour assignation) :
               </strong>
@@ -752,7 +752,7 @@
           </div>
 
           <!-- Formulaire Ajout Rapide d'un Membre -->
-          <div class="add-cadreur-form-grid" style="display:grid; grid-template-columns: 1fr 1fr auto; gap:0.65rem; align-items:end; background:rgba(255,255,255,0.03); border:1px dashed rgba(26,111,181,0.3); border-radius:10px; padding:0.85rem; width:100%; box-sizing:border-box;">
+          <div class="add-cadreur-form-grid" style="display:grid; grid-template-columns: 1fr 1fr auto; gap:0.65rem; align-items:end; background:#FFFFFF; border:1px dashed rgba(26,111,181,0.35); border-radius:10px; padding:0.85rem; width:100%; box-sizing:border-box;">
             <div style="min-width:0;">
               <label style="font-size:0.75rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem;">Nom du Cadreur :</label>
               <input type="text" id="new-cadreur-name" class="form-input" placeholder="ex: Marc (Cadreur CVISUAL)" style="width:100%; box-sizing:border-box;">
@@ -761,7 +761,7 @@
               <label style="font-size:0.75rem; color:var(--admin-text-muted); display:block; margin-bottom:0.25rem;">Téléphone WhatsApp :</label>
               <input type="text" id="new-cadreur-phone" class="form-input" placeholder="+509 3100-0000" style="width:100%; box-sizing:border-box;">
             </div>
-            <button class="btn btn-secondary btn-sm" onclick="addCadreurToTeam()" style="height:38px; display:inline-flex; align-items:center; gap:0.35rem; font-weight:600; color:#F6FAFD; white-space:nowrap; flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm" onclick="addCadreurToTeam()" style="height:38px; display:inline-flex; align-items:center; gap:0.35rem; font-weight:600; color:#090D16; white-space:nowrap; flex-shrink:0;">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Ajouter Cadreur
             </button>
@@ -779,14 +779,14 @@
       </div>
 
       <!-- TABLE DES TOURNAGES VIDÉO & ASSIGNATIONS -->
-      <div class="glass-card" style="padding: 1.5rem; border: 1px solid rgba(255,255,255,0.08);">
+      <div class="glass-card" style="padding: 1.5rem; border: 1px solid #DCE8F4;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
           <div>
             <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-              <h2 style="font-size: 1.15rem; font-weight: 700; color: #F6FAFD; margin: 0;">
+              <h2 style="font-size: 1.15rem; font-weight: 700; color: #090D16; margin: 0;">
                 Tableau de Bord des Tournages Vidéo
               </h2>
-              <button class="btn btn-secondary btn-sm" onclick="openAddVideoReservationModal()" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.35rem 0.75rem; font-size:0.78rem; font-weight:600; border-color:rgba(26,111,181,0.4); color:#F6FAFD;">
+              <button class="btn btn-secondary btn-sm" onclick="openAddVideoReservationModal()" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.35rem 0.75rem; font-size:0.78rem; font-weight:600; border-color:rgba(26,111,181,0.4); color:#090D16;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 + Ajouter une Réservation au Tournage
               </button>
@@ -797,10 +797,10 @@
           </div>
 
           <!-- Filtres de Date & Statuts -->
-          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items:center; justify-content:space-between; width:100%; padding-top:0.75rem; border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items:center; justify-content:space-between; width:100%; padding-top:0.75rem; border-top:1px solid #DCE8F4;">
             <!-- Left: Quick Date Filter Pills + Date Picker -->
             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-              <div style="display:inline-flex; background:rgba(0,0,0,0.4); padding:3px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); gap:2px;">
+              <div style="display:inline-flex; background:#F6FAFD; padding:3px; border-radius:10px; border:1px solid #DCE8F4; gap:2px;">
                 <button type="button" class="date-filter-pill active" id="pill-filter-today" onclick="setDateFilterMode('today')">
                   Aujourd'hui
                 </button>
@@ -816,9 +816,9 @@
               </div>
 
               <!-- Date Picker -->
-              <div style="display:inline-flex; align-items:center; gap:0.35rem; background:rgba(0,0,0,0.3); border:1px solid rgba(26,111,181,0.3); border-radius:8px; padding:0.3rem 0.55rem;">
+              <div style="display:inline-flex; align-items:center; gap:0.35rem; background:#FFFFFF; border:1px solid #DCE8F4; border-radius:8px; padding:0.3rem 0.55rem;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <input type="date" id="filter-date" class="form-input" style="padding: 0; font-size: 0.78rem; background:transparent; border:none; color:#F6FAFD;" onchange="onDateInputChange()">
+                <input type="date" id="filter-date" class="form-input" style="padding: 0; font-size: 0.78rem; background:transparent; border:none; color:#090D16;" onchange="onDateInputChange()">
               </div>
             </div>
 
@@ -877,14 +877,14 @@
     </div>
 
     <!-- MODAL: AJOUTER UNE RÉSERVATION AU TOURNAGE VIDÉO 4K -->
-    <div class="modal-overlay" id="add-video-res-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(8,12,8,0.88); backdrop-filter:blur(16px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
-      <div class="modal" style="max-width: 680px; width:100%; max-height:85vh; display:flex; flex-direction:column; background: rgba(18, 27, 18, 0.98); border: 1px solid var(--cv-border-gold); border-radius: 20px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
-        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.75rem;">
+    <div class="modal-overlay" id="add-video-res-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(10,37,64,0.55); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+      <div class="modal" style="max-width: 680px; width:100%; max-height:85vh; display:flex; flex-direction:column; background: #FFFFFF; border: 1px solid #DCE8F4; border-radius: 20px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(10,37,64,0.22);">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #DCE8F4; padding-bottom:0.75rem;">
           <h3 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.15rem; color:var(--cv-gold); display:flex; align-items:center; gap:0.5rem;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             Ajouter une Réservation Salon au Tournage Vidéo 4K
           </h3>
-          <button class="modal-close" onclick="closeAddVideoReservationModal()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem;">&times;</button>
+          <button class="modal-close" onclick="closeAddVideoReservationModal()" style="background:none;border:none;color:#090D16;cursor:pointer;font-size:1.3rem;">&times;</button>
         </div>
         <p style="font-size:0.8rem; color:var(--admin-text-muted); margin:0 0 0.85rem 0;">
           Sélectionnez n'importe quelle réservation client du salon pour lui activer l'option vidéo souvenir 4K CVISUAL instantanément.
@@ -895,36 +895,36 @@
         <div id="add-video-res-list" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:0.6rem; padding-right:0.25rem; min-height:220px;">
           <div style="text-align:center; padding:2rem; color:var(--admin-text-muted); font-size:0.85rem;">Chargement des réservations du salon...</div>
         </div>
-        <div class="modal-footer" style="display:flex; justify-content:flex-end; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.75rem; margin-top:1rem;">
+        <div class="modal-footer" style="display:flex; justify-content:flex-end; border-top:1px solid #DCE8F4; padding-top:0.75rem; margin-top:1rem;">
           <button class="btn btn-secondary btn-sm" onclick="closeAddVideoReservationModal()">Fermer</button>
         </div>
       </div>
     </div>
 
     <!-- MODAL: UPLOAD VIDÉO 4K & ENVOI AU CLIENT -->
-    <div class="modal-overlay" id="upload-video-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(8,12,8,0.88); backdrop-filter:blur(16px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
-      <div class="modal" style="max-width: 540px; width:100%; background: rgba(18, 27, 18, 0.98); border: 1px solid var(--cv-border-gold); border-radius: 20px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
-        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.75rem;">
+    <div class="modal-overlay" id="upload-video-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(10,37,64,0.55); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+      <div class="modal" style="max-width: 540px; width:100%; background: #FFFFFF; border: 1px solid #DCE8F4; border-radius: 20px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(10,37,64,0.22);">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #DCE8F4; padding-bottom:0.75rem;">
           <h3 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.25rem; color:var(--cv-gold); display:flex; align-items:center; gap:0.5rem;">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             Livraison Vidéo Souvenir 4K
           </h3>
-          <button class="modal-close" onclick="closeUploadVideoModal()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem;">&times;</button>
+          <button class="modal-close" onclick="closeUploadVideoModal()" style="background:none;border:none;color:#090D16;cursor:pointer;font-size:1.3rem;">&times;</button>
         </div>
         <div class="modal-body">
           <input type="hidden" id="upload-res-id">
           <input type="hidden" id="upload-res-phone">
           <input type="hidden" id="upload-res-name">
           
-          <div id="upload-client-info" style="background:rgba(255,255,255,0.03); border:1px solid rgba(26,111,181,0.2); border-radius:10px; padding:0.85rem; margin-bottom:1rem; font-size:0.85rem;"></div>
+          <div id="upload-client-info" style="background:#F6FAFD; border:1px solid #DCE8F4; border-radius:10px; padding:0.85rem; margin-bottom:1rem; font-size:0.85rem; color:#090D16;"></div>
 
           <!-- Drop zone -->
-          <div id="drop-video-zone" style="border:2px dashed rgba(26,111,181,0.4); border-radius:12px; padding:1.5rem; text-align:center; background:rgba(0,0,0,0.25); cursor:pointer; margin-bottom:1rem; transition:all 0.2s;" onclick="document.getElementById('video-file-input').click()">
+          <div id="drop-video-zone" style="border:2px dashed rgba(26,111,181,0.4); border-radius:12px; padding:1.5rem; text-align:center; background:#F6FAFD; cursor:pointer; margin-bottom:1rem; transition:all 0.2s;" onclick="document.getElementById('video-file-input').click()">
             <input type="file" id="video-file-input" accept="video/mp4,video/quicktime,video/x-matroska,video/*" style="display:none;" onchange="handleVideoFileSelected(this)">
             <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1A6FB5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.4rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <div style="font-weight:600; color:#F6FAFD; font-size:0.95rem;">Cliquez pour sélectionner la vidéo (4K / HD)</div>
+            <div style="font-weight:600; color:#090D16; font-size:0.95rem;">Cliquez pour sélectionner la vidéo (4K / HD)</div>
             <div style="font-size:0.75rem; color:var(--admin-text-muted); margin-top:0.25rem;">Téléversement direct ultra-rapide sur le Cloud</div>
-            <div id="selected-video-filename" style="margin-top:0.5rem; font-size:0.82rem; color:#4ade80; font-weight:600; display:none;"></div>
+            <div id="selected-video-filename" style="margin-top:0.5rem; font-size:0.82rem; color:#059669; font-weight:600; display:none;"></div>
           </div>
 
           <div class="form-group" style="margin-bottom:1rem;">
@@ -935,10 +935,10 @@
           <div id="upload-progress-wrapper" style="display:none; margin-bottom:1rem;">
             <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.3rem;">
               <span id="upload-progress-label" style="color:var(--cv-gold);">Téléversement en cours...</span>
-              <span id="upload-progress-pct" style="font-weight:700; color:#F6FAFD;">0%</span>
+              <span id="upload-progress-pct" style="font-weight:700; color:#090D16;">0%</span>
             </div>
-            <div style="width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;">
-              <div id="upload-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #1A6FB5, #4ade80); transition:width 0.2s;"></div>
+            <div style="width:100%; height:8px; background:#DCE8F4; border-radius:4px; overflow:hidden;">
+              <div id="upload-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #1A6FB5, #10b981); transition:width 0.2s;"></div>
             </div>
           </div>
 
@@ -948,7 +948,7 @@
           </div>
         </div>
 
-        <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:0.5rem; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.75rem; margin-top:1rem;">
+        <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:0.5rem; border-top:1px solid #DCE8F4; padding-top:0.75rem; margin-top:1rem;">
           <button class="btn btn-secondary btn-sm" onclick="closeUploadVideoModal()">Annuler</button>
           <button class="btn btn-primary btn-sm" id="btn-start-upload" onclick="startVideoUploadAndDispatch()" style="display:inline-flex; align-items:center; gap:0.4rem; font-weight:600; background:linear-gradient(135deg,#1A6FB5,#0A2540); border:none; color:#fff;">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -959,17 +959,17 @@
     </div>
 
     <!-- MODAL: ALERT RAPIDE CADREUR (WHATSAPP) -->
-    <div class="modal-overlay" id="cadreur-alert-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(8,12,8,0.88); backdrop-filter:blur(16px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
-      <div class="modal" style="max-width: 500px; width:100%; background: rgba(18, 27, 18, 0.98); border: 1px solid var(--cv-border-gold); border-radius: 18px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.85);">
-        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.75rem;">
+    <div class="modal-overlay" id="cadreur-alert-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(10,37,64,0.55); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+      <div class="modal" style="max-width: 500px; width:100%; background: #FFFFFF; border: 1px solid #DCE8F4; border-radius: 18px; padding: 1.5rem; box-shadow: 0 25px 60px rgba(10,37,64,0.22);">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #DCE8F4; padding-bottom:0.75rem;">
           <h3 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.15rem; color:var(--cv-gold); display:flex; align-items:center; gap:0.5rem;" id="cadreur-modal-title">
             Alerter le Cadreur (WhatsApp)
           </h3>
-          <button class="modal-close" onclick="closeCadreurAlertModal()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem;">&times;</button>
+          <button class="modal-close" onclick="closeCadreurAlertModal()" style="background:none;border:none;color:#090D16;cursor:pointer;font-size:1.3rem;">&times;</button>
         </div>
         <div class="modal-body">
           <input type="hidden" id="alert-target-phone">
-          <div id="alert-cadreur-recipient-info" style="font-size:0.85rem; color:#F6FAFD; margin-bottom:0.75rem; background:rgba(255,255,255,0.04); padding:0.6rem 0.8rem; border-radius:8px;"></div>
+          <div id="alert-cadreur-recipient-info" style="font-size:0.85rem; color:#090D16; margin-bottom:0.75rem; background:#F6FAFD; border:1px solid #DCE8F4; padding:0.6rem 0.8rem; border-radius:8px;"></div>
           <div class="form-group" style="margin-bottom:0.5rem;">
             <label style="font-size:0.78rem; color:var(--admin-text-muted); display:block; margin-bottom:0.35rem;">Message qui sera transmis au cadreur :</label>
             <textarea id="alert-cadreur-text" class="form-textarea" rows="6" style="font-size:0.82rem; font-family:monospace; line-height:1.4;"></textarea>
@@ -1291,7 +1291,7 @@
             <div style="display:flex; align-items:center; gap:0.65rem; min-width:0;">
               <div class="cadreur-avatar-badge">${initials}</div>
               <div style="min-width:0;">
-                <div style="font-weight:700; color:#F6FAFD; font-size:0.86rem; display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                <div style="font-weight:700; color:#090D16; font-size:0.86rem; display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
                   <span>${escapeHtml(m.name)}</span>
                   ${m.access_code ? `<span style="background:rgba(26,111,181,0.18); color:#1A6FB5; border:1px solid rgba(26,111,181,0.35); padding:0.1rem 0.35rem; border-radius:4px; font-size:0.65rem; font-family:monospace; letter-spacing:1px; font-weight:800;">PIN: ${escapeHtml(m.access_code)}</span>` : ''}
                 </div>
@@ -1737,14 +1737,14 @@
           <tr>
             <!-- 1. Date & Heure -->
             <td style="vertical-align: middle;">
-              <div style="font-weight: 700; color: #F6FAFD; font-size: 0.85rem;">${fmtDate(r.date)}</div>
+              <div style="font-weight: 700; color: #090D16; font-size: 0.85rem;">${fmtDate(r.date)}</div>
               <div style="font-size: 0.75rem; color: var(--cv-gold); font-weight: 600; margin-top: 0.15rem;">${fmtTime(r.time)}</div>
             </td>
 
             <!-- 2. Client -->
             <td style="vertical-align: middle;">
-              <div style="font-weight: 700; color: #F6FAFD; font-size: 0.85rem;">${escapeHtml(clientName)}</div>
-              <div style="font-size: 0.74rem; color: #94a3b8; font-family: monospace; display: flex; align-items: center; gap: 0.25rem; margin-top: 0.15rem;">
+              <div style="font-weight: 700; color: #090D16; font-size: 0.85rem;">${escapeHtml(clientName)}</div>
+              <div style="font-size: 0.74rem; color: #52637A; font-family: monospace; display: flex; align-items: center; gap: 0.25rem; margin-top: 0.15rem;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                 ${escapeHtml(clientPhone)}
               </div>
@@ -1752,7 +1752,7 @@
 
             <!-- 3. Soin -->
             <td style="vertical-align: middle;">
-              <span style="font-size: 0.78rem; color: #F6FAFD; font-weight: 500; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 0.2rem 0.5rem; display: inline-block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(serviceName)}">
+              <span style="font-size: 0.78rem; color: #0F4C81; font-weight: 600; background: #ECF4FB; border: 1px solid #DCE8F4; border-radius: 6px; padding: 0.2rem 0.5rem; display: inline-block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(serviceName)}">
                 ${escapeHtml(serviceName)}
               </span>
             </td>
@@ -2234,7 +2234,7 @@ Lieu : Physio Balance Beauty Salon. Préparez la caméra 4K, micros sans fil et 
 
       document.getElementById('upload-client-info').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-          <strong style="color:#F6FAFD;">${escapeHtml(r.user_name || r.client_name || 'Client')}</strong>
+          <strong style="color:#090D16;">${escapeHtml(r.user_name || r.client_name || 'Client')}</strong>
           ${consentHtml}
         </div>
         <div style="color:var(--admin-text-muted); font-size:0.8rem;">
@@ -2463,20 +2463,20 @@ Merci de votre confiance et au plaisir de vous choyer à nouveau chez Physio Bal
         const hasVideo = r.wants_video || r.video_requested || (Number(r.video_price) > 0);
 
         return `
-          <div style="background:rgba(255,255,255,0.03); border:1px solid ${hasVideo ? 'rgba(74,222,128,0.3)' : 'rgba(26,111,181,0.2)'}; border-radius:12px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <div style="background:#F6FAFD; border:1px solid ${hasVideo ? 'rgba(16,185,129,0.4)' : '#DCE8F4'}; border-radius:12px; padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
             <div>
-              <div style="font-weight:700; color:#F6FAFD; font-size:0.9rem;">
+              <div style="font-weight:700; color:#090D16; font-size:0.9rem;">
                 ${escapeHtml(name)}
                 <span style="font-weight:400; color:var(--admin-text-muted); font-size:0.76rem; margin-left:0.35rem;">(${escapeHtml(phone)})</span>
               </div>
               <div style="font-size:0.78rem; color:var(--cv-gold); margin-top:0.15rem;">
-                ${escapeHtml(service)} • <span style="color:#F6FAFD;">${fmtDate(r.date)} à ${fmtTime(r.time)}</span>
+                ${escapeHtml(service)} • <span style="color:#090D16;">${fmtDate(r.date)} à ${fmtTime(r.time)}</span>
               </div>
             </div>
 
             <div>
               ${hasVideo ? `
-                <span style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid rgba(34,197,94,0.3); padding:0.3rem 0.65rem; border-radius:6px; font-size:0.75rem; font-weight:700;">
+                <span style="display:inline-flex; align-items:center; gap:0.3rem; background:rgba(34,197,94,0.12); color:#059669; border:1px solid rgba(34,197,94,0.3); padding:0.3rem 0.65rem; border-radius:6px; font-size:0.75rem; font-weight:700;">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                   Tournage Actif
                 </span>
@@ -2485,7 +2485,7 @@ Merci de votre confiance et au plaisir de vous choyer à nouveau chez Physio Bal
                   <button class="btn btn-primary btn-sm" onclick="activateVideoForReservation('${r.id}', 'public')" style="font-size:0.75rem; padding:0.35rem 0.7rem; background:linear-gradient(135deg, #1A6FB5, #0A2540); border:none; color:#fff;">
                     Activer Public (${(cvisualConfig.price_public_htg || 500).toLocaleString()} HTG)
                   </button>
-                  <button class="btn btn-secondary btn-sm" onclick="activateVideoForReservation('${r.id}', 'private')" style="font-size:0.75rem; padding:0.35rem 0.7rem; border-color:rgba(26,111,181,0.3); color:#F6FAFD;">
+                  <button class="btn btn-secondary btn-sm" onclick="activateVideoForReservation('${r.id}', 'private')" style="font-size:0.75rem; padding:0.35rem 0.7rem; border-color:#DCE8F4; color:#090D16;">
                     Activer Privé (${(cvisualConfig.price_private_htg || 1000).toLocaleString()} HTG)
                   </button>
                 </div>

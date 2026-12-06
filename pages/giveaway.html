@@ -11,9 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="../vendor/fonts/google-fonts.css" rel="stylesheet" />
-    <link rel="stylesheet" href="../css/style.css?v=5.2.0" />
-    <link rel="stylesheet" href="../css/responsive.css?v=5.2.0" />
-    <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
+    <link rel="stylesheet" href="../css/style.css?v=20261206b" />
+    <link rel="stylesheet" href="../css/responsive.css?v=20261206b" />
+    <link rel="stylesheet" href="../css/modern-theme.css?v=20261206b">
     <script src="../vendor/lucide/lucide.min.js"></script>
     <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
     <script src="../vendor/supabase/supabase.min.js"></script>
@@ -29,7 +29,7 @@
       .giveaway-info-card .giveaway-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.5; }
       .giveaway-info-card .giveaway-dates { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
       .giveaway-info-card .giveaway-socials { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-      .giveaway-info-card .giveaway-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+      .giveaway-info-card .giveaway-btn { width: 100%; padding: 0.78rem; background: linear-gradient(135deg, #1A6FB5 0%, #0F4C81 100%); color: white; border: none; border-radius: 999px; font-size: 0.95rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
     </style>
     <script type="module" src="../js/giveaway.js?v=202607011115" defer></script>
     <script type="module" src="../js/chat-widget.js?v=6.0.0" defer></script>
@@ -112,9 +112,9 @@
     </header>
 
     <main class="page-shell fade-in">
-      <section class="hero-section" style="text-align:center;padding:4rem 2rem;background:linear-gradient(135deg,rgba(102,126,234,0.1) 0%,rgba(118,75,162,0.1) 100%);">
-        <h1 style="font-size:2.5rem;margin-bottom:1rem;">Concours & Giveaways</h1>
-        <p style="font-size:1.1rem;color:var(--text-muted);max-width:600px;margin:0 auto;">Participez à nos concours et gagnez des soins exceptionnels!</p>
+      <section class="hero-section" style="text-align:center;padding:3.25rem 2rem;background:linear-gradient(135deg,#FFFFFF 0%,#ECF4FB 100%);border:1px solid #DCE8F4;border-radius:24px;max-width:1280px;margin:1.5rem auto 0;">
+        <h1 style="font-size:2.4rem;margin-bottom:0.75rem;color:#090D16;">Concours &amp; Giveaways</h1>
+        <p style="font-size:1.05rem;color:#52637A;max-width:600px;margin:0 auto;">Participez à nos concours et gagnez des séances de bien-être Physio Balance.</p>
       </section>
 
       <section class="container" style="padding:2rem;">
@@ -135,12 +135,12 @@
           <div>
             <div id="find-link-section" style="display:none;margin-bottom:2rem;">
               <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
-                <i data-lucide="link" style="width:24px;height:24px;color:#667eea;"></i>
+                <i data-lucide="link" style="width:24px;height:24px;color:#1A6FB5;"></i>
                 <h2 style="font-size:1.25rem;font-weight:700;margin:0;">Retrouver mon lien</h2>
               </div>
               <div class="glass-card" style="padding:1.25rem;border-radius:16px;">
                 <input type="email" id="find-link-email" placeholder="votre@email.com" style="width:100%;padding:0.75rem;border:1px solid #ddd;border-radius:8px;font-size:0.9rem;margin-bottom:0.75rem;">
-                <button onclick="retrieveReferralLink()" style="width:100%;padding:0.75rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:600;">
+                <button onclick="retrieveReferralLink()" style="width:100%;padding:0.75rem;background:linear-gradient(135deg,#0F4C81 0%,#1A6FB5 100%);color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:600;">
                   Rechercher
                 </button>
                 <div id="find-link-result" style="margin-top:1rem;display:none;"></div>
@@ -152,7 +152,7 @@
 
           <div id="leaderboard-section" style="display:none;">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
-              <i data-lucide="trophy" style="width:24px;height:24px;color:#667eea;"></i>
+              <i data-lucide="trophy" style="width:24px;height:24px;color:#1A6FB5;"></i>
               <h2 style="font-size:1.5rem;font-weight:700;margin:0;">Classement des participants</h2>
             </div>
             <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:0.95rem;">Les participants avec le plus de votes apparaissent en haut du classement.</p>
@@ -241,7 +241,7 @@
           
           <div id="reg-rules" style="margin-bottom:1.5rem;padding:1rem;background:#f5f5f5;border-radius:8px;font-size:0.9rem;"></div>
           
-          <button type="submit" class="btn" style="width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;">
+          <button type="submit" class="btn" style="width:100%;padding:1rem;background:linear-gradient(135deg,#0F4C81 0%,#1A6FB5 100%);color:white;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;">
             S'inscrire au concours
           </button>
         </form>
@@ -252,7 +252,7 @@
     <div class="modal-overlay" id="success-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
       <div class="modal" style="background:white;border-radius:16px;max-width:480px;width:100%;padding:2rem;position:relative;text-align:center;">
         <button onclick="closeSuccessModal()" style="position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text-muted);">&times;</button>
-        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0F4C81 0%,#1A6FB5 100%);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;">
           <i data-lucide="party-popper" style="width:32px;height:32px;color:white;"></i>
         </div>
         <h2 style="margin-bottom:0.5rem;">Inscription réussie!</h2>
@@ -261,10 +261,10 @@
         <div style="margin-bottom:1.5rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;font-size:0.85rem;">
             <span style="font-weight:600;">Vos votes</span>
-            <span id="success-vote-count" style="font-weight:700;color:#667eea;">0 votes</span>
+            <span id="success-vote-count" style="font-weight:700;color:#1A6FB5;">0 votes</span>
           </div>
           <div style="width:100%;height:10px;background:#e9ecef;border-radius:999px;overflow:hidden;">
-            <div id="success-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#667eea 0%,#764ba2 100%);border-radius:999px;transition:width 1s ease;"></div>
+            <div id="success-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#0F4C81 0%,#1A6FB5 100%);border-radius:999px;transition:width 1s ease;"></div>
           </div>
           <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem;">Objectif: 100 votes pour augmenter vos chances de gagner</p>
         </div>
@@ -273,7 +273,7 @@
           <label style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:0.5rem;color:var(--text-muted);">Votre lien de parrainage</label>
           <div style="display:flex;gap:0.5rem;">
             <input type="text" id="success-referral-link" readonly style="flex:1;padding:0.75rem;border:1px solid #ddd;border-radius:8px;font-size:0.85rem;background:#f8f9fa;">
-            <button onclick="copyReferralLink()" style="padding:0.75rem 1rem;background:#667eea;color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;gap:0.3rem;">
+            <button onclick="copyReferralLink()" style="padding:0.75rem 1rem;background:#1A6FB5;color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.85rem;display:flex;align-items:center;gap:0.3rem;">
               <i data-lucide="copy" style="width:16px;height:16px;"></i> Copier
             </button>
           </div>
@@ -345,7 +345,7 @@
             </label>
           </div>
           
-          <button type="submit" class="btn" style="width:100%;padding:1rem;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+          <button type="submit" class="btn" style="width:100%;padding:1rem;background:linear-gradient(135deg,#0F4C81 0%,#1A6FB5 100%);color:white;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
             <i data-lucide="heart" style="width:18px;height:18px;"></i> Valider mon vote
           </button>
         </form>

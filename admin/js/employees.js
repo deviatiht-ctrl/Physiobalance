@@ -1733,7 +1733,7 @@ async function loadAttendanceRange(start, end) {
   try {
     const { data, error } = await supabase
       .from('physiobalance_attendance_logs')
-      .select('*, presence_employees:employee_id(full_name, photo_url, position, employee_number, nif)')
+      .select('*, presence_employees:physiobalance_presence_employees!employee_id(full_name, photo_url, position, employee_number, nif)')
       .gte('log_date', start)
       .lte('log_date', end)
       .order('entry_time', { ascending: true });
@@ -2641,7 +2641,7 @@ window.deleteAttendanceLog = async function(logId, event) {
       .from('physiobalance_attendance_logs')
       .select(`
         *,
-        presence_employees (
+        presence_employees:physiobalance_presence_employees (
           id,
           full_name,
           employee_number,
@@ -2791,7 +2791,7 @@ window.loadAuditLogs = async function() {
       .from('physiobalance_attendance_audit_log')
       .select(`
         *,
-        presence_employees (
+        presence_employees:physiobalance_presence_employees (
           photo_url,
           position,
           employee_number

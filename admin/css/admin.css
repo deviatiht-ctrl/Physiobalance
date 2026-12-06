@@ -806,7 +806,32 @@ input:focus, select:focus, textarea:focus {
   border-radius: var(--radius-pill); cursor: pointer;
 }
 
-.tab-btn.active { background: var(--admin-accent); color: #FFFFFF; }
+.tab-btn.active { background: var(--admin-accent) !important; color: #FFFFFF !important; }
+
+.btn-logout {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.68rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--admin-border);
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: var(--admin-font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.85rem;
+  transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+  background: var(--admin-danger-bg);
+  border-color: #FECACA;
+  color: var(--admin-danger);
+}
 .tab-content { display: none; }
 .tab-content.active { display: block; }
 

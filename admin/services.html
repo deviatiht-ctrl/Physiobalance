@@ -6,7 +6,7 @@
   <title>Services - Physio Balance Admin</title>
   
   <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <link rel="stylesheet" href="css/admin.css?v=20261206b">
   <script src="../vendor/supabase/supabase.min.js">
     // ————————— PDF SERVICE CATALOGUE EXPORT —————————
     window.openPdfCatalogueModal = function() {
@@ -147,6 +147,7 @@
     .toggle-slider::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.25s}
     .toggle-switch input:checked+.toggle-slider{background:var(--admin-success)}
     .toggle-switch input:checked+.toggle-slider::before{transform:translateX(20px)}
+    .admin-table th,.admin-table td{padding:0.65rem 0.55rem;font-size:0.82rem}
   </style>
 
   <style>
@@ -164,9 +165,9 @@
       margin-bottom: 1.25rem;
     }
     .pdf-theme-dark #physiobalance-printable-catalogue {
-      background: #121B12;
+      background: #0A2540;
       color: #F6FAFD;
-      border: 1px solid rgba(26, 111, 181, 0.4);
+      border: 1px solid rgba(26, 111, 181, 0.45);
     }
     .pdf-theme-light #physiobalance-printable-catalogue {
       background: #ffffff;
@@ -439,36 +440,34 @@
       <div class="glass-card" id="orthopedie-pricing-section">
         <div class="card-header" style="cursor:pointer;" onclick="toggleHeadSpaPricing()">
           <div>
-            <h3 class="card-title">Prix Physiothérapie par Type de Cheveux</h3>
-            <p class="card-subtitle">Ajoutez, modifiez ou supprimez n'importe quel type — contrôle total</p>
+            <h3 class="card-title">Tarifs par Variante de Séance</h3>
+            <p class="card-subtitle">Ajoutez, modifiez ou supprimez des variantes tarifaires</p>
           </div>
           <span id="orthopedie-toggle-icon" style="font-size:1.2rem;transition:.25s;"></span>
         </div>
         <div id="orthopedie-pricing-body" style="display:none;padding:0 1.5rem 1.5rem;">
 
           <!-- Formulaire Ajouter / Modifier -->
-          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1rem;margin-bottom:1.25rem;">
-            <div style="font-size:.8rem;font-weight:600;margin-bottom:.75rem;color:rgba(255,255,255,.6);" id="orthopedie-form-title">Ajouter un type de cheveux</div>
+          <div style="background:#F6FAFD;border:1px solid #DCE8F4;border-radius:12px;padding:1rem;margin-bottom:1.25rem;">
+            <div style="font-size:.8rem;font-weight:600;margin-bottom:.75rem;color:#52637A;" id="orthopedie-form-title">Ajouter une variante</div>
             <input type="hidden" id="orthopedie-edit-id">
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:.6rem;align-items:flex-end;flex-wrap:wrap;">
               <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label" style="font-size:.75rem;">Type de cheveux * <span style="opacity:.5;">(ex: posture)</span></label>
+                <label class="form-label" style="font-size:.75rem;">Catégorie *</label>
                 <select class="form-select" id="orthopedie-type" style="font-size:.83rem;">
                   <option value="">Sélectionner...</option>
-                  <option value="posture">Posture &amp; Mobilité</option>
-                  <option value="defrises">Cheveux Défrisés</option>
-                  <option value="naturels">Cheveux Naturels (Adulte)</option>
-                  <option value="enfant">Physiothérapie Enfant</option>
+                  <option value="massage-relaxant">Massage Relaxant</option>
+                  <option value="wood-therapy">Wood Therapy</option>
                 </select>
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label class="form-label" style="font-size:.75rem;">Libellé *</label>
-                <input class="form-input" id="orthopedie-label" placeholder="ex: Adulte, Enfant..." style="font-size:.83rem;">
+                <input class="form-input" id="orthopedie-label" placeholder="ex: Séance 60 min, Cure 6 séances..." style="font-size:.83rem;">
               </div>
-              <input type="hidden" id="orthopedie-length" value="Toutes longueurs">
+              <input type="hidden" id="orthopedie-length" value="Standard">
               <div class="form-group" style="margin-bottom:0;">
                 <label class="form-label" style="font-size:.75rem;">Prix HTG *</label>
-                <input class="form-input" id="orthopedie-price-htg" type="number" placeholder="5000" style="font-size:.83rem;" min="0">
+                <input class="form-input" id="orthopedie-price-htg" type="number" placeholder="5200" style="font-size:.83rem;" min="0">
               </div>
               <input type="hidden" id="orthopedie-price-usd" value="0">
               <div style="display:flex;gap:.4rem;">
@@ -482,12 +481,11 @@
             </div>
           </div>
 
-          <!-- Table des types groupés par type de cheveux -->
           <div class="table-responsive" style="overflow-x:auto;">
             <table class="admin-table" style="font-size:.85rem;">
               <thead>
                 <tr>
-                  <th>Type de cheveux</th>
+                  <th>Catégorie</th>
                   <th>Libellé</th>
                   <th>Prix HTG</th>
                   <th>Statut</th>
@@ -912,8 +910,10 @@
       const hairTypeLabels = {
         enfant: 'Physiothérapie Enfant',
         posture: 'Posture &amp; Mobilité',
-        defrises: 'Cheveux Défrisés',
-        naturels: 'Cheveux Naturels'
+        'massage-relaxant': 'Massage Relaxant',
+        'wood-therapy': 'Wood Therapy',
+        relaxant: 'Massage Relaxant',
+        woodtherapy: 'Wood Therapy'
       };
       
       tbody.innerHTML = headSpaPricing.map(p => `
@@ -969,7 +969,7 @@
       const hl = document.getElementById('orthopedie-length'); if (hl) hl.value = 'Toutes longueurs';
       document.getElementById('orthopedie-price-htg').value = '';
       document.getElementById('orthopedie-price-usd').value = '';
-      document.getElementById('orthopedie-form-title').textContent = 'Ajouter un type de cheveux';
+      document.getElementById('orthopedie-form-title').textContent = 'Ajouter une variante';
       document.getElementById('orthopedie-update-btn').textContent = 'Enregistrer';
     }
 
@@ -977,11 +977,11 @@
       const editId    = document.getElementById('orthopedie-edit-id').value;
       const type      = document.getElementById('orthopedie-type').value;
       const label     = document.getElementById('orthopedie-label').value.trim();
-      const hairLen   = document.getElementById('orthopedie-length').value.trim() || 'Toutes longueurs';
+      const hairLen   = document.getElementById('orthopedie-length').value.trim() || 'Standard';
       const priceHtg  = parseFloat(document.getElementById('orthopedie-price-htg').value);
       const priceUsd  = 0;
 
-      if (!type)              { alert('Type de cheveux requis'); return; }
+      if (!type)              { alert('Catégorie requise'); return; }
       if (!label)              { alert('Libellé requis'); return; }
       if (!priceHtg || priceHtg < 0) { alert('Prix HTG requis'); return; }
 
@@ -1206,7 +1206,7 @@
       <!-- Action Toolbar (hidden during print) -->
       <div class="pdf-modal-toolbar">
         <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="triggerPrintCatalogue()" style="background:linear-gradient(135deg, #1A6FB5, #e2c974);color:#0f1d15;font-weight:700;display:inline-flex;align-items:center;gap:0.4rem;box-shadow:0 4px 14px rgba(26,111,181,0.35);">
+          <button class="btn btn-primary" onclick="triggerPrintCatalogue()" style="background:linear-gradient(135deg, #090D16, #1A6FB5);color:#FFFFFF;font-weight:700;display:inline-flex;align-items:center;gap:0.4rem;box-shadow:0 4px 14px rgba(26,111,181,0.28);">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
             Télécharger en PDF (Print)
           </button>

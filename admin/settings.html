@@ -6,7 +6,7 @@
   <title>Paramètres - Physio Balance Admin</title>
   
   <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <link rel="stylesheet" href="css/admin.css?v=20261206b">
   <script src="../vendor/supabase/supabase.min.js">
     // ————————— HOMEPAGE MEDIA MANAGER —————————
     const DEFAULT_HOMEPAGE_MEDIA = {
@@ -141,21 +141,21 @@
         const imgSrc = currentVal.startsWith('http') ? currentVal : '../' + currentVal.replace(/^\.?\//, '');
 
         return `
-          <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.1rem;display:flex;flex-direction:column;gap:0.75rem;transition:border-color 0.2s;" onmouseover="this.style.borderColor='rgba(26,111,181,0.35)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+          <div style="background:#FFFFFF;border:1px solid #DCE8F4;border-radius:12px;padding:1.1rem;display:flex;flex-direction:column;gap:0.75rem;transition:border-color 0.2s;" onmouseover="this.style.borderColor='rgba(26,111,181,0.45)'" onmouseout="this.style.borderColor='#DCE8F4'">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;">
               <div>
-                <div style="font-weight:700;font-size:0.9rem;color:#F6FAFD;">${cfg.title}</div>
-                <div style="font-size:0.75rem;color:rgba(245,245,240,0.6);margin-top:2px;">${cfg.desc}</div>
+                <div style="font-weight:700;font-size:0.9rem;color:#090D16;">${cfg.title}</div>
+                <div style="font-size:0.75rem;color:#52637A;margin-top:2px;">${cfg.desc}</div>
               </div>
             </div>
 
             <!-- Dimension Badge -->
-            <div style="display:inline-flex;align-items:center;background:rgba(255,255,255,0.05);border:1px solid ${cfg.badgeColor}55;color:${cfg.badgeColor};padding:0.25rem 0.65rem;border-radius:20px;font-size:0.73rem;font-weight:700;width:fit-content;">
+            <div style="display:inline-flex;align-items:center;background:#ECF4FB;border:1px solid ${cfg.badgeColor}55;color:${cfg.badgeColor};padding:0.25rem 0.65rem;border-radius:20px;font-size:0.73rem;font-weight:700;width:fit-content;">
               <i data-lucide="${cfg.icon || 'image'}" style="width:13px;height:13px;margin-right:0.35rem;"></i> ${cfg.badge}
             </div>
 
             <!-- Image Preview Box -->
-            <div style="width:100%;height:150px;background:#0d1611;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;position:relative;">
+            <div style="width:100%;height:150px;background:#F6FAFD;border-radius:8px;overflow:hidden;border:1px solid #DCE8F4;display:flex;align-items:center;justify-content:center;position:relative;">
               <img id="prev-${cfg.key}" src="${imgSrc}" alt="${cfg.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='../assets/images/pb-manual.jpg'">
               <div id="loader-${cfg.key}" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.7);align-items:center;justify-content:center;font-size:0.8rem;color:#1A6FB5;">
                 Téléversement en cours...
@@ -470,16 +470,16 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               Voir l'accueil
             </a>
-            <button class="btn btn-primary" onclick="saveHomepageMedia()" id="btn-save-homepage-media" style="background:linear-gradient(135deg, #1A6FB5, #e2c974);color:#0f1d15;font-weight:700;box-shadow:0 4px 15px rgba(26,111,181,0.3);">
+            <button class="btn btn-primary" onclick="saveHomepageMedia()" id="btn-save-homepage-media" style="background:linear-gradient(135deg, #090D16, #1A6FB5);color:#FFFFFF;font-weight:700;box-shadow:0 4px 15px rgba(26,111,181,0.3);">
               <i data-lucide="save" style="width:15px;height:15px;vertical-align:-2px;"></i> Enregistrer les Photos
             </button>
           </div>
         </div>
 
         <!-- Responsive Dimension Guide Alert -->
-        <div style="background:rgba(26,111,181,0.08);border:1px solid rgba(26,111,181,0.25);border-radius:10px;padding:0.9rem 1.2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;">
+        <div style="background:#ECF4FB;border:1px solid rgba(26,111,181,0.28);border-radius:10px;padding:0.9rem 1.2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;">
           <div style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:rgba(26,111,181,0.15);color:#1A6FB5;flex-shrink:0;"><i data-lucide="maximize-2" style="width:20px;height:20px;"></i></div>
-          <div style="font-size:0.84rem;line-height:1.5;color:rgba(245,245,240,0.9);">
+          <div style="font-size:0.84rem;line-height:1.5;color:#1E293B;">
             <strong style="color:#1A6FB5;">Guide des Dimensions & Ratios :</strong> Pour garantir que vos photos ne soient jamais écrasées ou déformées (<em>« pa kraze »</em>), utilisez les résolutions recommandées ci-dessous. Le site Physio Balance charge dynamiquement la photo <strong>Grand Écran (16:9)</strong> sur PC / Laptop et la photo <strong>Portrait (9:16)</strong> sur Smartphone !
           </div>
         </div>
@@ -521,7 +521,7 @@
               <label class="form-label" style="font-size:.75rem;">Logo — URL ou upload</label>
               <input class="form-input" id="pm-logo-url" placeholder="https://... ou laisser vide" style="font-size:.83rem;">
               <input type="file" id="pm-logo-file" accept="image/*" style="margin-top:.4rem;font-size:.75rem;" onchange="previewPmLogo(this)">
-              <img id="pm-logo-preview" src="" style="height:36px;margin-top:.4rem;border-radius:6px;display:none;object-fit:contain;">
+              <img id="pm-logo-preview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="height:36px;margin-top:.4rem;border-radius:6px;display:none;object-fit:contain;">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label class="form-label" style="font-size:.75rem;">Upload preuve obligatoire ?</label>

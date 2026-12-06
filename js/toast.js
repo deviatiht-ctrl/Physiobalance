@@ -9,7 +9,10 @@ class ToastSystem {
   }
 
   init() {
-    // Create container if it doesn't exist
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', () => this.init(), { once: true });
+      return;
+    }
     if (!document.querySelector('.toast-container')) {
       this.container = document.createElement('div');
       this.container.className = 'toast-container';
@@ -20,6 +23,8 @@ class ToastSystem {
   }
 
   show(options) {
+    if (!this.container) this.init();
+    if (!this.container) return null;
     const {
       type = 'info',
       title = '',

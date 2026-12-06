@@ -10,8 +10,9 @@
   <link rel="icon" href="../assets/images/logo-physiobalance.png?v=2" type="image/png">
   
   <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=5.2.0">
-  <link rel="stylesheet" href="../css/responsive.css?v=5.2.0">
+  <link rel="stylesheet" href="../css/style.css?v=20261206b">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261206b">
+  <link rel="stylesheet" href="../css/modern-theme.css?v=20261206b">
   <script src="../vendor/lucide/lucide.min.js"></script>
   <script src="../vendor/supabase/supabase.min.js"></script>
   <script type="module" src="../js/main.js?v=5.2.0"></script>
@@ -29,33 +30,33 @@
   </script>
   <style>
     
-    /* ===== MODERN SPA THEME OVERRIDES ===== */
-    .product-detail-container { color: var(--spa-text-light) !important; }
-    .product-title { font-family: var(--spa-font-serif) !important; font-size: 2.2rem !important; color: #090D16 !important; }
-    .breadcrumb, .breadcrumb a { color: var(--spa-text-muted) !important; }
-    .breadcrumb .current { color: var(--spa-taupe-rose) !important; font-weight: 600; }
-    .main-image-container { background: var(--spa-dark-olive-deep) !important; border: 1px solid var(--spa-border) !important; border-radius: 32px !important; }
-    .thumbnail { border-radius: 16px !important; background: var(--spa-dark-olive-deep) !important; }
-    .thumbnail.active { border-color: var(--spa-taupe-rose) !important; }
-    .image-nav { background: rgba(44, 53, 28, 0.85) !important; color: #090D16 !important; border: 1px solid var(--spa-border) !important; }
-    .image-nav:hover { background: var(--spa-taupe-rose) !important; color: var(--spa-dark-olive-deep) !important; }
-    .product-rating .stars { color: var(--spa-gold) !important; }
-    .product-rating .rating-text { color: var(--spa-text-muted) !important; }
+    /* ===== MODERN PHYSIO BALANCE THEME OVERRIDES ===== */
+    .product-detail-container { color: var(--pb-ink) !important; }
+    .product-title { font-family: var(--pb-font-serif) !important; font-size: 2.2rem !important; color: #090D16 !important; }
+    .breadcrumb, .breadcrumb a { color: var(--pb-muted) !important; }
+    .breadcrumb .current { color: var(--pb-blue) !important; font-weight: 600; }
+    .main-image-container { background: var(--pb-ice) !important; border: 1px solid var(--pb-border) !important; border-radius: 32px !important; }
+    .thumbnail { border-radius: 16px !important; background: var(--pb-ice) !important; border: 1px solid var(--pb-border) !important; }
+    .thumbnail.active { border-color: var(--pb-blue) !important; }
+    .image-nav { background: rgba(255, 255, 255, 0.92) !important; color: #090D16 !important; border: 1px solid var(--pb-border) !important; }
+    .image-nav:hover { background: var(--pb-blue) !important; color: #FFFFFF !important; }
+    .product-rating .stars { color: var(--pb-blue) !important; }
+    .product-rating .rating-text { color: var(--pb-muted) !important; }
     .product-price .price-current { color: #090D16 !important; font-size: 1.8rem !important; }
-    .product-price .price-original { color: var(--spa-text-subtle) !important; }
-    .product-description { color: var(--spa-text-muted) !important; line-height: 1.8 !important; }
-    .tab-panel { background: var(--spa-dark-olive-card) !important; border: 1px solid var(--spa-border) !important; border-radius: 24px !important; color: var(--spa-cream-light) !important; }
-    .tab-buttons { border-bottom: 1px solid var(--spa-border) !important; }
-    .tab-btn { color: var(--spa-text-muted) !important; font-family: var(--spa-font-serif) !important; font-size: 1.15rem !important; }
+    .product-price .price-original { color: var(--pb-subtle) !important; }
+    .product-description { color: var(--pb-muted) !important; line-height: 1.8 !important; }
+    .tab-panel { background: #FFFFFF !important; border: 1px solid var(--pb-border) !important; border-radius: 24px !important; color: var(--pb-ink) !important; }
+    .tab-buttons { border-bottom: 1px solid var(--pb-border) !important; }
+    .tab-btn { color: var(--pb-muted) !important; font-family: var(--pb-font-serif) !important; font-size: 1.15rem !important; }
     .tab-btn.active { color: #090D16 !important; }
-    .tab-btn.active::after { background: var(--spa-taupe-rose) !important; }
-    .related-section { border-top: 1px solid var(--spa-border) !important; }
-    .section-title { font-family: var(--spa-font-serif) !important; color: #090D16 !important; font-size: 2.2rem !important; }
-    .btn-primary { background: var(--spa-taupe-rose) !important; color: var(--spa-dark-olive-deep) !important; border: 1px solid var(--spa-taupe-rose-light) !important; border-radius: 9999px !important; font-weight: 600 !important; }
-    .btn-primary:hover { background: #1A6FB5; color: #FFFFFF !important; transform: translateY(-2px); }
-    .btn-secondary { background: rgba(255,255,255,0.06) !important; color: #090D16 !important; border: 1px solid var(--spa-border) !important; border-radius: 9999px !important; }
-    .btn-secondary:hover { background: rgba(255,255,255,0.15) !important; border-color: var(--spa-taupe-rose) !important; }
-    .quantity-selector { background: rgba(255,255,255,0.06) !important; border: 1px solid var(--spa-border) !important; border-radius: 9999px !important; }
+    .tab-btn.active::after { background: var(--pb-blue) !important; }
+    .related-section { border-top: 1px solid var(--pb-border) !important; }
+    .section-title { font-family: var(--pb-font-serif) !important; color: #090D16 !important; font-size: 2.2rem !important; }
+    .btn-primary { background: var(--pb-obsidian) !important; color: #FFFFFF !important; border: 1px solid var(--pb-obsidian) !important; border-radius: 9999px !important; font-weight: 600 !important; }
+    .btn-primary:hover { background: var(--pb-blue) !important; border-color: var(--pb-blue) !important; color: #FFFFFF !important; transform: translateY(-2px); }
+    .btn-secondary { background: var(--pb-ice) !important; color: #090D16 !important; border: 1px solid var(--pb-border) !important; border-radius: 9999px !important; }
+    .btn-secondary:hover { background: var(--pb-mist) !important; border-color: var(--pb-blue) !important; }
+    .quantity-selector { background: var(--pb-ice) !important; border: 1px solid var(--pb-border) !important; border-radius: 9999px !important; }
     .qty-btn { color: #090D16 !important; background: transparent !important; }
     .qty-input { color: #090D16 !important; background: transparent !important; }
 
@@ -599,7 +600,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
     <meta name="theme-color" content="#1A6FB5" />
-    <link rel="stylesheet" href="../css/modern-theme.css?v=2.5.0">
   </head>
 <body data-page="product">
   <!-- Subtle Background Monogram Pattern & Glow -->
@@ -702,7 +702,7 @@
         <!-- Image Gallery -->
         <div class="product-gallery">
           <div class="main-image-container">
-            <img id="main-image" src="" alt="" class="main-image">
+            <img id="main-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="main-image">
             <button class="image-nav prev" id="prev-image" onclick="changeImage(-1)">
               <i data-lucide="chevron-left" style="width: 24px; height: 24px;"></i>
             </button>
@@ -945,7 +945,10 @@
         }
       }
 
-      // Fallback to main.js?v=5.2.0'Product page: Using physioBalanceSupabase from main.js?v=5.2.0');
+      // Fallback to main.js physioBalanceSupabase
+      if (window.physioBalanceSupabase) {
+        supabase = window.physioBalanceSupabase;
+        console.log('Product page: Using physioBalanceSupabase from main.js');
         return true;
       }
 
@@ -996,7 +999,7 @@
           .from('physiobalance_products')
           .select(`
             *,
-            product_categories (name)
+            product_categories:physiobalance_product_categories (name)
           `)
           .eq('id', productId)
           .eq('is_active', true)

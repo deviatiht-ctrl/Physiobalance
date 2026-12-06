@@ -420,7 +420,7 @@ input, select, textarea { font-family: inherit; }
 /* ── Login Page ───────────────────────────────────────── */
 .sc-login-bg {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4c1d95 70%, #1e1b4b 100%);
+  background: linear-gradient(135deg, #090D16 0%, #0A2540 42%, #1A6FB5 78%, #090D16 100%);
   background-size: 300% 300%;
   animation: gradientShift 8s ease infinite;
   display: flex; align-items: center; justify-content: center;
@@ -455,7 +455,7 @@ input, select, textarea { font-family: inherit; }
   background: linear-gradient(135deg, var(--sc-primary), var(--sc-purple));
   display: flex; align-items: center; justify-content: center;
   margin: 0 auto 1rem;
-  box-shadow: 0 8px 24px rgba(79,70,229,.35);
+  box-shadow: 0 8px 24px rgba(26,111,181,.35);
   animation: float 3s ease infinite;
 }
 .sc-login-brand h1 { font-size: 1.4rem; font-weight: 800; color: var(--sc-text); }

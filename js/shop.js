@@ -75,7 +75,7 @@ async function loadProducts() {
       .from('physiobalance_products')
       .select(`
         *,
-        product_categories (
+        product_categories:physiobalance_product_categories (
           name
         )
       `)

@@ -49,7 +49,7 @@ window.staffSb = sb;
 const ROLE_META = {
   estheticienne:     { label: 'Esthéticienne',     icon: 'sparkles', provider: true },
   masseuse:          { label: 'Masseur/Masseuse',  icon: 'hand', provider: true },
-  coiffure:          { label: 'Coiffure',          icon: 'scissors', provider: true },
+  coiffure:          { label: 'Thérapie Manuelle', icon: 'activity', provider: true },
   onglerie:          { label: 'Onglerie',          icon: 'gem', provider: true },
   cadreur_video:     { label: 'Cadreur Vidéo CVISUAL', icon: 'video', provider: false, isCadreur: true },
   cadreur_cvisual:   { label: 'Cadreur CVISUAL',   icon: 'video', provider: false, isCadreur: true },
@@ -909,7 +909,7 @@ async function renderAppointments(c) {
   const seesAll = seesAllAppointments();
   let data = [], error = null;
   if (seesAll) {
-    let q = sb.from('physiobalance_reservations').select('*, reservation_employees(*)').neq('status', 'CANCELLED');
+    let q = sb.from('physiobalance_reservations').select('*, reservation_employees:physiobalance_reservation_employees(*)').neq('status', 'CANCELLED');
     if (date) q = q.eq('date', date); else q = q.gte('date', todayStr());
     const res = await q.order('date', { ascending: true }).order('time', { ascending: true });
     data = res.data; error = res.error;
@@ -919,9 +919,9 @@ async function renderAppointments(c) {
     const isCadreur = checkIsCadreur(currentEmployee);
 
     const [primaryRes, empRes, videoShootsRes] = await Promise.all([
-      sb.from('physiobalance_reservations').select('*, reservation_employees(*)').eq('assigned_employee_id', empId).neq('status', 'CANCELLED'),
+      sb.from('physiobalance_reservations').select('*, reservation_employees:physiobalance_reservation_employees(*)').eq('assigned_employee_id', empId).neq('status', 'CANCELLED'),
       sb.from('physiobalance_reservation_employees').select('reservation_id').eq('employee_id', empId),
-      isCadreur ? sb.from('physiobalance_reservations').select('*, reservation_employees(*)').neq('status', 'CANCELLED') : Promise.resolve({ data: [] })
+      isCadreur ? sb.from('physiobalance_reservations').select('*, reservation_employees:physiobalance_reservation_employees(*)').neq('status', 'CANCELLED') : Promise.resolve({ data: [] })
     ]);
     const ids = new Set((empRes.data || []).map(re => re.reservation_id));
     (primaryRes.data || []).forEach(r => ids.add(r.id));
@@ -939,7 +939,7 @@ async function renderAppointments(c) {
     }
 
     if (ids.size) {
-      let q = sb.from('physiobalance_reservations').select('*, reservation_employees(*)').in('id', Array.from(ids)).neq('status', 'CANCELLED');
+      let q = sb.from('physiobalance_reservations').select('*, reservation_employees:physiobalance_reservation_employees(*)').in('id', Array.from(ids)).neq('status', 'CANCELLED');
       if (date) q = q.eq('date', date); else q = q.gte('date', todayStr());
       const res = await q.order('date', { ascending: true }).order('time', { ascending: true });
       data = res.data; error = res.error;
@@ -956,7 +956,7 @@ async function renderAppointments(c) {
   let unassignedList = [];
   try {
     let unassignedQ = sb.from('physiobalance_reservations')
-      .select('*, reservation_employees(*)')
+      .select('*, reservation_employees:physiobalance_reservation_employees(*)')
       .is('assigned_employee_id', null)
       .in('status', ['PENDING', 'CONFIRMED'])
       .gte('date', todayStr())

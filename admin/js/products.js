@@ -207,7 +207,7 @@ async function loadProducts() {
   try {
     const { data, error } = await supabase
       .from('physiobalance_products')
-      .select('*, product_categories(name)')
+      .select('*, product_categories:physiobalance_product_categories(name)')
       .order('created_at', { ascending: false });
     
     if (error) throw error;

@@ -1673,6 +1673,18 @@ ON CONFLICT (special_id, service_id) DO NOTHING;
 
 ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS assigned_employee_id UUID;
 ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS services JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS client_name TEXT;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS client_phone TEXT;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS service_name TEXT;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS wants_video BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS video_requested BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS video_price NUMERIC(10, 2) DEFAULT 0;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS video_status TEXT;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS video_url TEXT;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS balance_paid_amount NUMERIC(12, 2) DEFAULT 0;
+ALTER TABLE public.physiobalance_reservations ADD COLUMN IF NOT EXISTS duration_minutes INTEGER DEFAULT 60;
+ALTER TABLE public.physiobalance_plop_transactions ADD COLUMN IF NOT EXISTS context_type TEXT DEFAULT 'reservation';
 ALTER TABLE public.physiobalance_client_programs ADD COLUMN IF NOT EXISTS session_interval_days INTEGER NOT NULL DEFAULT 1;
 
 CREATE OR REPLACE FUNCTION public.physiobalance_generate_loyalty_card_code()

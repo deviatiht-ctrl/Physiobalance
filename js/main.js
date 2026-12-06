@@ -222,10 +222,10 @@ function loadSupabaseCDN() {
     
     console.log('Loading Supabase from CDN...');
     
-    // Try local vendor first, then CDN sources as fallback
+    // Try local vendor first (respecting subdirectory depth), then CDN sources as fallback
+    const depthPrefix = (window.location.pathname.includes('/pages/') || window.location.pathname.includes('/admin/')) ? '../' : './';
     const cdnSources = [
-      './vendor/supabase/supabase.min.js',
-      '../vendor/supabase/supabase.min.js',
+      depthPrefix + 'vendor/supabase/supabase.min.js',
       'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.1/dist/umd/supabase.min.js',
       'https://unpkg.com/@supabase/supabase-js@2.45.1/dist/umd/supabase.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/supabase.js/2.45.1/supabase.min.js'

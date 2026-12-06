@@ -7,7 +7,7 @@
   
   <link href="../vendor/fonts/inter-fonts.css" rel="stylesheet">
   <link href="../vendor/fonts/google-fonts.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=202611190137">
+  <link rel="stylesheet" href="css/admin.css?v=20261206b">
   <script src="../vendor/supabase/supabase.min.js"></script>
   <script src="../vendor/lucide/lucide.min.js"></script>
   <style>
@@ -21,15 +21,15 @@
     .reward-pct { background:#dbeafe;color:#1e40af; }
     .reward-points { background:#ede9fe;color:#5b21b6; }
     .reward-free-svc { background:#ECF4FB;color:#92400e; }
-    .tab-btn { padding:.6rem 1.2rem;border:none;background:transparent;font-weight:600;font-size:.9rem;color:var(--admin-text-muted);border-bottom:2px solid transparent;cursor:pointer;font-family:inherit; }
-    .tab-btn.active { color:var(--admin-accent);border-bottom-color:var(--admin-accent); }
+    .tab-btn { padding:.6rem 1.2rem;border:none;background:transparent;font-weight:600;font-size:.9rem;color:var(--admin-text-muted);border-radius:var(--radius-pill);cursor:pointer;font-family:inherit; }
+    .tab-btn.active { background:var(--admin-accent) !important;color:#FFFFFF !important; }
     .tab-content { display:none; }
     .tab-content.active { display:block; }
     /* Fix modal text color — ensure labels and text are dark on white modal bg */
-    .modal-body .form-label { color:#1e293b !important; font-weight:600; }
+    .modal-body .form-label { color:#090D16 !important; font-weight:600; }
     .modal-body select.form-control,
-    .modal-body input.form-control { color: #fff !important; background: rgba(12, 18, 12, 0.7) !important; border: 1px solid var(--admin-border) !important; border-radius: var(--radius-pill) !important; }
-    .modal-body select.form-control option { color: #fff; background: #F4F8FC; }
+    .modal-body input.form-control { color: #090D16 !important; background: #F6FAFD !important; border: 1.5px solid var(--admin-border) !important; border-radius: 12px !important; }
+    .modal-body select.form-control option { color: #090D16; background: #FFFFFF; }
     .modal-footer .btn-primary { color:#fff !important; }
     @media (max-width:768px) { .header-right { flex-wrap:wrap;gap:.5rem; } .header-right .btn { width:auto; } }
   </style>
